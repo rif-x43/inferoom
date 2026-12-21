@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Megaphone, MessagesSquare, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Megaphone, MessagesSquare, type LucideIcon } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
@@ -34,16 +34,6 @@ export function CalendarSection() {
       title="Calendar"
       icon={CalendarDays}
       message="Classes, exams, deadlines and events for this classroom will all show up here."
-    />
-  )
-}
-
-export function RoutineSection() {
-  return (
-    <SectionPlaceholder
-      title="Routine"
-      icon={Clock}
-      message="Today's classes and live updates like room changes or cancellations will live here."
     />
   )
 }

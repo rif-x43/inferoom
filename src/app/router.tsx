@@ -55,7 +55,10 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: 'routine',
-                    lazy: async () => ({ Component: (await sections()).RoutineSection }),
+                    lazy: async () => ({
+                      Component: (await import('@/features/routine/components/RoutinePage'))
+                        .RoutinePage,
+                    }),
                   },
                   {
                     path: 'announcements',
