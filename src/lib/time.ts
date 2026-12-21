@@ -42,15 +42,33 @@ export function formatTimeRange(start: string, end: string) {
   return `${formatMinutes(toMinutes(start))} – ${formatMinutes(toMinutes(end))}`
 }
 
-/** Today's date ('YYYY-MM-DD') and weekday in a time zone, not the device's. */
+/** Today's date ('YYYY-MM-DD'), weekday and minutes since midnight in a time zone, not the device's. */
 export function zonedToday(timeZone: string, now = new Date()) {
-  const date = new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(now)
-  return { date, weekday: new Date(`${date}T00:00:00Z`).getUTCDay() }
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? '00'
+  const date = `${part('year')}-${part('month')}-${part('day')}`
+  return {
+    date,
+    weekday: new Date(`${date}T00:00:00Z`).getUTCDay(),
+    minutes: Number(part('hour')) * 60 + Number(part('minute')),
+  }
+}
+
+/** 75 -> '1h 15m', 45 -> '45 min', 120 -> '2h' */
+export function formatDuration(minutes: number) {
+  if (minutes < 60) return `${String(minutes)} min`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m ? `${String(h)}h ${String(m)}m` : `${String(h)}h`
 }
 
 /** '2027-01-03' + 120 days -> '2027-05-03' (calendar dates, no time zone involved) */

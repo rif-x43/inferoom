@@ -25,7 +25,6 @@ type RoutineGridProps = {
   courses: Map<string, ScheduleCourse>
   sections: Map<string, ScheduleSection>
   todayWeekday: number
-  showDayHeaders: boolean
   /** Editors tap empty time to add and a class to edit. */
   onAdd?: (weekday: number, startMinutes: number) => void
   onEdit?: (slot: ScheduleSlot) => void
@@ -37,7 +36,6 @@ export function RoutineGrid({
   courses,
   sections,
   todayWeekday,
-  showDayHeaders,
   onAdd,
   onEdit,
 }: RoutineGridProps) {
@@ -48,23 +46,21 @@ export function RoutineGrid({
 
   return (
     <div className="rounded-3xl border bg-card p-3 sm:p-4">
-      {showDayHeaders && (
-        <div className="mb-2 flex pl-11">
-          <div className="grid flex-1 gap-1" style={columns}>
-            {days.map((day) => (
-              <div
-                key={day}
-                className={cn(
-                  'rounded-full py-1 text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase',
-                  day === todayWeekday && 'bg-primary/15 text-accent',
-                )}
-              >
-                {WEEKDAY_SHORT[day]}
-              </div>
-            ))}
-          </div>
+      <div className="mb-2 flex pl-11">
+        <div className="grid flex-1 gap-1" style={columns}>
+          {days.map((day) => (
+            <div
+              key={day}
+              className={cn(
+                'rounded-full py-1 text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase',
+                day === todayWeekday && 'bg-primary/15 text-accent',
+              )}
+            >
+              {WEEKDAY_SHORT[day]}
+            </div>
+          ))}
         </div>
-      )}
+      </div>
 
       <div className="flex">
         <div className="relative w-11 shrink-0" style={{ height }} aria-hidden>

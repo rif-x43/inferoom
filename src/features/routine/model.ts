@@ -130,3 +130,47 @@ export function gridHours(slots: ScheduleSlot[]) {
 export function courseById(schedule: Schedule) {
   return new Map(schedule.courses.map((c) => [c.id, c]))
 }
+
+/** Sorted classes plus the shape of the day: first start, last end, longest free gap. */
+export function summarizeDay(slots: ScheduleSlot[]) {
+  const sorted = [...slots].sort(
+    (a, b) => toMinutes(a.start_time) - toMinutes(b.start_time) || a.id.localeCompare(b.id),
+  )
+  const [first] = sorted
+  if (!first) return { sorted, first: null, last: null, longestGap: null }
+
+  let busyUntil = toMinutes(first.end_time)
+  let longestGap: { from: number; to: number } | null = null
+  for (const slot of sorted.slice(1)) {
+    const start = toMinutes(slot.start_time)
+    if (
+      start - busyUntil >= 30 &&
+      (!longestGap || start - busyUntil > longestGap.to - longestGap.from)
+    ) {
+      longestGap = { from: busyUntil, to: start }
+    }
+    busyUntil = Math.max(busyUntil, toMinutes(slot.end_time))
+  }
+  return { sorted, first: toMinutes(first.start_time), last: busyUntil, longestGap }
+}
+
+/**
+ * Column spans for tiles laid out in order on a `cols`-wide grid, so no row ends with a
+ * hole: when the next tile doesn't fit, the tile before it stretches to the row's end,
+ * and so does the last tile.
+ */
+export function packSpans(wanted: number[], cols: number): number[] {
+  const spans: number[] = []
+  let used = 0
+  for (const want of wanted) {
+    const span = Math.min(want, cols)
+    if (used + span > cols) {
+      spans.push((spans.pop() ?? 0) + cols - used)
+      used = 0
+    }
+    spans.push(span)
+    used = (used + span) % cols
+  }
+  if (used > 0) spans.push((spans.pop() ?? 0) + cols - used)
+  return spans
+}

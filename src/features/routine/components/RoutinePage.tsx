@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { CoursesPanel } from '@/features/routine/components/CoursesPanel'
-import { RoutineView } from '@/features/routine/components/RoutineView'
+import { RoutineView, type RoutineViewMode } from '@/features/routine/components/RoutineView'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { SectionsPanel } from '@/features/routine/components/SectionsPanel'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
@@ -76,6 +76,10 @@ function RoutineScreen({
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const tab: Tab = editable && isTab(tabParam) ? tabParam : 'routine'
+  const viewParam = searchParams.get('view')
+  // Members live in the day view; editors usually work on the whole week.
+  const view: RoutineViewMode =
+    viewParam === 'day' || viewParam === 'week' ? viewParam : editable ? 'week' : 'day'
   const [filter, setFilter] = useState<SectionFilter>(editable ? 'all' : 'mine')
 
   const hasSections = schedule.sections.length > 0
@@ -91,8 +95,18 @@ function RoutineScreen({
   }
 
   const scope = scopeForFilter(filter, mySection?.id ?? null, schedule.sections)
+  const setParam = (key: 'tab' | 'view', value: string | null) => {
+    setSearchParams(
+      (params) => {
+        if (value === null) params.delete(key)
+        else params.set(key, value)
+        return params
+      },
+      { replace: true },
+    )
+  }
   const setTab = (next: string) => {
-    setSearchParams(next === 'routine' ? {} : { tab: next }, { replace: true })
+    setParam('tab', next === 'routine' ? null : next)
   }
 
   const routine = (
@@ -142,6 +156,10 @@ function RoutineScreen({
         schedule={schedule}
         scope={scope}
         editable={editable}
+        view={view}
+        onViewChange={(next) => {
+          setParam('view', next)
+        }}
         onAddCourses={() => {
           setTab('courses')
         }}
