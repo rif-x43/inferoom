@@ -1,4 +1,4 @@
-import type { Enums } from '@/lib/database.types'
+import { Constants, type Enums } from '@/lib/database.types'
 
 export type ClassroomRole = Enums<'classroom_role'>
 
@@ -9,3 +9,6 @@ export const roleLabel: Record<ClassroomRole, string> = {
 }
 
 export const roleRank: Record<ClassroomRole, number> = { admin: 0, moderator: 1, member: 2 }
+
+/** All roles, in rank order, straight from the generated enum. */
+export const classroomRoles = Constants.public.Enums.classroom_role

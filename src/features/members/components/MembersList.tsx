@@ -29,7 +29,7 @@ import { useUser } from '@/features/auth/hooks/useAuth'
 import type { Member } from '@/features/members/api/members'
 import { useMembers, useRemoveMember, useSetMemberRole } from '@/features/members/hooks/useMembers'
 import { errorMessage } from '@/lib/errors'
-import { roleLabel, roleRank, type ClassroomRole } from '@/lib/roles'
+import { classroomRoles, roleLabel, roleRank, type ClassroomRole } from '@/lib/roles'
 
 type MembersListProps = { classroomId: string; canManage: boolean }
 
@@ -123,7 +123,7 @@ function MemberRow({ classroomId, member, canManage }: MemberRowProps) {
     )
   }
 
-  const otherRoles = (Object.keys(roleLabel) as ClassroomRole[]).filter((r) => r !== member.role)
+  const otherRoles = classroomRoles.filter((r) => r !== member.role)
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
