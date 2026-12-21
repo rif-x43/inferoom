@@ -87,6 +87,21 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Vendor code changes rarely; separate chunks stay cached across app deploys.
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              { name: 'router', test: /node_modules[\\/]react-router/ },
+              { name: 'supabase', test: /node_modules[\\/](@supabase|iceberg-js|tslib)[\\/]/ },
+              { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     server: { port: 5173, strictPort: true },
     preview: { port: 4173, strictPort: true },
   }
