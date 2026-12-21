@@ -277,3 +277,190 @@ Covers setup, the env var table, linking the CLI, pushing migrations (dry run fi
 - **Time zone:** stored with time zone, with a per-classroom time zone defaulting to Asia/Dhaka.
 
 **Open question:** is one classroom one section, or a batch with sections A and B inside it? That decides whether routine slots need a `section` column.
+
+---
+
+# Phase 1 report
+
+What was built in the Phase 1 session (22 Dec 2026), branch by branch, with what was verified and what is still open. Phase 1 so far covers items 1–4 of the work order plus the routine Day and Week views; the calendar screen (item 5) is next.
+
+Same flow as Phase 0: every work branch was squash-merged into `main` after `npm run build`, `npm run lint` and Prettier passed, then deleted, and `main` was pushed. Migrations were pushed to the hosted database by you, from the branch that added them. `release` has still not been touched.
+
+| #   | Branch                 | Commit on `main`                      |
+| --- | ---------------------- | ------------------------------------- |
+| 0   | housekeeping           | `3b320e1`                             |
+| 1   | `chore/real-types`     | `1b76d33`, `0a447e2`                  |
+| 2   | `chore/join-preview`   | `96503e8`                             |
+| 3   | `db/calendar`          | `67a7fd5`                             |
+| 4   | `feat/routine-editor`  | `212ed72`                             |
+| 5   | `feat/routine-views`   | `e72d2cb`                             |
+| 6   | `db/calendar-realtime` | **not merged** (`e66480a`, `cf5bdca`) |
+
+---
+
+## 0. Housekeeping (`3b320e1`)
+
+- Supabase CLI 3 needs `--remote` for `db push` and `gen types`. `package.json` (`db:types`) and the README were updated.
+- Your re-exported brand files were committed: `favicon.svg` (now on a dark tile, so it shows on light tabs), `pwa-192.png`, `apple-touch-icon.png` and `pwa-512.png`, all at their correct sizes.
+
+## 1. Real types (`chore/real-types`)
+
+- After you pushed the Phase 0 schema, `npm run db:types` replaced the hand-written `src/lib/database.types.ts` with the generated file.
+- Code now types against the generated file with no casts: the classrooms API, the members list, `roles.ts`, the sonner toaster, and a small `css-custom-properties.d.ts` so CSS variables in `style` props typecheck.
+
+## 2. Invite link previews (`chore/join-preview`)
+
+**`functions/join/[code].ts`:** a Cloudflare Pages Function, the only server code in the app.
+
+- WhatsApp and Messenger don't run JavaScript, so the function puts the classroom name and member count into `index.html`'s meta tags for `/join/:code`. The SPA still boots from the same HTML.
+- It checks the code format first, then calls `preview_invite` with the public anon key. The lookup times out after 1.5 s, and results are edge-cached for 5 minutes.
+- Any failure (bad code, timeout, Supabase down) serves the default tags, so the page always works.
+- `tsconfig.functions.json` typechecks the function separately from the app.
+
+## 3. Calendar database (`db/calendar`)
+
+Six migrations, **pushed by you**, plus `supabase/tests/rls_calendar.sql`, **run by you on the hosted database and passing**.
+
+| Migration                             | Contents                                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `…110000_classroom_calendar_settings` | Adds `timezone` (default `Asia/Dhaka`, validated) and `week_start` (default Saturday) to `classrooms`. **Touches a Phase 0 table**: new columns only, approved by you. Admins edit them through the existing settings policy.                                            |
+| `…110100_courses_and_sections`        | `courses` (code, title, teacher, one of 8 colours; code unique per classroom) and `sections` with one level of sub-sections (lab groups A1, A2 under A)                                                                                                                  |
+| `…110200_routine`                     | `routine_slots`: the weekly pattern (weekday, start and end time, room, teacher, section, effective dates, at most 400 days). `routine_exceptions`: per-date changes (cancelled, room changed, late 1–180 min, rescheduled), checked against the real weekday and dates. |
+| `…110300_calendar_events`             | One-off items: class, exam, deadline, event or holiday; scheduled, tentative or cancelled; optional course, section and location; at most 62 days long                                                                                                                   |
+| `…110400_calendar_access`             | Adds `classroom_members.section_id` (**Phase 0 table, migration shown to you first**), `set_my_section()`, the section-scope helpers, and RLS for every new table: members read, moderators and admins write                                                             |
+| `…110500_calendar_range`              | `calendar_range(classroom_ids[], from, to, section_filter)`: expands the routine into dates in the classroom's time zone, applies exceptions and holidays, merges events, and filters by section. Capped at 62 days and 50 classrooms.                                   |
+
+**Section scoping:** someone in lab group A1 sees whole-batch items, A items and A1 items, but not A2 or B. `section_filter` can be `mine` (default), `all`, or one section.
+
+**RLS test:** `supabase/tests/rls_calendar.sql` has 10 groups of checks (admin, moderator, two members in different sections, outsider). It passed on the hosted database (run by you). On PGlite it passed together with the Phase 0 test, and nine deliberate breaks were each caught.
+
+## 4. Routine editor (`feat/routine-editor`)
+
+**Page:** `/c/:id/routine`, which replaced the Phase 0 placeholder. One request loads the time zone, week start, courses, sections and classes.
+
+**Tabs** (moderators and admins; members only see the routine):
+
+| Tab      | What it does                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Routine  | Weekday × time grid. Tap empty time to add a class, tap a class to edit it. The first class asks for semester dates; "Edit dates" moves every full-semester class. |
+| Courses  | Add or edit code, title, usual teacher and colour. A course still used in the routine can't be deleted, and the message says why.                                  |
+| Sections | Add sections and lab groups under them. A section with lab groups can't be moved under another one.                                                                |
+
+**Members:**
+
+- On first visit they pick their section (once per classroom, stored on their membership). "You're in A1 · Change" lets them switch later.
+- A filter shows My classes, All sections or one section. The default is "mine" for members and "all" for editors.
+
+**Errors:** database errors are turned into plain messages, for example "A course with this code already exists." Delete buttons use a confirm that stays open if the delete fails.
+
+## 5. Routine Day and Week views (`feat/routine-views`)
+
+Built from your request: everyone sees all 7 days on phone, plus a bento-style daily view as an Inferoom signature.
+
+**Day view** (default for members):
+
+- Day pills Sat–Fri, with a dot on today.
+- **Hero tile:** on today it shows "Now · ends in X" with a progress bar, or "Next up · in X", or "That's a wrap". Other days show the class count.
+- **Stats tile:** classes, time on campus (first start to last end), and the longest break.
+- **Class tiles:** course colour, code, title, time, room, teacher and section. The current class gets a NOW badge, and finished ones dim with a check. Tiles always fill their row (2 columns on phone, 4 on desktop); classes of 2 h or more go double-width on desktop.
+- Editors get an "Add a class" tile.
+
+**Week view** (default for editors):
+
+- **Phone:** one row per day with the classes as coloured chips, and today highlighted. Tapping a day opens it in the Day view. Empty days say "Free day".
+- **Desktop:** the editor grid.
+
+**Clock:** `useZonedNow` ticks every 30 s and when the tab becomes visible again, always in the classroom's time zone, not the phone's.
+
+**Bundle:** the routine page is its own lazy chunk, 14.4 KB gzipped.
+
+## 6. Live calendar updates (`db/calendar-realtime`, not merged)
+
+**Migration `20261223090000_calendar_realtime`, applied to the hosted database.**
+
+- Triggers on `routine_slots`, `routine_exceptions` and `calendar_events` send a tiny private broadcast (`{"table", "op"}`, about 40 bytes) to the topic `calendar:<classroom_id>`. Open calendars refetch when they get it.
+- Only that classroom's members may receive it (`can_receive_calendar_topic` plus a policy on `realtime.messages`). There's no insert policy, so nobody can send fake messages.
+- If sending fails, the write still goes through.
+- Rows are never streamed, so nothing bypasses table RLS, and deletes are covered. The usual `postgres_changes` approach can't filter deletes by classroom.
+
+**Test:** `supabase/tests/rls_calendar_realtime.sql` (members receive, outsiders and anonymous users don't, members can't broadcast, writes send exactly one message each, messages carry no row data). It passes on PGlite, and six deliberate breaks were each caught.
+
+**Hosted run:** your first run failed at check 1a with 0 messages. A diagnostic showed every part of the migration is in place, but `realtime.messages` had **no daily partitions**: Supabase's Realtime service creates them only once something connects. Fixes:
+
+- I opened one Realtime connection with the anon key so Supabase creates them.
+- The test now stops with a clear "SETUP:" message when the partitions are missing, instead of a misleading FAIL.
+
+---
+
+## Where things live (page → code)
+
+| Page / route                  | What's on it                                                   | Code                                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `/join/:code` (link preview)  | Classroom name and member count in WhatsApp/Messenger cards    | `functions/join/[code].ts`                                                                                                              |
+| `/c/:id/routine`              | Tabs, section line and filter, Day/Week switch                 | `src/features/routine/components/RoutinePage.tsx`, `RoutineView.tsx`                                                                    |
+| ↳ Day view                    | Bento: hero, stats, class tiles                                | `RoutineDayBento.tsx`, `model.ts` (`summarizeDay`, `packSpans`), `src/hooks/useZonedNow.ts`                                             |
+| ↳ Week view                   | Phone list / desktop grid                                      | `RoutineWeekList.tsx`, `RoutineGrid.tsx`                                                                                                |
+| ↳ Class add/edit              | Course, section, day, times, room, teacher, semester dates     | `SlotDialog.tsx`, `SemesterDialog.tsx`                                                                                                  |
+| `/c/:id/routine?tab=courses`  | Course list and dialog                                         | `CoursesPanel.tsx`, `CourseDialog.tsx`                                                                                                  |
+| `/c/:id/routine?tab=sections` | Sections and lab groups                                        | `SectionsPanel.tsx`, `SectionDialog.tsx`                                                                                                |
+| First visit to a routine      | "Which section are you in?"                                    | `SectionPickerDialog.tsx`                                                                                                               |
+| `/c/:id` (Calendar tab)       | **Still the Phase 0 placeholder**; the calendar screen is next | `src/features/classrooms/components/ClassroomSections.tsx`                                                                              |
+| Data layer                    | Queries and mutations for the routine                          | `src/features/routine/api/schedule.ts`, `hooks/useSchedule.ts`, `src/lib/queryKeys.ts`                                                  |
+| Shared helpers                | Time zone and time formatting, DB error messages, roles        | `src/lib/time.ts`, `src/lib/errors.ts` (`dbErrorMessage`), `src/lib/roles.ts` (`canModerate`), `src/components/ConfirmDeleteButton.tsx` |
+
+---
+
+## Session log
+
+Problems hit along the way, and what was done about each.
+
+| Problem                                                                              | What happened / fix                                                                         |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| CLI 3 rejected `db push` / `gen types` without `--remote`                            | Scripts and README updated (`3b320e1`)                                                      |
+| `.wrangler/tmp` files broke ESLint after testing the Pages Function locally          | `.wrangler` added to ESLint ignores                                                         |
+| PostgreSQL can't rename function parameters with `create or replace`                 | Test-only breaks kept the original parameter names                                          |
+| The dev server served stale code after some file writes (the routine page was blank) | Touching the changed files made Vite reload. The Vite process you started was left running. |
+| Browser clicks by screen position missed after the window height changed             | Switched to clicking by element reference. Checked afterwards that nothing stray was saved. |
+| On phone, a long lab tile wrapping to the next row left a hole                       | Added `packSpans`, so tiles always fill their row                                           |
+| "On campus" time range was cut off on phone                                          | It wraps now                                                                                |
+| Realtime test failed on the hosted DB with 0 messages                                | No `realtime.messages` partitions yet; see section 6                                        |
+
+**Test data:** a classroom called **"Inferoom test"** was created in your account (approved by you) to click-test with real saves. It's kept until the calendar has been tested there, then deleted. Your real classrooms were not written to.
+
+---
+
+## Verification summary
+
+| Check                                                         | Result                                                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run build`, `npm run lint`, Prettier                     | Pass on every merged branch                                                                       |
+| `rls_calendar.sql` on the hosted DB                           | **Pass** (run by you)                                                                             |
+| `rls_phase0.sql` + `rls_calendar.sql` on PGlite               | Pass; 9 deliberate breaks each caught                                                             |
+| `rls_calendar_realtime.sql` on PGlite                         | Pass; 6 deliberate breaks each caught                                                             |
+| `rls_calendar_realtime.sql` on the hosted DB                  | **Not passing yet**: waiting for the Realtime partitions (section 6)                              |
+| Routine editor, end to end in "Inferoom test"                 | Pass: add, edit and delete courses, sections and classes; error messages; section picker; filters |
+| Day and Week views at desktop width and at 390 px phone width | Pass, with the two layout fixes above                                                             |
+| Bangla course titles                                          | Render correctly in tiles, chips and dialogs                                                      |
+| Anon key probe of the realtime migration                      | Function exists and refuses anonymous callers, as designed                                        |
+
+## Still open
+
+1. **Realtime:** run the diagnostic again and check `newest_partitions` isn't empty, then rerun `supabase/tests/rls_calendar_realtime.sql`. When it passes: merge `db/calendar-realtime` and run `npm run db:types`.
+2. **Calendar screen (`feat/calendar`):**
+   - phone agenda and month view, desktop week and month view
+   - section filter and course colours
+   - cancelled, moved, late and room-changed items shown clearly
+   - a bottom sheet (phone) or popover (desktop) for each item
+   - moderator one-tap Cancel / Room changed / Late / Reschedule with undo
+   - event dialogs, live updates, empty, loading and error states
+3. **Delete "Inferoom test"** after the calendar has been tested there.
+4. **Brand:** `pwa-maskable-512.png` is still 256×256. Please re-export it at 512.
+5. **Semester dates** are worked out from the routine classes, not stored. Proper `semester_start` / `semester_end` fields would be a small migration, your call.
+6. **Cleanup:** the `cn` npm package is installed but unused.
+7. **Workflow question:** should work branches be pushed to GitHub with a pull request into `main` before merging?
+
+## Free-tier flags
+
+- **Realtime (free tier: 200 concurrent connections, 2 million messages a month).** Each calendar change sends one message to each open calendar in that classroom. A batch of about 60 with a few hundred changes a month stays far below the limits. Concurrent connections matter more: each open calendar tab is one.
+- **`calendar_range` is capped at 62 days and 50 classrooms** per call, so one request can't get expensive.
+- Phase 0 flags still apply: custom SMTP before launch, the project pauses after about 7 days of inactivity, `VITE_SITE_URL` in Cloudflare Pages, and the Pages Functions limit of 100,000 requests a day.
