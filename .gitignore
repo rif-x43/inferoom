@@ -1,0 +1,21 @@
+# deps / build
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# env (never commit real keys)
+.env.local
+.env*.local
+
+# supabase cli local state
+supabase/.temp/
+supabase/.branches/
+
+# logs / os / editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
