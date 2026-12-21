@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          classroom_id: string
+          course_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          kind: Database["public"]["Enums"]["calendar_event_kind"]
+          location: string | null
+          notes: string | null
+          section_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["calendar_event_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          classroom_id: string
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["calendar_event_kind"]
+          location?: string | null
+          notes?: string | null
+          section_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["calendar_event_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          all_day?: boolean
+          classroom_id?: string
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["calendar_event_kind"]
+          location?: string | null
+          notes?: string | null
+          section_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["calendar_event_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_classroom_id_course_id_fkey"
+            columns: ["classroom_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["classroom_id", "id"]
+          },
+          {
+            foreignKeyName: "calendar_events_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calendar_events_classroom_id_section_id_fkey"
+            columns: ["classroom_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["classroom_id", "id"]
+          },
+        ]
+      }
       classroom_invites: {
         Row: {
           classroom_id: string
@@ -64,6 +141,7 @@ export type Database = {
           classroom_id: string
           joined_at: string
           role: Database["public"]["Enums"]["classroom_role"]
+          section_id: string | null
           user_id: string
         }
         ComputedFields: never
@@ -71,12 +149,14 @@ export type Database = {
           classroom_id: string
           joined_at?: string
           role?: Database["public"]["Enums"]["classroom_role"]
+          section_id?: string | null
           user_id: string
         }
         Update: {
           classroom_id?: string
           joined_at?: string
           role?: Database["public"]["Enums"]["classroom_role"]
+          section_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -86,6 +166,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "classrooms"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classroom_members_section_fkey"
+            columns: ["classroom_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["classroom_id", "id"]
           },
           {
             foreignKeyName: "classroom_members_user_id_fkey"
@@ -105,7 +192,9 @@ export type Database = {
           id: string
           institution_id: string | null
           name: string
+          timezone: string
           updated_at: string
+          week_start: number
         }
         ComputedFields: never
         Insert: {
@@ -116,7 +205,9 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name: string
+          timezone?: string
           updated_at?: string
+          week_start?: number
         }
         Update: {
           created_at?: string
@@ -126,7 +217,9 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name?: string
+          timezone?: string
           updated_at?: string
+          week_start?: number
         }
         Relationships: [
           {
@@ -141,6 +234,51 @@ export type Database = {
             columns: ["institution_id"]
             isOneToOne: false
             referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          classroom_id: string
+          code: string
+          color: Database["public"]["Enums"]["course_color"]
+          created_at: string
+          created_by: string | null
+          id: string
+          teacher: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          classroom_id: string
+          code: string
+          color?: Database["public"]["Enums"]["course_color"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          teacher?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          classroom_id?: string
+          code?: string
+          color?: Database["public"]["Enums"]["course_color"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          teacher?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
             referencedColumns: ["id"]
           },
         ]
@@ -225,11 +363,234 @@ export type Database = {
         }
         Relationships: []
       }
+      routine_exceptions: {
+        Row: {
+          classroom_id: string
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          kind: Database["public"]["Enums"]["routine_exception_kind"]
+          late_minutes: number | null
+          new_date: string | null
+          new_end: string | null
+          new_room: string | null
+          new_start: string | null
+          note: string | null
+          slot_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          classroom_id: string
+          created_at?: string
+          created_by?: string | null
+          date: string
+          id?: string
+          kind: Database["public"]["Enums"]["routine_exception_kind"]
+          late_minutes?: number | null
+          new_date?: string | null
+          new_end?: string | null
+          new_room?: string | null
+          new_start?: string | null
+          note?: string | null
+          slot_id: string
+          updated_at?: string
+        }
+        Update: {
+          classroom_id?: string
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["routine_exception_kind"]
+          late_minutes?: number | null
+          new_date?: string | null
+          new_end?: string | null
+          new_room?: string | null
+          new_start?: string | null
+          note?: string | null
+          slot_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routine_exceptions_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_exceptions_classroom_id_slot_id_fkey"
+            columns: ["classroom_id", "slot_id"]
+            isOneToOne: false
+            referencedRelation: "routine_slots"
+            referencedColumns: ["classroom_id", "id"]
+          },
+        ]
+      }
+      routine_slots: {
+        Row: {
+          classroom_id: string
+          course_id: string
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string
+          end_time: string
+          id: string
+          room: string | null
+          section_id: string | null
+          start_time: string
+          teacher: string | null
+          updated_at: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          classroom_id: string
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          effective_to: string
+          end_time: string
+          id?: string
+          room?: string | null
+          section_id?: string | null
+          start_time: string
+          teacher?: string | null
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          classroom_id?: string
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string
+          end_time?: string
+          id?: string
+          room?: string | null
+          section_id?: string | null
+          start_time?: string
+          teacher?: string | null
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routine_slots_classroom_id_course_id_fkey"
+            columns: ["classroom_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["classroom_id", "id"]
+          },
+          {
+            foreignKeyName: "routine_slots_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_slots_classroom_id_section_id_fkey"
+            columns: ["classroom_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["classroom_id", "id"]
+          },
+        ]
+      }
+      sections: {
+        Row: {
+          classroom_id: string
+          created_at: string
+          id: string
+          name: string
+          parent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          classroom_id: string
+          created_at?: string
+          id?: string
+          name: string
+          parent_id?: string | null
+        }
+        Update: {
+          classroom_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          parent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sections_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sections_classroom_id_parent_id_fkey"
+            columns: ["classroom_id", "parent_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["classroom_id", "id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      calendar_range: {
+        Args: {
+          p_classroom_ids: string[]
+          p_from: string
+          p_section_filter?: string
+          p_to: string
+        }
+        Returns: {
+          all_day: boolean
+          classroom_id: string
+          course_code: string
+          course_color: Database["public"]["Enums"]["course_color"]
+          course_id: string
+          course_title: string
+          ends_at: string
+          event_id: string
+          exception_id: string
+          exception_kind: Database["public"]["Enums"]["routine_exception_kind"]
+          exception_note: string
+          holiday_event_id: string
+          holiday_title: string
+          item_type: Database["public"]["Enums"]["calendar_item_type"]
+          kind: Database["public"]["Enums"]["calendar_event_kind"]
+          late_minutes: number
+          local_date: string
+          moved_from_starts_at: string
+          moved_to_ends_at: string
+          moved_to_starts_at: string
+          notes: string
+          occurrence_key: string
+          original_room: string
+          room: string
+          section_id: string
+          section_name: string
+          slot_id: string
+          starts_at: string
+          status: Database["public"]["Enums"]["calendar_occurrence_status"]
+          teacher: string
+          timezone: string
+          title: string
+        }[]
+      }
       create_classroom: {
         Args: { p_description?: string; p_name: string }
         Returns: string
@@ -243,6 +604,10 @@ export type Database = {
           p_classroom_id: string
           p_roles: Database["public"]["Enums"]["classroom_role"][]
         }
+        Returns: boolean
+      }
+      in_section_scope: {
+        Args: { p_item_section_id: string; p_scope: string[] }
         Returns: boolean
       }
       insert_invite: {
@@ -270,6 +635,7 @@ export type Database = {
         }
       }
       is_member: { Args: { p_classroom_id: string }; Returns: boolean }
+      is_valid_timezone: { Args: { p_timezone: string }; Returns: boolean }
       join_classroom: { Args: { p_code: string }; Returns: string }
       my_classrooms: {
         Args: Record<PropertyKey, never>
@@ -314,10 +680,40 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      section_scope: { Args: { p_section_id: string }; Returns: string[] }
+      set_my_section: {
+        Args: { p_classroom_id: string; p_section_id: string }
+        Returns: undefined
+      }
       shares_classroom_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {
+      calendar_event_kind: "class" | "exam" | "deadline" | "event" | "holiday"
+      calendar_event_status: "scheduled" | "tentative" | "cancelled"
+      calendar_item_type: "routine" | "event"
+      calendar_occurrence_status:
+        | "scheduled"
+        | "tentative"
+        | "cancelled"
+        | "moved"
+        | "rescheduled"
       classroom_role: "admin" | "moderator" | "member"
+      course_color:
+        | "indigo"
+        | "violet"
+        | "fuchsia"
+        | "rose"
+        | "orange"
+        | "amber"
+        | "lime"
+        | "emerald"
+        | "teal"
+        | "sky"
+      routine_exception_kind:
+        | "cancelled"
+        | "room_changed"
+        | "late"
+        | "rescheduled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -445,7 +841,35 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      calendar_event_kind: ["class", "exam", "deadline", "event", "holiday"],
+      calendar_event_status: ["scheduled", "tentative", "cancelled"],
+      calendar_item_type: ["routine", "event"],
+      calendar_occurrence_status: [
+        "scheduled",
+        "tentative",
+        "cancelled",
+        "moved",
+        "rescheduled",
+      ],
       classroom_role: ["admin", "moderator", "member"],
+      course_color: [
+        "indigo",
+        "violet",
+        "fuchsia",
+        "rose",
+        "orange",
+        "amber",
+        "lime",
+        "emerald",
+        "teal",
+        "sky",
+      ],
+      routine_exception_kind: [
+        "cancelled",
+        "room_changed",
+        "late",
+        "rescheduled",
+      ],
     },
   },
 } as const
