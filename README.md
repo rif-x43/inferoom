@@ -29,7 +29,7 @@ Migrations live in `supabase/migrations/`, one per change. Never edit a migratio
 
 ### Link the CLI (once per machine)
 
-The Supabase CLI is a dev dependency, so use it through `npx`:
+The Supabase CLI (v3) is a dev dependency, so use it through `npx`. It targets a local Docker stack by default; pass `--remote` to use the linked project.
 
 ```bash
 npx supabase login                               # opens the browser for an access token
@@ -43,8 +43,8 @@ The project ref is the `xxxx` in `https://xxxx.supabase.co`.
 Push only from a branch that has been approved for it.
 
 ```bash
-npx supabase db push --dry-run   # review what will run
-npx supabase db push             # asks for the database password
+npx supabase db push --remote --dry-run   # review what will run
+npx supabase db push --remote             # asks for the database password
 ```
 
 ### Generate types

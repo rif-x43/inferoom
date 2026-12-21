@@ -1,5 +1,5 @@
 // Hand-written to match supabase/migrations until the schema is pushed.
-// Replace with generated types: `npm run db:types` (supabase gen types typescript --linked).
+// Replace with generated types: `npm run db:types` (supabase gen types typescript --remote).
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
