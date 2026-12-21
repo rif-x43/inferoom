@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 import svgr from 'vite-plugin-svgr'
 
 /** Crawlers need absolute og:image URLs, so index.html gets the site origin at build time. */
@@ -37,6 +38,51 @@ export default defineConfig(({ mode }) => {
         },
       }),
       siteUrl(env.VITE_SITE_URL ?? 'http://localhost:5173'),
+      VitePWA({
+        registerType: 'prompt',
+        injectRegister: false,
+        // Install icons are fetched by the browser at install time; no need to precache them.
+        includeManifestIcons: false,
+        manifest: {
+          name: 'Inferoom',
+          short_name: 'Inferoom',
+          description: 'Your class, organized.',
+          id: '/',
+          start_url: '/',
+          scope: '/',
+          display: 'standalone',
+          orientation: 'portrait',
+          theme_color: '#07071A',
+          background_color: '#07071A',
+          icons: [
+            { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            {
+              src: '/pwa-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          // App shell only. Fonts are cached on first use (Bengali is only fetched when needed),
+          // and share/install images never need to be offline.
+          globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+          navigateFallback: '/index.html',
+          cleanupOutdatedCaches: true,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request }) => request.destination === 'font',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'fonts',
+                expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              },
+            },
+          ],
+        },
+      }),
     ],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
