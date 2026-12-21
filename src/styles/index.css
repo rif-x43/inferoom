@@ -1,0 +1,115 @@
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/noto-sans-bengali/wght.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Inferoom is dark-first. There is no light theme yet, so tokens live on :root.
+ * shadcn/ui reads the semantic names (background, card, primary, ...).
+ */
+:root {
+  color-scheme: dark;
+
+  --background: #07071a;
+  --foreground: #f5f5ff;
+  --card: #0f0f26;
+  --card-foreground: #f5f5ff;
+  --popover: #12122d;
+  --popover-foreground: #f5f5ff;
+  --surface-raised: #16163a;
+
+  --primary: #6366f1;
+  --primary-hover: #7c7cf8;
+  --primary-foreground: #ffffff;
+  --accent: #a5a5fa;
+  --accent-foreground: #07071a;
+
+  --secondary: #1a1a3d;
+  --secondary-foreground: #e6e6ff;
+  --muted: #15152f;
+  --muted-foreground: #9d9dc4;
+
+  --destructive: #f87171;
+  --destructive-foreground: #1a0606;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --border: #23234a;
+  --input: #2a2a55;
+  --ring: #7c7cf8;
+
+  --radius: 0.875rem;
+
+  --brand-gradient: linear-gradient(135deg, #1b1b4b 0%, #4f46e5 55%, #7c7cf8 100%);
+}
+
+@theme inline {
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Noto Sans Bengali Variable', Poppins, ui-sans-serif, system-ui,
+    sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+@utility bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+
+/* Safe-area helpers for notched phones and the future Capacitor shell. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+  }
+  /* Bengali script needs a little more line height to keep matras from clipping. */
+  :lang(bn) {
+    line-height: 1.7;
+  }
+}
