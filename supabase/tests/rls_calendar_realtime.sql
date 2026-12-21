@@ -20,6 +20,24 @@ values
   ('c2000000-0000-4000-8000-00000000000c', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
    'rt-outsider@example.test', '{"full_name": "RT Outsider"}', '{}', now(), now());
 
+-- Realtime stores messages in daily partitions that the Realtime service creates once a
+-- client connects. On a project that has never used Realtime they don't exist yet and
+-- every message is dropped, so check that first instead of failing confusingly later.
+do $$
+begin
+  begin
+    insert into realtime.messages (payload, event, topic, private, extension)
+    values ('{}', 'changed', 'calendar:setup-check', true, 'broadcast');
+    raise exception using errcode = 'TF001', message = 'undo';
+  exception
+    when sqlstate 'TF001' then null;
+    when sqlstate '23514' then
+      raise exception using errcode = 'TF000', message =
+        'SETUP: Realtime has no message partition for today yet. Open a calendar in the app '
+        '(any Realtime connection works), wait a few seconds, then run this again.';
+  end;
+end $$;
+
 set local role authenticated;
 
 -- 0. Setup -------------------------------------------------------------------
