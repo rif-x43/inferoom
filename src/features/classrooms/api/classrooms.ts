@@ -2,7 +2,10 @@ import type { Database } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 import { expectAffected } from '@/lib/supabaseResult'
 
-export type MyClassroom = Database['public']['Functions']['my_classrooms']['Returns'][number]
+type MyClassroomRow = Database['public']['Functions']['my_classrooms']['Returns'][number]
+
+/** Generated types can't infer nullability for function return columns; description is nullable. */
+export type MyClassroom = Omit<MyClassroomRow, 'description'> & { description: string | null }
 
 export type ClassroomInput = { name: string; description: string | null }
 
