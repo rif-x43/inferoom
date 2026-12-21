@@ -84,6 +84,8 @@ It stops at the first `FAIL n: ...` and rolls everything back. A passing run end
 - Build command `npm run build`, output directory `dist`.
 - Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SITE_URL` in the Pages project.
 - `public/_redirects` provides the SPA fallback; `public/_headers` makes hashed assets immutable.
+- `functions/join/[code].ts` is a Pages Function: it writes the classroom name and member count into `/join/:code` link previews (title, description, OG/Twitter tags). It reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the Pages environment, so no extra variables are needed. On any failure it serves the default tags.
+- Test it locally with `npx wrangler pages dev dist` after `npm run build` (pass the two variables with `--binding NAME=value`).
 - Add the production origin to Supabase Auth → URL Configuration (Site URL and Redirect URLs) and to the Google OAuth client's authorized origins.
 
 ## Project layout

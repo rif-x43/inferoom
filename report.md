@@ -261,7 +261,7 @@ Covers setup, the env var table, linking the CLI, pushing migrations (dry run fi
 
 - **Email codes won't reach real users yet.** Supabase's built-in email only sends to your project's team members, about 2 per hour. Set up custom SMTP before launch; Resend (about 100 a day) or Brevo (300 a day) are free.
 - **The free Supabase project pauses after about 7 days with no activity.** Watch it over semester breaks.
-- **Pages Functions free tier is 100k requests a day.** That's plenty for the future `/join/:code` function.
+- **Pages Functions free tier: 100,000 requests a day** (shared with any Workers on the account; it resets at 00:00 UTC). The `/join/:code` preview function (added after Phase 0, branch `chore/join-preview`) is the only function, and Pages generates `_routes.json` so only `/join/*` requests invoke it. Static assets and every other route are free and unlimited. Each invocation makes at most one Supabase call, and results are edge-cached for 5 minutes. If the daily limit is ever hit, `/join/*` requests fail until the reset, so watch usage if invite links start being shared widely.
 - **`VITE_SITE_URL`** must be set in Cloudflare Pages so share previews get an absolute image URL. It's the only new env var.
 
 ## Next: Calendar data model (proposal)
