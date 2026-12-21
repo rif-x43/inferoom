@@ -16,7 +16,7 @@ export function LoginPage() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_30%_60%,rgba(99,102,241,0.35),transparent_70%),radial-gradient(40%_40%_at_80%_10%,rgba(124,124,248,0.18),transparent_70%)]"
         />
-        <Logo variant="lockup" className="relative h-9" />
+        <Logo variant="lockup" className="relative h-9 self-start" />
         <div className="relative max-w-lg space-y-5">
           <h1 className="text-5xl leading-[1.05] font-bold tracking-tight xl:text-6xl">
             Your class,
@@ -31,7 +31,7 @@ export function LoginPage() {
       </aside>
 
       <main className="flex flex-col bg-card/40 px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:border-l">
-        <Logo variant="lockup" className="h-7 lg:hidden" />
+        <Logo variant="lockup" className="h-7 self-start lg:hidden" />
 
         <div className="mx-auto my-auto w-full max-w-sm space-y-8 py-10">
           <div className="space-y-2">

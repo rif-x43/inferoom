@@ -3,6 +3,8 @@ import { RouteError } from '@/app/RouteError'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 
+const sections = () => import('@/features/classrooms/components/ClassroomSections')
+
 // Every screen is its own chunk; the guard and splash stay in the entry bundle.
 export const router = createBrowserRouter([
   {
@@ -22,13 +24,65 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: 'join/:code',
+        lazy: async () => ({
+          Component: (await import('@/features/invites/components/JoinPage')).JoinPage,
+        }),
+      },
+      {
         Component: RequireAuth,
         children: [
           {
-            index: true,
-            lazy: async () => ({
-              Component: (await import('@/app/HomePlaceholder')).HomePlaceholder,
-            }),
+            lazy: async () => ({ Component: (await import('@/layouts/AppShell')).AppShell }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/classrooms/components/DashboardPage'))
+                    .DashboardPage,
+                }),
+              },
+              {
+                path: 'c/:classroomId',
+                lazy: async () => ({
+                  Component: (await import('@/features/classrooms/components/ClassroomLayout'))
+                    .ClassroomLayout,
+                }),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({ Component: (await sections()).CalendarSection }),
+                  },
+                  {
+                    path: 'routine',
+                    lazy: async () => ({ Component: (await sections()).RoutineSection }),
+                  },
+                  {
+                    path: 'announcements',
+                    lazy: async () => ({ Component: (await sections()).AnnouncementsSection }),
+                  },
+                  {
+                    path: 'chat',
+                    lazy: async () => ({ Component: (await sections()).ChatSection }),
+                  },
+                  {
+                    path: 'more',
+                    lazy: async () => ({
+                      Component: (await import('@/features/classrooms/components/MoreSection'))
+                        .MoreSection,
+                    }),
+                  },
+                  {
+                    path: 'settings',
+                    lazy: async () => ({
+                      Component: (
+                        await import('@/features/classrooms/components/ClassroomSettingsPage')
+                      ).ClassroomSettingsPage,
+                    }),
+                  },
+                ],
+              },
+            ],
           },
         ],
       },
