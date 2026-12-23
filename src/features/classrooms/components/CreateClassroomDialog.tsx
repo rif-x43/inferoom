@@ -20,8 +20,20 @@ import { errorMessage } from '@/lib/errors'
 const NAME_MAX = 80
 const DESCRIPTION_MAX = 500
 
-export function CreateClassroomDialog({ trigger }: { trigger: ReactNode }) {
-  const [open, setOpen] = useState(false)
+type DialogProps = {
+  /** Opens the dialog itself; leave out and pass open/onOpenChange to control it. */
+  trigger?: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function CreateClassroomDialog({ trigger, open: openProp, onOpenChange }: DialogProps) {
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (next: boolean) => {
+    setOpenState(next)
+    onOpenChange?.(next)
+  }
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const navigate = useNavigate()
@@ -55,7 +67,7 @@ export function CreateClassroomDialog({ trigger }: { trigger: ReactNode }) {
         if (!next) create.reset()
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="rounded-2xl sm:max-w-md">
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>

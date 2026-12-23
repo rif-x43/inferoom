@@ -183,6 +183,9 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
 
+  /* Sidebar: icon rail from md (768 px), full sidebar from wide (1100 px). */
+  --breakpoint-wide: 68.75rem;
+
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);

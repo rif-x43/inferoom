@@ -17,8 +17,20 @@ import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/features/invites/api/
 import { useJoinClassroom } from '@/features/invites/hooks/useInvites'
 import { errorMessage } from '@/lib/errors'
 
-export function JoinByCodeDialog({ trigger }: { trigger: ReactNode }) {
-  const [open, setOpen] = useState(false)
+type DialogProps = {
+  /** Opens the dialog itself; leave out and pass open/onOpenChange to control it. */
+  trigger?: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function JoinByCodeDialog({ trigger, open: openProp, onOpenChange }: DialogProps) {
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (next: boolean) => {
+    setOpenState(next)
+    onOpenChange?.(next)
+  }
   const [code, setCode] = useState('')
   const navigate = useNavigate()
   const join = useJoinClassroom()
@@ -44,7 +56,7 @@ export function JoinByCodeDialog({ trigger }: { trigger: ReactNode }) {
         if (!next) join.reset()
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="rounded-2xl sm:max-w-sm">
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>

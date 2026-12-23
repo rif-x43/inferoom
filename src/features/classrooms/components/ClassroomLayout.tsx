@@ -11,7 +11,7 @@ export function ClassroomLayout() {
   const classroom = useClassroom(classroomId)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 lg:py-12">
+    <div className="mx-auto w-full max-w-6xl px-page py-6 md:py-8">
       {classroom.isPending && (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-10 w-64 rounded-xl" />
