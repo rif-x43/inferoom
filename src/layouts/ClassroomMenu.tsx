@@ -33,7 +33,7 @@ export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
   return (
     <div className="space-y-6">
       <SheetHeader className="flex items-start gap-3 space-y-0">
-        <ClassroomAvatar id={classroom.id} name={classroom.name} className="size-11" />
+        <ClassroomAvatar classroom={classroom} className="size-11" />
         <div className="min-w-0 flex-1 space-y-1">
           <SheetTitle className="text-xl text-pretty">{classroom.name}</SheetTitle>
           <SheetDescription>{meta.join(' · ')}</SheetDescription>

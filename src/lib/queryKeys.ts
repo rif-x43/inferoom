@@ -11,6 +11,8 @@ export const queryKeys = {
   classrooms: {
     all: ['classrooms'] as const,
     mine: () => ['classrooms', 'mine'] as const,
+    /** Signed URLs for classroom photos. Not under 'mine', so refetching the list keeps them. */
+    avatarUrls: (paths: readonly string[]) => ['classroom-avatars', ...paths] as const,
     members: (classroomId: string) => ['classrooms', classroomId, 'members'] as const,
     invite: (classroomId: string) => ['classrooms', classroomId, 'invite'] as const,
     /** Time zone, week start, courses, sections and routine slots. */

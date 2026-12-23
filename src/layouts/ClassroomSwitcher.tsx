@@ -108,7 +108,7 @@ export function ClassroomSwitcher({ classrooms, current, mode, rail = false }: S
               className={cn(railRow, 'hover:bg-hover active:bg-pressed')}
             >
               <span className={railCell}>
-                <ClassroomAvatar id={current.id} name={current.name} />
+                <ClassroomAvatar classroom={current} />
               </span>
               <span className={railLabel(rail, 'flex items-center gap-2 pl-1')}>
                 <span className="min-w-0 flex-1">
@@ -171,7 +171,7 @@ function ClassroomList({ classrooms, currentId, onPick, onCreate, onJoin }: List
                   isCurrent && 'bg-selected',
                 )}
               >
-                <ClassroomAvatar id={c.id} name={c.name} />
+                <ClassroomAvatar classroom={c} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-pretty">{c.name}</span>
                   <span className="block text-xs text-muted-foreground">{roleLabel[c.role]}</span>

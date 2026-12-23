@@ -215,7 +215,7 @@ function ClassroomRow({
         to={`/c/${classroom.id}`}
         className="-mx-3 flex items-center gap-4 rounded-lg px-3 py-4 transition-colors hover:bg-hover active:bg-pressed"
       >
-        <ClassroomAvatar id={classroom.id} name={classroom.name} className="size-11 text-sm" />
+        <ClassroomAvatar classroom={classroom} className="size-11 text-sm" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-pretty">{classroom.name}</span>
           <span className="block text-sm text-muted-foreground">{meta}</span>

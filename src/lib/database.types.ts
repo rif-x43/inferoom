@@ -185,6 +185,8 @@ export type Database = {
       }
       classrooms: {
         Row: {
+          avatar_icon: string | null
+          avatar_path: string | null
           created_at: string
           created_by: string | null
           department_id: string | null
@@ -201,6 +203,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_icon?: string | null
+          avatar_path?: string | null
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -216,6 +220,8 @@ export type Database = {
           working_days?: number[]
         }
         Update: {
+          avatar_icon?: string | null
+          avatar_path?: string | null
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -650,6 +656,7 @@ export type Database = {
         Args: { p_topic: string }
         Returns: boolean
       }
+      classroom_avatar_owner: { Args: { p_name: string }; Returns: string }
       create_classroom: {
         Args: { p_description?: string; p_name: string }
         Returns: string
@@ -701,6 +708,8 @@ export type Database = {
       my_classrooms: {
         Args: Record<PropertyKey, never>
         Returns: {
+          avatar_icon: string
+          avatar_path: string
           description: string
           id: string
           joined_at: string
