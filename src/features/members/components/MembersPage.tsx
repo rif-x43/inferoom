@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/PageHeader'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import { MembersList } from '@/features/members/components/MembersList'
+import { isAdmin } from '@/lib/roles'
 
 /** Everyone in the classroom can see who's in it; admins also manage roles here. */
 export function MembersPage() {
@@ -13,7 +14,7 @@ export function MembersPage() {
           classroom.member_count === 1 ? 'member' : 'members'
         }`}
       />
-      <MembersList classroomId={classroom.id} canManage={classroom.role === 'admin'} />
+      <MembersList classroomId={classroom.id} canManage={isAdmin(classroom.role)} />
     </div>
   )
 }

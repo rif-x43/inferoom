@@ -2,8 +2,6 @@
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
   studentId: (userId: string) => ['profile', userId, 'student-id'] as const,
-  /** Classrooms that stop me deleting my account (I'm their only admin). */
-  deletionBlockers: (userId: string) => ['profile', userId, 'deletion-blockers'] as const,
   avatars: {
     all: ['avatars'] as const,
     urls: (paths: readonly string[]) => ['avatars', ...paths] as const,

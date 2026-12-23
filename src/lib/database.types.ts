@@ -836,13 +836,6 @@ export type Database = {
         Returns: undefined
       }
       shares_classroom_with: { Args: { p_user_id: string }; Returns: boolean }
-      sole_admin_classrooms: {
-        Args: { p_user: string }
-        Returns: {
-          classroom_id: string
-          name: string
-        }[]
-      }
     }
     Enums: {
       announcement_category: "general" | "class" | "exam" | "urgent"
@@ -855,7 +848,7 @@ export type Database = {
         | "cancelled"
         | "moved"
         | "rescheduled"
-      classroom_role: "admin" | "moderator" | "member"
+      classroom_role: "creator" | "admin" | "moderator" | "member"
       course_color:
         | "indigo"
         | "violet"
@@ -1010,7 +1003,7 @@ export const Constants = {
         "moved",
         "rescheduled",
       ],
-      classroom_role: ["admin", "moderator", "member"],
+      classroom_role: ["creator", "admin", "moderator", "member"],
       course_color: [
         "indigo",
         "violet",

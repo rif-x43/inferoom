@@ -13,7 +13,7 @@ import { SemesterDialog } from '@/features/routine/components/SemesterDialog'
 import { useSchedule } from '@/features/routine/hooks/useSchedule'
 import { semesterOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
-import { canModerate } from '@/lib/roles'
+import { canModerate, isAdmin } from '@/lib/roles'
 import { daysBetween, formatDate } from '@/lib/time'
 
 const TITLE = 'Courses & Sections'
@@ -55,7 +55,7 @@ export function CoursesSectionsPage() {
           <Setup
             classroomId={classroom.id}
             schedule={schedule.data}
-            isAdmin={classroom.role === 'admin'}
+            isAdmin={isAdmin(classroom.role)}
           />
           <CoursesPanel classroomId={classroom.id} schedule={schedule.data} />
           <SectionsPanel classroomId={classroom.id} schedule={schedule.data} />

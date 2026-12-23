@@ -36,8 +36,10 @@ export function LeaveClassroomButton({ classroom }: { classroom: MyClassroom }) 
           <AlertDialogTitle>Leave {classroom.name}?</AlertDialogTitle>
           <AlertDialogDescription>
             You'll need a new invite to come back.
-            {classroom.role === 'admin' &&
-              ' If you are the only admin, make someone else admin first.'}
+            {classroom.role === 'creator' &&
+              (classroom.member_count > 1
+                ? ' You are the creator: the role passes to the admin who joined first, or the earliest moderator or member if there is no admin.'
+                : " You're the only member, so you can't leave. Delete the classroom in Settings instead.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

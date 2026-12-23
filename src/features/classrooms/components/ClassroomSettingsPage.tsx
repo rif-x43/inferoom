@@ -7,6 +7,7 @@ import { DeleteClassroomDialog } from '@/features/classrooms/components/DeleteCl
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import { InvitePanel } from '@/features/invites/components/InvitePanel'
 import { MembersList } from '@/features/members/components/MembersList'
+import { isAdmin } from '@/lib/roles'
 
 function Section({
   title,
@@ -28,11 +29,11 @@ function Section({
   )
 }
 
-/** Admin only. Hidden from others in the UI; RLS enforces it on every write. */
+/** The creator and admins. Hidden from others in the UI; RLS enforces it on every write. */
 export function ClassroomSettingsPage() {
   const classroom = useCurrentClassroom()
 
-  if (classroom.role !== 'admin') {
+  if (!isAdmin(classroom.role)) {
     return (
       <ErrorState
         title="Admins only"
@@ -54,7 +55,7 @@ export function ClassroomSettingsPage() {
 
       <Section
         title="Members"
-        description="Moderators can post announcements, routine and exam changes. Admins manage everything."
+        description="Moderators post announcements, routine and exam changes. Admins manage members and settings. Only the creator makes admins."
       >
         <MembersList classroomId={classroom.id} canManage />
       </Section>
@@ -70,11 +71,13 @@ export function ClassroomSettingsPage() {
         <ClassroomAvatarPicker classroom={classroom} />
       </Section>
 
-      <Section title="Danger zone" description="Deleting removes the classroom for everyone.">
-        <div className="rounded-2xl border border-destructive/30 p-3">
-          <DeleteClassroomDialog classroom={classroom} />
-        </div>
-      </Section>
+      {classroom.role === 'creator' && (
+        <Section title="Danger zone" description="Deleting removes the classroom for everyone.">
+          <div className="rounded-2xl border border-destructive/30 p-3">
+            <DeleteClassroomDialog classroom={classroom} />
+          </div>
+        </Section>
+      )}
     </div>
   )
 }

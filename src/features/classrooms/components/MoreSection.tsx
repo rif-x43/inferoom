@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { LeaveClassroomButton } from '@/features/classrooms/components/LeaveClassroomButton'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
-import { canModerate, roleLabel } from '@/lib/roles'
+import { canModerate, isAdmin, roleLabel } from '@/lib/roles'
 
 export function MoreSection() {
   const classroom = useCurrentClassroom()
@@ -45,7 +45,7 @@ export function MoreSection() {
             <ChevronRight className="ml-auto size-4 text-muted-foreground" />
           </Link>
         )}
-        {classroom.role === 'admin' && (
+        {isAdmin(classroom.role) && (
           <Link
             to={`/c/${classroom.id}/settings`}
             className="flex items-center gap-3 px-5 py-4 text-sm font-semibold hover:bg-hover"

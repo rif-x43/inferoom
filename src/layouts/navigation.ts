@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
+import { isAdmin } from '@/lib/roles'
 
 export type NavTarget = {
   to: string
@@ -54,11 +55,11 @@ export function phoneTabs(classroom: MyClassroom): NavTarget[] {
   return classroomTabs(classroom).filter((t) => t.label !== 'More')
 }
 
-/** Sidebar: every tab, plus Settings for admins. */
+/** Sidebar: every tab, plus Settings for the creator and admins. */
 export function classroomItems(classroom: MyClassroom): NavTarget[] {
   return [
     ...classroomTabs(classroom),
-    ...(classroom.role === 'admin'
+    ...(isAdmin(classroom.role)
       ? [{ to: `/c/${classroom.id}/settings`, label: 'Settings', icon: Settings }]
       : []),
   ]

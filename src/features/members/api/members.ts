@@ -23,7 +23,7 @@ export async function setMemberRole(classroomId: string, userId: string, role: C
     .eq('user_id', userId)
     .select('user_id')
   if (error) throw error
-  expectAffected(data, 'Only admins can change roles.')
+  expectAffected(data, 'You can only change the role of people below you.')
 }
 
 /** Removing someone else (admin) or yourself (leaving) is the same delete; RLS decides. */
@@ -35,5 +35,5 @@ export async function removeMember(classroomId: string, userId: string) {
     .eq('user_id', userId)
     .select('user_id')
   if (error) throw error
-  expectAffected(data, 'Only admins can remove members.')
+  expectAffected(data, 'You can only remove people below you.')
 }

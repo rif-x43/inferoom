@@ -7,7 +7,7 @@ import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { LeaveClassroomButton } from '@/features/classrooms/components/LeaveClassroomButton'
 import { useMySections } from '@/features/classrooms/hooks/useClassrooms'
 import { sectionLabel } from '@/features/routine/model'
-import { canModerate, roleLabel } from '@/lib/roles'
+import { canModerate, isAdmin, roleLabel } from '@/lib/roles'
 
 type MenuProps = {
   classroom: MyClassroom
@@ -52,7 +52,7 @@ export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
             Courses & Sections
           </MenuLink>
         )}
-        {classroom.role === 'admin' && (
+        {isAdmin(classroom.role) && (
           <MenuLink to={`/c/${classroom.id}/settings`} icon={Settings} onClick={onNavigate}>
             Settings and invites
           </MenuLink>
