@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 // The inline script in index.html applies the saved theme before first paint, using the
 // same storage key and colours. Keep the two in sync.
@@ -47,6 +48,52 @@ export function setThemePreference(next: ThemePreference) {
   }
   apply(resolve(next))
   notify()
+}
+
+/** Where the reveal starts: the centre of the mark in the logo on screen (sidebar or top bar). */
+function revealOrigin() {
+  for (const el of document.querySelectorAll('[data-theme-origin]')) {
+    const r = el.getBoundingClientRect()
+    // The mark is the square at the left of every logo variant.
+    if (r.width > 0) return { x: r.left + r.height / 2, y: r.top + r.height / 2 }
+  }
+  return { x: 0, y: 0 }
+}
+
+/**
+ * A theme picked by the user: the new theme spreads in a circle from the logo. Plain switch
+ * when the theme doesn't change, the browser has no view transitions, or motion is reduced.
+ */
+export function switchTheme(next: ThemePreference) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (resolve(next) === resolve(preference) || reduced || !('startViewTransition' in document)) {
+    setThemePreference(next)
+    return
+  }
+  const { x, y } = revealOrigin()
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  const root = document.documentElement
+  root.classList.add('theme-reveal')
+  const transition = document.startViewTransition(() => {
+    flushSync(() => {
+      setThemePreference(next)
+    })
+  })
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        {
+          duration: 450,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
+    .catch(() => undefined) // Skipped (another transition, hidden tab): the theme still changed.
+  void transition.finished.finally(() => {
+    root.classList.remove('theme-reveal')
+  })
 }
 
 function subscribe(listener: () => void) {

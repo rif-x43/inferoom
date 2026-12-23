@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 
 const SIDEBAR_KEY = 'inferoom:sidebar-collapsed'
 const LAST_CLASSROOM_KEY = 'inferoom:last-classroom'
+const OPENED_KEY = 'inferoom:classroom-opened'
+const SORT_KEY = 'inferoom:classroom-sort'
 
 function read(key: string) {
   try {
@@ -54,6 +56,31 @@ export function lastClassroomId() {
 
 export function rememberClassroom(id: string) {
   write(LAST_CLASSROOM_KEY, id)
+  write(OPENED_KEY, JSON.stringify({ ...classroomsOpenedAt(), [id]: Date.now() }))
+}
+
+/** When each classroom was last opened on this device, for "Recently opened". */
+export function classroomsOpenedAt(): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(read(OPENED_KEY) ?? '{}')
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, number>) : {}
+  } catch {
+    return {}
+  }
+}
+
+export type ClassroomSort = 'joined' | 'opened' | 'name'
+
+export const isClassroomSort = (v: string | null): v is ClassroomSort =>
+  v === 'joined' || v === 'opened' || v === 'name'
+
+export function savedClassroomSort(): ClassroomSort {
+  const v = read(SORT_KEY)
+  return isClassroomSort(v) ? v : 'joined'
+}
+
+export function saveClassroomSort(sort: ClassroomSort) {
+  write(SORT_KEY, sort)
 }
 
 let shortcutsOpen = false

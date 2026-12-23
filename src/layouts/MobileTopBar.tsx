@@ -9,19 +9,26 @@ import { UserMenu } from '@/layouts/UserMenu'
 type TopBarProps = {
   classrooms: MyClassroom[] | undefined
   current: MyClassroom | undefined
+  /** On a /c/:id route, even before the classroom list has loaded. */
+  inClassroom: boolean
   onOpenPalette: () => void
 }
 
-export function MobileTopBar({ classrooms, current, onOpenPalette }: TopBarProps) {
+export function MobileTopBar({ classrooms, current, inClassroom, onOpenPalette }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 pt-safe backdrop-blur-md md:hidden">
       <div className="flex h-14 items-center gap-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]">
+        {/* The mark leaves room for the classroom name; elsewhere the full lockup. */}
         <Link
           to="/"
           aria-label="Inferoom, your classrooms"
-          className="grid size-control shrink-0 place-items-center"
+          className="flex h-control shrink-0 items-center px-2"
         >
-          <Logo variant="mark" decorative className="size-6" />
+          {inClassroom ? (
+            <Logo variant="mark" decorative data-theme-origin className="size-6" />
+          ) : (
+            <Logo variant="lockup" decorative data-theme-origin className="h-6" />
+          )}
         </Link>
         <div className="min-w-0 flex-1">
           {current && classrooms && (

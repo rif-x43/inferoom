@@ -1,7 +1,7 @@
 // Checks the colour tokens in src/styles/index.css, in both themes:
 //   1. AA contrast (4.5:1) for every text token on every surface it can sit on
 //   2. 3:1 for course markers and the focus ring against the page and cards
-//   3. AA for avatar initials on every avatar tone
+//   3. AA for avatar initials on every avatar tone, and classroom initials on every tile
 //   4. status colours stay apart from each other and from every course hue,
 //      in normal vision and simulated protanopia and deuteranopia
 // Usage: node scripts/check-colors.mjs [--write]   (--write updates docs/design.md)
@@ -201,6 +201,7 @@ const COURSES = Object.keys(shared)
   .filter((k) => k.startsWith('--course-') && /oklch/.test(shared[k]))
   .map((k) => k.slice(9))
 const AVATARS = COURSES.map((c) => `avatar-${c}`)
+const CLASSROOMS = COURSES.map((c) => `classroom-${c}`)
 const STATUS = ['status-cancelled', 'status-changed', 'status-exam']
 
 const AA = 4.5
@@ -258,6 +259,14 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     avatarWorst = Math.min(avatarWorst, ratio)
     if (ratio < AA) failures.push(`${theme}: initials on ${name} are ${fmt(ratio)}:1`)
   }
+  let classroomWorst = Infinity
+  for (const name of CLASSROOMS) {
+    const c = color(name)
+    if (!c.inGamut) failures.push(`${theme}: ${name} is outside sRGB`)
+    const ratio = contrast(color('classroom-ink'), c)
+    classroomWorst = Math.min(classroomWorst, ratio)
+    if (ratio < AA) failures.push(`${theme}: initials on ${name} are ${fmt(ratio)}:1`)
+  }
 
   // Markers sit on the page, so compare them as painted there.
   const painted = (name) => over(color(name), color('background'))
@@ -296,7 +305,7 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1.`,
+    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1. Classroom initials: worst ${fmt(classroomWorst)}:1.`,
     '',
     '| Marker | Colour | Worst ratio | 3:1 |',
     '| --- | --- | --- | --- |',

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { railCell, railLabel, railRow } from '@/layouts/rail'
+import { RailTooltip } from '@/layouts/RailTooltip'
 import { cn } from '@/lib/utils'
 
 type NavItemProps = {
@@ -14,30 +15,24 @@ type NavItemProps = {
 }
 
 export function NavItem({ to, label, icon: Icon, end, rail }: NavItemProps) {
-  const link = (
-    <NavLink
-      to={to}
-      end={end}
-      aria-label={rail ? label : undefined}
-      className={({ isActive }) =>
-        cn(
-          'flex min-h-control items-center gap-3 rounded-full text-sm whitespace-nowrap transition-colors',
-          rail ? 'w-control justify-center' : 'px-3',
-          isActive
-            ? 'bg-selected font-semibold text-foreground [&>svg]:text-accent'
-            : 'text-muted-foreground hover:bg-hover hover:text-foreground active:bg-pressed',
-        )
-      }
-    >
-      <Icon className="size-5 shrink-0" aria-hidden="true" />
-      {!rail && <span className="truncate">{label}</span>}
-    </NavLink>
-  )
-  if (!rail) return link
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
+    <RailTooltip rail={rail} label={label}>
+      <NavLink
+        to={to}
+        end={end}
+        // A string, not NavLink's function form: the tooltip's Slot merges classNames as
+        // strings. NavLink marks the active link with aria-current="page".
+        className={cn(
+          railRow,
+          'text-muted-foreground hover:bg-hover hover:text-foreground active:bg-pressed',
+          'aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-accent',
+        )}
+      >
+        <span className={railCell}>
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+        <span className={railLabel(rail)}>{label}</span>
+      </NavLink>
+    </RailTooltip>
   )
 }

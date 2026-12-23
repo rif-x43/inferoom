@@ -78,6 +78,8 @@ The database enum `course_color` keeps its original 10 names; `courseSlot` in `f
 
 **Avatars** use the same eight hues at low chroma (`--avatar-*`, light `L 0.89 C 0.05`, dark `L 0.38 C 0.07`), picked from a hash of the user id, with initials in the foreground colour.
 
+**Classroom tiles** use the same hues, bright and saturated in both themes (`--classroom-*`, `L 0.76 C 0.12`, the most that keeps every hue inside sRGB), with dark initials (`--classroom-ink`). A classroom is a rounded square and a person is a circle, so the two never read as the same thing.
+
 ### Colour check
 
 `npm run check:colors` reads `index.css` and fails if any text token misses AA on any surface or state layer, a course marker misses 3:1 against the page, avatar initials miss AA, a colour falls outside sRGB, or a status colour comes within ΔE 0.08 (OKLab) of another status colour or any course hue in normal vision, protanopia or deuteranopia (Machado 2009 simulation). `npm run check:colors -- --write` refreshes the output below.
@@ -105,7 +107,7 @@ Page background #f6f7fa. Text, worst case over every surface and state layer:
 | accent-foreground      | 6.29        | accent                 | pass |
 | destructive-foreground | 5.90        | destructive            | pass |
 
-Markers against the page and cards (needs 3:1). Avatar initials: worst 11.94:1.
+Markers against the page and cards (needs 3:1). Avatar initials: worst 11.94:1. Classroom initials: worst 8.01:1.
 
 | Marker        | Colour  | Worst ratio | 3:1  |
 | ------------- | ------- | ----------- | ---- |
@@ -144,7 +146,7 @@ Page background #070915. Text, worst case over every surface and state layer:
 | accent-foreground      | 6.80        | accent              | pass |
 | destructive-foreground | 7.08        | destructive         | pass |
 
-Markers against the page and cards (needs 3:1). Avatar initials: worst 8.54:1.
+Markers against the page and cards (needs 3:1). Avatar initials: worst 8.54:1. Classroom initials: worst 8.01:1.
 
 | Marker        | Colour  | Worst ratio | 3:1  |
 | ------------- | ------- | ----------- | ---- |
@@ -179,6 +181,9 @@ Colour distance (OKLab ΔE). Status colours must stay 0.08 apart from each other
 ## Motion
 
 One easing: `ease-standard`, `cubic-bezier(0.2, 0, 0, 1)`. 150 ms for popovers, menus and state changes; 200 ms for sheets, sidebar width and view changes. Only these move: sheets, popovers, the sidebar, view and range changes, and list items being inserted or removed. Nothing bounces. `prefers-reduced-motion` turns transitions and animations off globally.
+
+- **Sidebar:** the DOM is the same in the rail and the full sidebar. Only the width animates; rows fill it, icons sit in a control-sized cell at a fixed x (`px-rail-pad`), and labels fade. A rail row is a circle. The logo is the toggle on wide screens: the lockup is clipped to its mark in the rail and widens into the wordmark.
+- **Theme switch:** picking Light or Dark reveals the new theme in a circle growing from the logo's mark (View Transitions, 450 ms, the one motion longer than 200 ms). Without View Transitions, with reduced motion, or when the OS changes the theme, it switches at once.
 
 ## Themes
 
