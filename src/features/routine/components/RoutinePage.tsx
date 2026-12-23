@@ -2,19 +2,20 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
+import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { CoursesPanel } from '@/features/routine/components/CoursesPanel'
 import { RoutineView, type RoutineViewMode } from '@/features/routine/components/RoutineView'
+import { SectionBadge } from '@/features/routine/components/SectionBadge'
+import { SectionFilterMenu } from '@/features/routine/components/SectionFilterMenu'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { SectionsPanel } from '@/features/routine/components/SectionsPanel'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
-import { SectionFilterSelect } from '@/features/routine/components/SectionFilterSelect'
-import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate, roleLabel } from '@/lib/roles'
 
@@ -71,7 +72,8 @@ function RoutineScreen({
   // Members live in the day view; editors usually work on the whole week.
   const view: RoutineViewMode =
     viewParam === 'day' || viewParam === 'week' ? viewParam : editable ? 'week' : 'day'
-  const [filter, setFilter] = useState<SectionFilter>(editable ? 'all' : 'mine')
+  // Everyone starts on their own section's classes; the filter widens it.
+  const [filter, setFilter] = useState<SectionFilter>('mine')
 
   const hasSections = schedule.sections.length > 0
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
@@ -93,34 +95,22 @@ function RoutineScreen({
   const dateParam = searchParams.get('date')
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : null
 
-  const sectionLine = (
-    <>
-      {roleLabel[classroom.role]}
+  // Role and section as badges, like the dashboard; the section badge changes it.
+  const badges = (
+    <div className="mt-2 flex items-center gap-2">
+      <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
       {hasSections && (
-        <>
-          {' · '}
-          {mySection ? (
-            <span className="text-foreground">{sectionLabel(mySection)}</span>
-          ) : (
-            'No section picked'
-          )}
-          {' · '}
-          <button
-            type="button"
-            className="cursor-pointer font-semibold text-accent underline-offset-4 hover:underline"
-            onClick={() => {
-              picker.onOpenChange(true)
-            }}
-          >
-            {mySection ? 'Change section' : 'Pick section'}
-          </button>
-        </>
+        <SectionBadge
+          classroomId={classroom.id}
+          sections={schedule.sections}
+          mySection={mySection}
+        />
       )}
-    </>
+    </div>
   )
 
   const filterControl = hasSections ? (
-    <SectionFilterSelect
+    <SectionFilterMenu
       sections={schedule.sections}
       mySection={mySection}
       value={filter}
@@ -151,7 +141,7 @@ function RoutineScreen({
 
   return (
     <>
-      <PageHeader title="Routine" context={sectionLine} />
+      <PageHeader title="Routine" context={badges} />
       {editable ? (
         <Tabs value={tab} onValueChange={setTab} className="gap-5">
           <TabsList className="rounded-full">
