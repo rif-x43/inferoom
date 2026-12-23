@@ -285,6 +285,10 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* A page heading takes focus after navigation (RouteAnnouncer); it isn't a control. */
+  h1[tabindex='-1']:focus-visible {
+    outline: none;
+  }
   /* Bengali script needs a little more line height to keep matras from clipping. */
   :lang(bn) {
     line-height: 1.7;
