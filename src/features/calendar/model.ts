@@ -1,7 +1,14 @@
 import type { Enums } from '@/lib/database.types'
 import type { CalendarRow } from '@/features/calendar/api/calendar'
 import type { CourseColor } from '@/features/routine/model'
-import { formatClock, formatDayShort, zonedParts } from '@/lib/time'
+import {
+  addDays,
+  daysBetween,
+  formatClock,
+  formatDayShort,
+  startOfWeek,
+  zonedParts,
+} from '@/lib/time'
 
 export type CalendarKind = Enums<'calendar_event_kind'>
 
@@ -278,4 +285,114 @@ export function attachExamsToClasses(items: Occurrence[]) {
     }
   }
   return { items: items.filter((o) => !attached.has(o.key)), examFor }
+}
+
+// Month -----------------------------------------------------------------------
+
+/** Whole weeks covering a month ('YYYY-MM'), starting on the classroom's week start. */
+export function monthGridDates(month: string, weekStart: number) {
+  const first = `${month}-01`
+  const start = startOfWeek(first, weekStart)
+  const dates: string[] = []
+  for (let d = start; dates.length < 42; d = addDays(d, 1)) {
+    if (dates.length % 7 === 0 && d.slice(0, 7) > month) break
+    dates.push(d)
+  }
+  return dates
+}
+
+/** All-day items that span several days appear on each of them. */
+export function expandAllDay(occurrences: Occurrence[]) {
+  return occurrences.flatMap((o) => {
+    if (o.start !== null || o.endDate <= o.date) return [o]
+    const days = daysBetween(o.date, o.endDate)
+    return Array.from({ length: days + 1 }, (_, i) => {
+      const date = addDays(o.date, i)
+      return { ...o, key: i === 0 ? o.key : `${o.key}:${date}`, date }
+    })
+  })
+}
+
+export const calendarFilters = ['all', 'exams', 'deadlines', 'changes', 'events'] as const
+export type CalendarFilter = (typeof calendarFilters)[number]
+
+/** What the month grid shows: everything but classes that run as planned. */
+export function matchesFilter(o: Occurrence, filter: CalendarFilter) {
+  const changed =
+    o.kind === 'class' &&
+    o.change !== null &&
+    o.change.kind !== 'tentative' &&
+    // A holiday's label already says the day's classes are off.
+    !(o.change.kind === 'cancelled' && o.change.holiday !== null)
+  switch (filter) {
+    case 'all':
+      return o.kind !== 'class' || changed
+    case 'exams':
+      return o.kind === 'exam'
+    case 'deadlines':
+      return o.kind === 'deadline'
+    case 'changes':
+      return changed
+    case 'events':
+      return o.kind === 'event' || o.kind === 'holiday'
+  }
+}
+
+/** Grid order: holidays, exams, changes, deadlines, events; then by time. */
+const gridRank: Record<CalendarKind, number> = {
+  holiday: 0,
+  exam: 1,
+  class: 2,
+  deadline: 3,
+  event: 4,
+}
+
+export function byGridRank(a: Occurrence, b: Occurrence) {
+  return gridRank[a.kind] - gridRank[b.kind] || byTime(a, b)
+}
+
+/** A month cell label: "CT 2 · 2203", "Moved · 2206", "Room 7B04 · 2206", "Due · Assignment 3". */
+export function monthLabel(o: Occurrence): { lead: string; tone: string; rest: string | null } {
+  const code = o.course?.code ?? null
+  if (o.kind === 'class' && o.change) {
+    const tone = changeToneClass[changeTone(o.change)]
+    return { lead: changeShortLabel(o.change), tone, rest: code ?? o.title }
+  }
+  switch (o.kind) {
+    case 'exam':
+      return { lead: o.title, tone: 'text-status-exam', rest: code }
+    case 'deadline':
+      return { lead: 'Due', tone: 'text-foreground', rest: o.title }
+    default:
+      return { lead: o.title, tone: 'text-foreground', rest: null }
+  }
+}
+
+/** "3 CTs · 2 quizzes · 4 deadlines · 2 holidays" for the dates given. */
+export function keyDataLine(occurrences: Occurrence[]) {
+  const seen = new Set<string>()
+  const counts = { ct: 0, quiz: 0, exam: 0, deadline: 0, holiday: 0 }
+  for (const o of occurrences) {
+    // Multi-day items were expanded; count each once.
+    const id = o.eventId ?? o.key
+    if (seen.has(id)) continue
+    seen.add(id)
+    if (o.change?.kind === 'cancelled' && o.kind !== 'class') continue
+    if (o.kind === 'exam') {
+      if (/^ct\b|class test/i.test(o.title)) counts.ct++
+      else if (/quiz/i.test(o.title)) counts.quiz++
+      else counts.exam++
+    } else if (o.kind === 'deadline') counts.deadline++
+    else if (o.kind === 'holiday') counts.holiday++
+  }
+  const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`
+  return [
+    counts.ct && plural(counts.ct, 'CT', 'CTs'),
+    counts.quiz && plural(counts.quiz, 'quiz', 'quizzes'),
+    counts.exam && plural(counts.exam, 'exam', 'exams'),
+    counts.deadline && plural(counts.deadline, 'deadline', 'deadlines'),
+    counts.holiday && plural(counts.holiday, 'holiday', 'holidays'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }

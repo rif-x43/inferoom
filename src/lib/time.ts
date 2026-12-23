@@ -176,3 +176,32 @@ export function formatDateRange(from: string, to: string) {
     ? `${day(from)}–${day(to)} ${monthShort(to)}`
     : `${day(from)} ${monthShort(from)} – ${day(to)} ${monthShort(to)}`
 }
+
+/** A local date and minutes in a time zone -> ISO timestamp (UTC). Handles DST offsets. */
+export function zonedToIso(date: string, minutes: number, timeZone: string) {
+  const wall = Date.parse(`${date}T00:00:00Z`) + minutes * 60_000
+  let guess = wall
+  // Two passes settle the offset, including across a DST change.
+  for (let i = 0; i < 2; i++) {
+    const seen = zonedParts(new Date(guess).toISOString(), timeZone)
+    const seenWall = Date.parse(`${seen.date}T00:00:00Z`) + seen.minutes * 60_000
+    guess += wall - seenWall
+  }
+  return new Date(guess).toISOString()
+}
+
+/** '2026-12' -> 'December 2026' */
+export function formatMonth(month: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${month}-01T00:00:00Z`))
+}
+
+/** '2026-12' + 1 -> '2027-01' */
+export function addMonths(month: string, months: number) {
+  const [y = 0, m = 1] = month.split('-').map(Number)
+  const d = new Date(Date.UTC(y, m - 1 + months, 1))
+  return d.toISOString().slice(0, 7)
+}

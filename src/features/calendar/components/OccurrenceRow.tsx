@@ -89,7 +89,7 @@ export function OccurrenceRow({
         </>
       }
       meta={
-        meta.length > 0 || o.changeNote ? (
+        meta.length > 0 || o.changeNote || o.notes ? (
           <>
             {meta.map((part, i) => (
               <span key={i}>
@@ -98,6 +98,7 @@ export function OccurrenceRow({
               </span>
             ))}
             {o.changeNote && <span className="block italic">{o.changeNote}</span>}
+            {o.notes && <span className="block whitespace-pre-line">{o.notes}</span>}
           </>
         ) : undefined
       }

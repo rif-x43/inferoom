@@ -14,15 +14,6 @@ function SectionPlaceholder({ title, message }: { title: string; message: string
   )
 }
 
-export function CalendarSection() {
-  return (
-    <SectionPlaceholder
-      title="Calendar"
-      message="Classes, exams, deadlines and events for this classroom will all show up here."
-    />
-  )
-}
-
 export function AnnouncementsSection() {
   return (
     <SectionPlaceholder
