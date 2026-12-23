@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronsUpDown, Plus, Ticket } from 'lucide-react'
+import { Check, ChevronDown, ChevronsUpDown, LayoutGrid, Plus, Ticket } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
@@ -146,13 +146,23 @@ type ListProps = {
 
 function ClassroomList({ classrooms, currentId, onPick, onCreate, onJoin }: ListProps) {
   const { pathname } = useLocation()
-  // /c/<id>/routine → /c/<other>/routine; anything else → the classroom's first page.
+  // /c/<id>/routine → /c/<other>/routine; settings (admin only) → the other's dashboard.
   const page = /^\/c\/[^/]+(\/[^/]+)?/.exec(pathname)?.[1] ?? ''
   const keepPage = page && page !== '/settings' ? page : ''
 
   return (
     <div className="space-y-1">
-      <ul className="space-y-1" aria-label="Your classrooms">
+      <Link
+        to="/"
+        onClick={onPick}
+        className="flex min-h-control items-center gap-3 rounded-lg px-2 py-2 text-sm font-semibold transition-colors hover:bg-hover active:bg-pressed"
+      >
+        <span className="grid size-8 place-items-center" aria-hidden="true">
+          <LayoutGrid className="size-5 text-muted-foreground" />
+        </span>
+        All classrooms
+      </Link>
+      <ul className="space-y-1 border-t pt-1" aria-label="Your classrooms">
         {classrooms.map((c) => {
           const isCurrent = c.id === currentId
           return (

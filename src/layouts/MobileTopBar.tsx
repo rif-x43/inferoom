@@ -18,7 +18,7 @@ export function MobileTopBar({ classrooms, current, onOpenPalette }: TopBarProps
       <div className="flex h-14 items-center gap-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]">
         <Link
           to="/"
-          aria-label="Inferoom, today"
+          aria-label="Inferoom, your classrooms"
           className="grid size-control shrink-0 place-items-center"
         >
           <Logo variant="mark" decorative className="size-6" />
