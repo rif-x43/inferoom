@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import { Separator } from '@/components/ui/separator'
@@ -50,7 +51,21 @@ export function LoginPage() {
           </div>
 
           <EmailOtpForm />
+
+          <p className="text-sm text-pretty text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+            By continuing, you agree to the <Link to="/terms">terms of use</Link> and the{' '}
+            <Link to="/privacy">privacy policy</Link>.
+          </p>
         </div>
+
+        <nav
+          aria-label="About Inferoom"
+          className="flex justify-center gap-4 text-sm text-muted-foreground [&_a:hover]:text-foreground"
+        >
+          <Link to="/about">About</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </nav>
       </main>
     </div>
   )

@@ -78,7 +78,7 @@ export function MonthGrid({
                   isToday
                     ? 'bg-accent font-semibold text-accent-foreground'
                     : !inMonth
-                      ? 'text-faint opacity-60'
+                      ? 'text-faint'
                       : off
                         ? 'text-muted-foreground'
                         : 'text-foreground',
@@ -97,9 +97,7 @@ export function MonthGrid({
               )}
 
               {/* Wider: up to two labels and a count */}
-              <span
-                className={cn('hidden min-w-0 flex-col gap-1 md:flex', !inMonth && 'opacity-60')}
-              >
+              <span className="hidden min-w-0 flex-col gap-1 md:flex">
                 {items.slice(0, MAX_LABELS).map((o) => {
                   const { lead, tone, rest } = monthLabel(o)
                   return (
