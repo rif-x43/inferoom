@@ -14,8 +14,6 @@ import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 export type NavTarget = {
   to: string
   label: string
-  /** For the phone bottom nav, where six tabs share 360 px. */
-  shortLabel?: string
   icon: LucideIcon
   end?: boolean
 }
@@ -28,11 +26,11 @@ export const classroomsItem: NavTarget = {
   end: true,
 }
 
-/** A classroom's tabs, in order. The phone bottom nav shows the same set. */
+/** A classroom's tabs, in order. */
 export function classroomTabs(classroom: MyClassroom): NavTarget[] {
   const base = `/c/${classroom.id}`
   return [
-    { to: base, label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard, end: true },
+    { to: base, label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: `${base}/routine`, label: 'Routine', icon: Clock },
     { to: `${base}/calendar`, label: 'Calendar', icon: CalendarDays },
     { to: `${base}/announcements`, label: 'Notices', icon: Megaphone },
@@ -41,7 +39,15 @@ export function classroomTabs(classroom: MyClassroom): NavTarget[] {
   ]
 }
 
-/** Sidebar: the tabs, plus Settings for admins (on phones it sits under More). */
+/**
+ * Phone bottom nav: the first five tabs. More's contents (members, info, settings, leave)
+ * live in the classroom menu behind the classroom name in the top bar.
+ */
+export function phoneTabs(classroom: MyClassroom): NavTarget[] {
+  return classroomTabs(classroom).filter((t) => t.label !== 'More')
+}
+
+/** Sidebar: every tab, plus Settings for admins. */
 export function classroomItems(classroom: MyClassroom): NavTarget[] {
   return [
     ...classroomTabs(classroom),
