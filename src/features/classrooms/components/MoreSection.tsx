@@ -1,10 +1,10 @@
-import { ChevronRight, Settings, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, Settings, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { LeaveClassroomButton } from '@/features/classrooms/components/LeaveClassroomButton'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
-import { roleLabel } from '@/lib/roles'
+import { canModerate, roleLabel } from '@/lib/roles'
 
 export function MoreSection() {
   const classroom = useCurrentClassroom()
@@ -35,6 +35,16 @@ export function MoreSection() {
           Members
           <ChevronRight className="ml-auto size-4 text-muted-foreground" />
         </Link>
+        {canModerate(classroom.role) && (
+          <Link
+            to={`/c/${classroom.id}/courses`}
+            className="flex items-center gap-3 px-5 py-4 text-sm font-semibold hover:bg-hover"
+          >
+            <BookOpen className="size-4 text-muted-foreground" />
+            Courses & Sections
+            <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+          </Link>
+        )}
         {classroom.role === 'admin' && (
           <Link
             to={`/c/${classroom.id}/settings`}

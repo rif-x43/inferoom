@@ -1,12 +1,15 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { SectionHeader } from '@/components/SectionHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import type { Schedule, ScheduleSection } from '@/features/routine/api/schedule'
 import { SectionDialog } from '@/features/routine/components/SectionDialog'
-import { sectionLabel, sortSections } from '@/features/routine/model'
-import { cn } from '@/lib/utils'
 
+const byName = (a: ScheduleSection, b: ScheduleSection) =>
+  a.name.localeCompare(b.name, undefined, { numeric: true })
+
+/** One row per section, its lab groups as chips under it. Tap either to edit it. */
 export function SectionsPanel({
   classroomId,
   schedule,
@@ -17,55 +20,101 @@ export function SectionsPanel({
   const [dialog, setDialog] = useState<{ open: boolean; section?: ScheduleSection }>({
     open: false,
   })
-  const sections = sortSections(schedule.sections)
-  const weeklyCount = (sectionId: string) =>
-    schedule.routine_slots.filter((s) => s.section_id === sectionId).length
-
-  const addButton = (
-    <Button
-      className="rounded-full"
-      onClick={() => {
-        setDialog({ open: true })
-      }}
-    >
-      <Plus />
-      Add section
-    </Button>
-  )
+  const sections = schedule.sections
+  const parents = sections.filter((s) => !s.parent_id).sort(byName)
+  const groupsOf = (id: string) => sections.filter((s) => s.parent_id === id).sort(byName)
+  const weekly = (sectionId: string) => {
+    const count = schedule.routine_slots.filter((s) => s.section_id === sectionId).length
+    return count === 0 ? 'No classes of its own' : `${String(count)}× a week`
+  }
+  const edit = (section?: ScheduleSection) => {
+    setDialog({ open: true, section })
+  }
 
   return (
-    <section className="space-y-4">
-      {sections.length === 0 ? (
+    <section>
+      {parents.length === 0 ? (
         <EmptyState
           title="One batch, no sections"
           message="Every class is for the whole batch. Add sections (A, B) and lab groups (A1, A2) if classes split."
-          action={addButton}
+          action={
+            <Button
+              onClick={() => {
+                edit()
+              }}
+            >
+              <Plus />
+              Add section
+            </Button>
+          }
         />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
-              Members pick their own section. Whole-batch classes show for everyone.
-            </p>
-            {addButton}
-          </div>
-          <ul className="space-y-2">
-            {sections.map((section) => {
-              const count = weeklyCount(section.id)
+          <SectionHeader
+            title="Sections"
+            count={parents.length}
+            action={
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  edit()
+                }}
+              >
+                <Plus />
+                Add section
+              </Button>
+            }
+          />
+          <p className="text-sm text-muted-foreground">
+            Members pick their own. Whole-batch classes show for everyone.
+          </p>
+          <ul className="mt-3 divide-y border-y">
+            {parents.map((section) => {
+              const groups = groupsOf(section.id)
               return (
-                <li key={section.id} className={cn(section.parent_id && 'pl-6')}>
+                <li key={section.id} className="py-3">
                   <button
                     type="button"
                     onClick={() => {
-                      setDialog({ open: true, section })
+                      edit(section)
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full cursor-pointer items-center gap-3 text-left"
                   >
-                    <span className="font-semibold">{sectionLabel(section)}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {count === 0 ? 'No own classes' : `${String(count)}× a week`}
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted font-semibold">
+                      {section.name}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">Section {section.name}</span>
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {weekly(section.id)}
+                      </span>
                     </span>
                   </button>
+                  {groups.length > 0 && (
+                    <ul
+                      className="mt-3 flex flex-wrap gap-2 pl-12"
+                      aria-label={`Lab groups of ${section.name}`}
+                    >
+                      {groups.map((group) => (
+                        <li key={group.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              edit(group)
+                            }}
+                            className="flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm transition-colors hover:bg-hover"
+                            aria-label={`Lab group ${group.name}, ${weekly(group.id)}`}
+                          >
+                            <span className="font-semibold">{group.name}</span>
+                            <span className="text-xs text-muted-foreground tabular-nums">
+                              {weekly(group.id)}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               )
             })}

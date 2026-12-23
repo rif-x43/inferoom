@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { SectionHeader } from '@/components/SectionHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import type { Schedule, ScheduleCourse } from '@/features/routine/api/schedule'
@@ -23,36 +24,36 @@ export function CoursesPanel({
   const suggestedColor = pickableCourseColors.find((c) => !usedHues.has(courseSlot[c])) ?? 'indigo'
   const weeklyCount = (courseId: string) =>
     schedule.routine_slots.filter((s) => s.course_id === courseId).length
-
-  const addButton = (
-    <Button
-      className="rounded-full"
-      onClick={() => {
-        setDialog({ open: true })
-      }}
-    >
-      <Plus />
-      Add course
-    </Button>
-  )
+  const add = () => {
+    setDialog({ open: true })
+  }
 
   return (
-    <section className="space-y-4">
+    <section>
       {courses.length === 0 ? (
         <EmptyState
           title="No courses yet"
           message="Add each course once with its code and colour. Then place its classes on the routine."
-          action={addButton}
+          action={
+            <Button onClick={add}>
+              <Plus />
+              Add course
+            </Button>
+          }
         />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
-              {courses.length} {courses.length === 1 ? 'course' : 'courses'}
-            </p>
-            {addButton}
-          </div>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <SectionHeader
+            title="Courses"
+            count={courses.length}
+            action={
+              <Button variant="ghost" size="sm" onClick={add}>
+                <Plus />
+                Add course
+              </Button>
+            }
+          />
+          <ul className="mt-1 divide-y border-y">
             {courses.map((course) => {
               const count = weeklyCount(course.id)
               return (
@@ -62,13 +63,14 @@ export function CoursesPanel({
                     onClick={() => {
                       setDialog({ open: true, course })
                     }}
-                    className="flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-hover"
                   >
                     <span
                       className={cn(
                         'size-3 shrink-0 rounded-full',
                         courseColorClasses[course.color].dot,
                       )}
+                      aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{course.code}</span>
@@ -77,7 +79,7 @@ export function CoursesPanel({
                         {course.teacher && ` · ${course.teacher}`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 pr-2 text-xs text-faint tabular-nums">
                       {count === 0 ? 'Not in routine' : `${String(count)}× a week`}
                     </span>
                   </button>
