@@ -98,6 +98,11 @@ export function formatClock(minutes: number) {
   return `${String(h % 12 || 12)}:${String(minutes % 60).padStart(2, '0')}`
 }
 
+/** 690 -> '11:30 AM' */
+export function formatTime(minutes: number) {
+  return `${formatClock(minutes)} ${Math.floor(minutes / 60) % 24 < 12 ? 'AM' : 'PM'}`
+}
+
 /** 13 -> '1 PM' */
 export function formatHour(hour: number) {
   return `${String(hour % 12 || 12)} ${hour % 24 < 12 ? 'AM' : 'PM'}`
