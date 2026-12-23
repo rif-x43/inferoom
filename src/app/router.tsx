@@ -38,8 +38,7 @@ export const router = createBrowserRouter([
               {
                 index: true,
                 lazy: async () => ({
-                  Component: (await import('@/features/classrooms/components/DashboardPage'))
-                    .DashboardPage,
+                  Component: (await import('@/features/today/components/TodayPage')).TodayPage,
                 }),
               },
               {
