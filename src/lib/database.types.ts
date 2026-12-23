@@ -582,6 +582,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_deletion_blockers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          classroom_id: string
+          name: string
+        }[]
+      }
       calendar_range: {
         Args: {
           p_classroom_ids: string[]
