@@ -259,18 +259,38 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     avatarWorst = Math.min(avatarWorst, ratio)
     if (ratio < AA) failures.push(`${theme}: initials on ${name} are ${fmt(ratio)}:1`)
   }
-  // Routine week blocks: dark text on a solid fill.
+  // Routine tones (.tone-* in index.css): every group hue and each course shade. Bright fills under dark text, past tints under tinted text, markers 3:1.
   let fillWorst = Infinity
-  for (const name of [
-    ...COURSES.map((c) => `course-${c}-fill`),
-    'section-1-fill',
-    'section-2-fill',
-  ]) {
-    const c = color(name)
-    if (!c.inGamut) failures.push(`${theme}: ${name} is outside sRGB`)
-    const ratio = contrast(color('on-fill'), c)
-    fillWorst = Math.min(fillWorst, ratio)
-    if (ratio < AA) failures.push(`${theme}: text on ${name} is ${fmt(ratio)}:1`)
+  const num = (name) => Number(expand(vars, `var(--${name})`))
+  const groups = Object.keys(shared).filter((k) => /^--group-\d+-h$/.test(k))
+  for (const g of groups) {
+    const h = num(g.slice(2))
+    const markC = num('course-c') * 1.1
+    const mark = parse(`oklch(${num('course-l')} ${markC} ${h})`)
+    if (!mark.inGamut) failures.push(`${theme}: ${g} marker is outside sRGB`)
+    const markRatio = Math.min(...['background', 'card'].map((x) => contrast(mark, color(x))))
+    if (markRatio < NON_TEXT)
+      failures.push(`${theme}: ${g} marker is ${fmt(markRatio)}:1 against the page`)
+    for (let shade = 0; shade < 4; shade++) {
+      const live = parse(
+        `oklch(${num('live-l') - shade * num('live-l-step')} ${num('live-c') + shade * num('live-c-step')} ${h})`,
+      )
+      const past = parse(
+        `oklch(${num('past-l') - shade * num('past-l-step')} ${num('past-c')} ${h})`,
+      )
+      const ink = parse(`oklch(${num('past-ink-l')} ${num('past-ink-c')} ${h})`)
+      for (const [what, bg, fg] of [
+        ['live', live, color('on-fill')],
+        ['past', past, ink],
+      ]) {
+        if (!bg.inGamut || !fg.inGamut)
+          failures.push(`${theme}: ${g} ${what} shade ${shade} is outside sRGB`)
+        const ratio = contrast(fg, bg)
+        fillWorst = Math.min(fillWorst, ratio)
+        if (ratio < AA)
+          failures.push(`${theme}: text on ${g} ${what} shade ${shade} is ${fmt(ratio)}:1`)
+      }
+    }
   }
   let classroomWorst = Infinity
   for (const name of CLASSROOMS) {
@@ -318,7 +338,7 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1. Classroom initials: worst ${fmt(classroomWorst)}:1. Routine fills: worst ${fmt(fillWorst)}:1.`,
+    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1. Classroom initials: worst ${fmt(classroomWorst)}:1. Routine tones: worst ${fmt(fillWorst)}:1.`,
     '',
     '| Marker | Colour | Worst ratio | 3:1 |',
     '| --- | --- | --- | --- |',

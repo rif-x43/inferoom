@@ -2,32 +2,26 @@ import { formatDayLong, WEEKDAY_SHORT, weekdayOf } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 /**
- * 'Thu' over a date circle, the routine's day heading. The marked day (today in the
- * week, the chosen day in the day view) gets the filled circle; today is always indigo.
+ * 'Thu' over '24', the routine's day heading. Today is indigo; days already over step
+ * back to muted, like their classes.
  */
-export function DayLabel({
-  date,
-  isToday,
-  marked,
-}: {
-  date: string
-  isToday: boolean
-  marked: boolean
-}) {
+export function DayLabel({ date, today }: { date: string; today: string }) {
+  const isToday = date === today
+  const past = date < today
   return (
     <>
       <span
         className={cn(
           'block text-xs',
-          isToday || marked ? 'font-semibold text-accent' : 'text-muted-foreground',
+          isToday ? 'font-semibold text-accent' : past ? 'text-faint' : 'text-muted-foreground',
         )}
       >
         {WEEKDAY_SHORT[weekdayOf(date)]}
       </span>
       <span
         className={cn(
-          'mx-auto grid size-8 place-items-center rounded-full text-base font-semibold tabular-nums',
-          marked && 'bg-accent text-accent-foreground',
+          'block text-base font-semibold tabular-nums',
+          isToday ? 'text-accent' : past && 'text-muted-foreground',
         )}
         aria-label={formatDayLong(date)}
       >

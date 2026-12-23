@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils'
 type ListRowProps = {
   /** Left column, fixed width: a time, a date, an avatar. */
   leading?: ReactNode
-  /** A 3 px rule before the content, coloured by course or status (a bg-* class). */
-  marker?: string
+  /** A 3 px rule before the content, coloured by course or status (a bg-* class; several stack as stripes). */
+  marker?: string | string[]
   title: ReactNode
   meta?: ReactNode
   /** Right side: room, count, status word, chevron. */
@@ -49,12 +49,15 @@ export function ListRow({
         {marker !== undefined && (
           <span
             className={cn(
-              'absolute inset-y-1 left-0 w-rule rounded-full',
-              state === 'current' ? 'bg-accent' : marker,
+              'absolute inset-y-1 left-0 flex w-rule flex-col gap-px',
               (struck || state === 'past') && 'opacity-40',
             )}
             aria-hidden="true"
-          />
+          >
+            {(state === 'current' ? ['bg-accent'] : [marker].flat()).map((stripe, i) => (
+              <span key={i} className={cn('flex-1 rounded-full', stripe)} />
+            ))}
+          </span>
         )}
         <span
           className={cn(
