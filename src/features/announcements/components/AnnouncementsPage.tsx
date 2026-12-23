@@ -155,7 +155,13 @@ export function AnnouncementsPage() {
           )}
           {recentItems.length > 0 && (
             <NoticeList
-              title={pinnedItems.length > 0 ? 'Recent' : 'All notices'}
+              title={
+                filter !== 'all'
+                  ? `${categoryLabel[filter]} notices`
+                  : pinnedItems.length > 0
+                    ? 'Recent'
+                    : 'All notices'
+              }
               items={recentItems}
               sections={sections}
               onOpen={(announcement) => {

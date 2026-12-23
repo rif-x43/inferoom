@@ -39,6 +39,13 @@ const CATEGORY_OPTIONS = announcementCategories.map((value) => ({
   label: categoryLabel[value],
 }))
 
+/** Who will see the post, in the words of the picked audience. */
+function audienceNote(section: ScheduleSection | undefined) {
+  if (!section) return 'Everyone in the classroom sees it.'
+  const lab = section.parent_id ? '' : ' and its lab groups'
+  return `Only ${sectionLabel(section)}${lab}, moderators and admins see it.`
+}
+
 type AnnouncementDialogProps = {
   classroomId: string
   sections: ScheduleSection[]
@@ -107,9 +114,7 @@ function AnnouncementForm({
       <DialogHeader>
         <DialogTitle className="text-xl">{existing ? 'Edit notice' : 'New notice'}</DialogTitle>
         <DialogDescription>
-          {sectionId === WHOLE_CLASS
-            ? 'Everyone in the classroom sees it.'
-            : 'Only that section, its lab groups, moderators and admins see it.'}
+          {audienceNote(sections.find((s) => s.id === sectionId))}
         </DialogDescription>
       </DialogHeader>
 
