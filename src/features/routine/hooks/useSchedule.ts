@@ -46,7 +46,7 @@ export function useSetMySection(classroomId: string) {
   })
 }
 
-/** Every routine edit refetches the one schedule query. */
+/** Every routine edit refetches the schedule and whatever calendar ranges are cached. */
 function useScheduleMutation<TVariables>(
   classroomId: string,
   mutationFn: (variables: TVariables) => Promise<void>,
@@ -57,8 +57,8 @@ function useScheduleMutation<TVariables>(
     mutationFn,
     onSettled: () =>
       Promise.all(
-        [queryKeys.classrooms.schedule(classroomId), ...alsoInvalidate].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
+        [queryKeys.classrooms.schedule(classroomId), queryKeys.calendar.all, ...alsoInvalidate].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
         ),
       ),
   })

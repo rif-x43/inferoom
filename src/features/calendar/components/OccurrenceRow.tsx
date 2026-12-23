@@ -1,0 +1,124 @@
+import type { ReactNode } from 'react'
+import { ListRow } from '@/components/ListRow'
+import {
+  actualStart,
+  changeLabel,
+  changeTone,
+  changeToneClass,
+  isStruck,
+  type Occurrence,
+} from '@/features/calendar/model'
+import { courseColorClasses } from '@/features/routine/model'
+import { formatClock, formatDuration } from '@/lib/time'
+import { cn } from '@/lib/utils'
+
+type OccurrenceRowProps = {
+  occurrence: Occurrence
+  /** Minutes now, when the row is on today: marks the current class and fades past ones. */
+  nowMinutes?: number | null
+  /** Extra context before the rest of the meta line, e.g. the classroom name on Today. */
+  context?: ReactNode
+  /** A CT or quiz held in this class period (see attachExamsToClasses). */
+  exam?: Occurrence
+  onClick?: () => void
+}
+
+const kindLabel: Partial<Record<Occurrence['kind'], string>> = {
+  exam: 'Exam',
+  event: 'Event',
+}
+
+/** A class, exam or event on one day: time, course rule, title, room and what changed. */
+export function OccurrenceRow({
+  occurrence: o,
+  nowMinutes = null,
+  context,
+  exam,
+  onClick,
+}: OccurrenceRowProps) {
+  const struck = isStruck(o)
+  const start = actualStart(o)
+  const end = o.end ?? start
+  const current = !struck && nowMinutes !== null && start <= nowMinutes && nowMinutes < end
+  const past = nowMinutes !== null && end <= nowMinutes
+
+  const marker =
+    o.kind === 'exam' || exam
+      ? 'bg-status-exam'
+      : o.course
+        ? courseColorClasses[o.course.color].rule
+        : 'bg-border-strong'
+
+  const meta = [
+    current && (
+      <span key="now" className="font-semibold text-accent">
+        Now · {formatDuration(end - nowMinutes)} left
+      </span>
+    ),
+    context,
+    o.course?.code,
+    o.sectionName,
+    o.teacher,
+  ].filter(Boolean)
+
+  const tone = o.change ? changeTone(o.change) : null
+
+  return (
+    <ListRow
+      onClick={onClick}
+      state={struck ? 'struck' : current ? 'current' : past ? 'past' : undefined}
+      marker={marker}
+      leading={
+        o.start === null ? (
+          <span className="text-sm">All day</span>
+        ) : (
+          <span className="tabular-nums">
+            <span className={cn('block', !current && 'text-foreground')}>{formatClock(start)}</span>
+            <span className="block text-faint">{formatClock(end)}</span>
+          </span>
+        )
+      }
+      title={
+        <>
+          {(exam ?? kindLabel[o.kind]) && (
+            <span className="mr-2 text-sm font-semibold text-status-exam">
+              {exam ? exam.title : kindLabel[o.kind]}
+            </span>
+          )}
+          {o.title}
+        </>
+      }
+      meta={
+        meta.length > 0 || o.changeNote ? (
+          <>
+            {meta.map((part, i) => (
+              <span key={i}>
+                {i > 0 && ' · '}
+                {part}
+              </span>
+            ))}
+            {o.changeNote && <span className="block italic">{o.changeNote}</span>}
+          </>
+        ) : undefined
+      }
+      trailing={
+        o.room ? (
+          <span className="tabular-nums">
+            {o.change?.kind === 'room' && (
+              <s className="mr-2 text-faint decoration-1">{o.change.from}</s>
+            )}
+            {o.room}
+          </span>
+        ) : undefined
+      }
+      trailingMeta={
+        o.change && tone ? (
+          <span className={cn('font-semibold', changeToneClass[tone])}>
+            {/* The new room is already on the line above. */}
+            {o.change.kind === 'room' ? 'Room changed' : changeLabel(o.change)}
+          </span>
+        ) : undefined
+      }
+    />
+  )
+}
