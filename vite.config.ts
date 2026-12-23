@@ -75,6 +75,11 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
           // Cloudflare's answer for a missing asset; the app never loads it.
           globIgnores: ['assets/404.html'],
+          // Give every file a revision so installs fetch with cache: 'reload'. Without one,
+          // Workbox reads the browser's HTTP cache, and a bad copy stored there (the old
+          // index.html-for-missing-assets answer, cached as immutable) gets precached again.
+          // Unchanged files keep their revision, so updates still download only what changed.
+          dontCacheBustURLsMatching: /(?!)/,
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
           runtimeCaching: [
