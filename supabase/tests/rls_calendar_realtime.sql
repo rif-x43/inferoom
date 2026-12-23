@@ -91,8 +91,12 @@ begin
   select payload into v_payload from realtime.messages
   where topic = current_setting('rt.topic') and payload ->> 'table' = 'calendar_events' and payload ->> 'op' = 'delete';
   if v_payload is null then raise exception 'FAIL 1b: deleting an event sent no message'; end if;
-  if v_payload - 'table' - 'op' <> '{}'::jsonb then
+  -- {table, op, id} and nothing else: members may learn which row changed, not its contents.
+  if v_payload - 'table' - 'op' - 'id' <> '{}'::jsonb then
     raise exception 'FAIL 1c: change messages carry row data: %', v_payload;
+  end if;
+  if v_payload ->> 'id' is distinct from v_event::text then
+    raise exception 'FAIL 1e: the delete message should name the deleted event: %', v_payload;
   end if;
   if exists (select 1 from realtime.messages where topic = current_setting('rt.topic') and (event <> 'changed' or not private)) then
     raise exception 'FAIL 1d: change messages must be private "changed" broadcasts';
