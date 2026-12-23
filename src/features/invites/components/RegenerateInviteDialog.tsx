@@ -86,7 +86,7 @@ export function RegenerateInviteDialog({
           {label}
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-3xl sm:max-w-sm">
+      <DialogContent className="rounded-2xl sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-xl">{label}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

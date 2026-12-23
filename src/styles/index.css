@@ -4,43 +4,181 @@
 @import 'tw-animate-css';
 
 /*
- * Inferoom is dark-first. There is no light theme yet, so tokens live on :root.
- * shadcn/ui reads the semantic names (background, card, primary, ...).
+ * Inferoom design tokens. docs/design.md explains them; change both together.
+ * Light values live on :root, dark values on .dark (set on <html> before paint by the
+ * inline script in index.html). shadcn/ui reads the semantic names.
  */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: #f7f7fa;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --muted: #efeff5;
+  --secondary: #efeff5;
+  --hover: #efeff5;
+  --pressed: #e6e6ef;
+  --selected: #e8e8f6;
+  --overlay: rgb(15 15 35 / 0.32);
+
+  /* Text: primary, muted, faint. All three meet AA (4.5:1) on every surface. */
+  --foreground: #15152b;
+  --muted-foreground: #50506a;
+  --faint: #6b6b85;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+
+  /* One accent. `accent` is for text, markers and the now line; `primary` fills buttons. */
+  --accent: #4f46e5;
+  --accent-foreground: #ffffff;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+
+  --border: #e4e4ee;
+  --border-strong: #cfcfde;
+  --input: #cfcfde;
+  --ring: #4f46e5;
+
+  --destructive: #c0262d;
+  --destructive-foreground: #ffffff;
+  --success: #1f7a4d;
+
+  /* Status markers (and status text where a word needs colour). */
+  --status-cancelled: oklch(0.52 0.17 25);
+  --status-changed: oklch(0.5 0.12 70);
+  --status-late: oklch(0.54 0.14 45);
+  --status-exam: oklch(0.5 0.16 300);
+  --status-deadline: oklch(0.52 0.16 5);
+  --status-holiday: oklch(0.5 0.09 180);
+
+  /* Course palette: 8 hues at one lightness and chroma, so none shouts. */
+  --course-l: 0.56;
+  --course-c: 0.11;
+
+  --shadow-overlay: 0 1px 2px rgb(15 15 35 / 0.06), 0 8px 24px rgb(15 15 35 / 0.1);
+}
+
+.dark {
   color-scheme: dark;
 
   --background: #07071a;
-  --foreground: #f5f5ff;
-  --card: #0f0f26;
-  --card-foreground: #f5f5ff;
-  --popover: #12122d;
-  --popover-foreground: #f5f5ff;
-  --surface-raised: #16163a;
+  --card: #0e0e24;
+  --popover: #15153a;
+  --muted: #15153a;
+  --secondary: #15153a;
+  --hover: #12122e;
+  --pressed: #191940;
+  --selected: #1c1c46;
+  --overlay: rgb(2 2 10 / 0.6);
 
-  --primary: #6366f1;
-  --primary-hover: #7c7cf8;
-  --primary-foreground: #ffffff;
-  --accent: #a5a5fa;
+  --foreground: #f2f2fa;
+  --muted-foreground: #a6a6c4;
+  --faint: #8282a6;
+
+  --accent: #8b8bfa;
   --accent-foreground: #07071a;
+  --primary: #5558e3;
+  --primary-hover: #6366f1;
+  --primary-foreground: #ffffff;
 
-  --secondary: #1a1a3d;
-  --secondary-foreground: #e6e6ff;
-  --muted: #15152f;
-  --muted-foreground: #9d9dc4;
+  --border: #20204a;
+  --border-strong: #31316a;
+  --input: #31316a;
+  --ring: #8b8bfa;
 
   --destructive: #f87171;
   --destructive-foreground: #1a0606;
   --success: #4ade80;
-  --warning: #fbbf24;
 
-  --border: #23234a;
-  --input: #2a2a55;
-  --ring: #7c7cf8;
+  --status-cancelled: oklch(0.72 0.13 25);
+  --status-changed: oklch(0.8 0.11 80);
+  --status-late: oklch(0.76 0.12 50);
+  --status-exam: oklch(0.74 0.12 300);
+  --status-deadline: oklch(0.74 0.12 0);
+  --status-holiday: oklch(0.76 0.09 175);
 
-  --radius: 0.875rem;
+  --course-l: 0.74;
+  --course-c: 0.085;
 
-  --brand-gradient: linear-gradient(135deg, #1b1b4b 0%, #4f46e5 55%, #7c7cf8 100%);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+}
+
+:root,
+.dark {
+  --course-indigo: oklch(var(--course-l) var(--course-c) 268);
+  --course-violet: oklch(var(--course-l) var(--course-c) 305);
+  --course-rose: oklch(var(--course-l) var(--course-c) 355);
+  --course-orange: oklch(var(--course-l) var(--course-c) 40);
+  --course-amber: oklch(var(--course-l) var(--course-c) 80);
+  --course-lime: oklch(var(--course-l) var(--course-c) 135);
+  --course-teal: oklch(var(--course-l) var(--course-c) 185);
+  --course-sky: oklch(var(--course-l) var(--course-c) 235);
+  /* Two older enum values share a hue so the palette stays at 8. */
+  --course-fuchsia: var(--course-violet);
+  --course-emerald: var(--course-lime);
+
+  --tint-holiday: color-mix(in oklab, var(--status-holiday) 9%, transparent);
+  --tint-today: color-mix(in oklab, var(--accent) 6%, transparent);
+
+  /* Layout rhythm: page gutter and control height change with the device. */
+  --page-x: 1rem;
+  --control-h: 2.75rem;
+}
+
+@media (min-width: 768px) {
+  :root,
+  .dark {
+    --page-x: 2rem;
+  }
+}
+
+/* Mouse and trackpad: denser controls. Touch keeps 44 px targets. */
+@media (pointer: fine) {
+  :root,
+  .dark {
+    --control-h: 2.25rem;
+  }
+}
+
+/* Static scale: only these sizes and weights exist. */
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Named gaps on the 4 px grid. */
+  --spacing-section: 2rem;
+  --spacing-row: 3.5rem;
 }
 
 @theme inline {
@@ -48,39 +186,58 @@
     'Plus Jakarta Sans Variable', 'Noto Sans Bengali Variable', Poppins, ui-sans-serif, system-ui,
     sans-serif;
 
+  --spacing-page: var(--page-x);
+  --spacing-control: var(--control-h);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-surface-raised: var(--surface-raised);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-selected: var(--selected);
+  --color-overlay: var(--overlay);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
-  --color-warning: var(--warning);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 10px);
-}
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-changed: var(--status-changed);
+  --color-status-late: var(--status-late);
+  --color-status-exam: var(--status-exam);
+  --color-status-deadline: var(--status-deadline);
+  --color-status-holiday: var(--status-holiday);
+  --color-tint-holiday: var(--tint-holiday);
+  --color-tint-today: var(--tint-today);
 
-@utility bg-brand-gradient {
-  background-image: var(--brand-gradient);
+  --color-course-indigo: var(--course-indigo);
+  --color-course-violet: var(--course-violet);
+  --color-course-fuchsia: var(--course-fuchsia);
+  --color-course-rose: var(--course-rose);
+  --color-course-orange: var(--course-orange);
+  --color-course-amber: var(--course-amber);
+  --color-course-lime: var(--course-lime);
+  --color-course-emerald: var(--course-emerald);
+  --color-course-teal: var(--course-teal);
+  --color-course-sky: var(--course-sky);
+
+  --shadow-overlay: var(--shadow-overlay);
 }
 
 /* Safe-area helpers for notched phones and the future Capacitor shell. */
@@ -99,17 +256,35 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    @apply min-h-dvh bg-background font-sans text-base text-foreground antialiased;
+    /* Times, dates and counts never jump in width. */
+    font-variant-numeric: tabular-nums;
+  }
+  /* One focus style everywhere: a 2 px accent ring, only for keyboard focus. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   /* Bengali script needs a little more line height to keep matras from clipping. */
   :lang(bn) {
     line-height: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,4 +1,4 @@
-import { Plus, Users } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -37,11 +37,9 @@ export function SectionsPanel({
     <section className="space-y-4">
       {sections.length === 0 ? (
         <EmptyState
-          icon={Users}
           title="One batch, no sections"
           message="Every class is for the whole batch. Add sections (A, B) and lab groups (A1, A2) if classes split."
           action={addButton}
-          className="rounded-3xl border border-dashed bg-card/40"
         />
       ) : (
         <>
@@ -61,7 +59,7 @@ export function SectionsPanel({
                     onClick={() => {
                       setDialog({ open: true, section })
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 text-left transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="font-semibold">{sectionLabel(section)}</span>
                     <span className="text-xs text-muted-foreground">

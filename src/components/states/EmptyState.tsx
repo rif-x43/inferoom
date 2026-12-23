@@ -1,24 +1,48 @@
-import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type EmptyStateProps = {
-  icon: LucideIcon
   title: string
-  message: string
+  message?: ReactNode
+  /** The next thing to do. Every empty state should have one when the user can act. */
   action?: ReactNode
+  /** compact = inside a list or column; default = a whole screen or section. */
+  size?: 'default' | 'compact'
   className?: string
 }
 
-export function EmptyState({ icon: Icon, title, message, action, className }: EmptyStateProps) {
+/** Typography plus a small orbit motif. No illustrations. */
+export function EmptyState({
+  title,
+  message,
+  action,
+  size = 'default',
+  className,
+}: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center gap-3 px-6 py-14 text-center', className)}>
-      <div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-accent">
-        <Icon className="size-6" />
+    <div
+      className={cn(
+        'flex flex-col items-start gap-3',
+        size === 'default' ? 'py-12' : 'py-6',
+        className,
+      )}
+    >
+      <OrbitMotif />
+      <div className="space-y-1">
+        <p className={cn('font-semibold', size === 'default' ? 'text-xl' : 'text-base')}>{title}</p>
+        {message && <p className="max-w-md text-sm text-muted-foreground">{message}</p>}
       </div>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
-      {action && <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>}
+      {action && <div className="mt-1 flex flex-wrap gap-2">{action}</div>}
     </div>
+  )
+}
+
+/** A ring with one orbiting dot, echoing the logo without redrawing it. */
+export function OrbitMotif({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cn('size-6', className)} aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <circle cx="17.66" cy="6.34" r="2" fill="var(--accent)" />
+    </svg>
   )
 }

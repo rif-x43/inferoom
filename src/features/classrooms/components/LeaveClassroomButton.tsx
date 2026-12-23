@@ -31,7 +31,7 @@ export function LeaveClassroomButton({ classroom }: { classroom: MyClassroom }) 
           Leave classroom
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="rounded-3xl">
+      <AlertDialogContent className="rounded-2xl">
         <AlertDialogHeader>
           <AlertDialogTitle>Leave {classroom.name}?</AlertDialogTitle>
           <AlertDialogDescription>

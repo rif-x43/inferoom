@@ -56,7 +56,7 @@ export function CreateClassroomDialog({ trigger }: { trigger: ReactNode }) {
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="rounded-3xl sm:max-w-md">
+      <DialogContent className="rounded-2xl sm:max-w-md">
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle className="text-xl">Create a classroom</DialogTitle>
@@ -95,7 +95,7 @@ export function CreateClassroomDialog({ trigger }: { trigger: ReactNode }) {
               onChange={(e) => {
                 setDescription(e.target.value)
               }}
-              className="w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
 

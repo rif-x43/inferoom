@@ -3,8 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#07071A" />
+    <!-- Theme before first paint, so there's no flash. Keep in sync with src/lib/theme.ts. -->
+    <script>
+      ;(function () {
+        var pref = 'system'
+        try {
+          pref = localStorage.getItem('inferoom:theme') || 'system'
+        } catch (e) {}
+        var dark =
+          pref === 'dark' ||
+          (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', dark ? '#07071A' : '#F7F7FA')
+      })()
+    </script>
     <title>Inferoom</title>
     <meta
       name="description"

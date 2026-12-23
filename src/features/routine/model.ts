@@ -5,24 +5,48 @@ import type { Schedule, ScheduleSection, ScheduleSlot } from '@/features/routine
 export type CourseColor = Enums<'course_color'>
 export const courseColors = Constants.public.Enums.course_color
 
-/** Literal class names so Tailwind keeps them. Tuned for the dark surfaces. */
+/** Literal class names so Tailwind keeps them. Course tokens adapt to both themes. */
 export const courseColorClasses: Record<CourseColor, { block: string; dot: string }> = {
-  indigo: { block: 'border-indigo-400/40 bg-indigo-500/15 text-indigo-100', dot: 'bg-indigo-400' },
-  violet: { block: 'border-violet-400/40 bg-violet-500/15 text-violet-100', dot: 'bg-violet-400' },
+  indigo: {
+    block: 'border-course-indigo/40 bg-course-indigo/15 text-foreground',
+    dot: 'bg-course-indigo',
+  },
+  violet: {
+    block: 'border-course-violet/40 bg-course-violet/15 text-foreground',
+    dot: 'bg-course-violet',
+  },
   fuchsia: {
-    block: 'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-100',
-    dot: 'bg-fuchsia-400',
+    block: 'border-course-fuchsia/40 bg-course-fuchsia/15 text-foreground',
+    dot: 'bg-course-fuchsia',
   },
-  rose: { block: 'border-rose-400/40 bg-rose-500/15 text-rose-100', dot: 'bg-rose-400' },
-  orange: { block: 'border-orange-400/40 bg-orange-500/15 text-orange-100', dot: 'bg-orange-400' },
-  amber: { block: 'border-amber-400/40 bg-amber-500/15 text-amber-100', dot: 'bg-amber-400' },
-  lime: { block: 'border-lime-400/40 bg-lime-500/15 text-lime-100', dot: 'bg-lime-400' },
+  rose: {
+    block: 'border-course-rose/40 bg-course-rose/15 text-foreground',
+    dot: 'bg-course-rose',
+  },
+  orange: {
+    block: 'border-course-orange/40 bg-course-orange/15 text-foreground',
+    dot: 'bg-course-orange',
+  },
+  amber: {
+    block: 'border-course-amber/40 bg-course-amber/15 text-foreground',
+    dot: 'bg-course-amber',
+  },
+  lime: {
+    block: 'border-course-lime/40 bg-course-lime/15 text-foreground',
+    dot: 'bg-course-lime',
+  },
   emerald: {
-    block: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100',
-    dot: 'bg-emerald-400',
+    block: 'border-course-emerald/40 bg-course-emerald/15 text-foreground',
+    dot: 'bg-course-emerald',
   },
-  teal: { block: 'border-teal-400/40 bg-teal-500/15 text-teal-100', dot: 'bg-teal-400' },
-  sky: { block: 'border-sky-400/40 bg-sky-500/15 text-sky-100', dot: 'bg-sky-400' },
+  teal: {
+    block: 'border-course-teal/40 bg-course-teal/15 text-foreground',
+    dot: 'bg-course-teal',
+  },
+  sky: {
+    block: 'border-course-sky/40 bg-course-sky/15 text-foreground',
+    dot: 'bg-course-sky',
+  },
 }
 
 /** 'all', 'mine', or a section id. Same values calendar_range takes. */

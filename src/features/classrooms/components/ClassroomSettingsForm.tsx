@@ -30,7 +30,7 @@ export function ClassroomSettingsForm({ classroom }: { classroom: MyClassroom })
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 rounded-3xl border bg-card p-5 sm:p-6">
+    <form onSubmit={submit} className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
       <div className="space-y-2">
         <Label htmlFor="settings-name">Name</Label>
         <Input
@@ -54,7 +54,7 @@ export function ClassroomSettingsForm({ classroom }: { classroom: MyClassroom })
           onChange={(e) => {
             setDescription(e.target.value)
           }}
-          className="w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
       <Button

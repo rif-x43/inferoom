@@ -36,7 +36,7 @@ export function RoutineWeekList({
           <li
             key={weekday}
             className={cn(
-              'flex gap-3 rounded-3xl border bg-card p-3',
+              'flex gap-3 rounded-2xl border bg-card p-3',
               isToday && 'border-primary/60 bg-primary/[0.07]',
             )}
           >
@@ -46,11 +46,11 @@ export function RoutineWeekList({
                 onOpenDay(weekday)
               }}
               aria-label={`Open ${WEEKDAY_LONG[weekday]}`}
-              className="flex w-11 shrink-0 flex-col items-center rounded-2xl py-1 transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="flex w-11 shrink-0 flex-col items-center rounded-2xl py-1 transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <span
                 className={cn(
-                  'text-xs font-bold tracking-wide uppercase',
+                  'text-xs font-semibold tracking-wide uppercase',
                   isToday ? 'text-accent' : 'text-muted-foreground',
                 )}
               >
@@ -58,7 +58,7 @@ export function RoutineWeekList({
               </span>
               <span
                 className={cn(
-                  'text-lg font-bold tabular-nums',
+                  'text-xl font-semibold tabular-nums',
                   day.sorted.length === 0 && 'text-muted-foreground/50',
                 )}
               >
@@ -66,7 +66,7 @@ export function RoutineWeekList({
               </span>
             </button>
 
-            <div className="flex min-w-0 flex-1 flex-wrap content-center items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 flex-wrap content-center items-center gap-2">
               {day.sorted.length === 0 && (
                 <span className="py-1 pr-1 text-sm text-muted-foreground">Free day</span>
               )}
@@ -81,14 +81,14 @@ export function RoutineWeekList({
                     </span>
                     {slot.room && <span className="opacity-80">{slot.room}</span>}
                     {section && (
-                      <span className="rounded-full bg-background/50 px-1 text-[10px] font-semibold">
+                      <span className="rounded-full bg-background/50 px-1 text-xs font-semibold">
                         {section.name}
                       </span>
                     )}
                   </>
                 )
                 const className = cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs',
+                  'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs',
                   course ? courseColorClasses[course.color].block : 'bg-muted',
                 )
                 return onEdit ? (
@@ -120,7 +120,7 @@ export function RoutineWeekList({
                   }}
                   className="inline-flex size-7 items-center justify-center rounded-full border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <Plus className="size-3.5" />
+                  <Plus className="size-4" />
                 </button>
               )}
             </div>

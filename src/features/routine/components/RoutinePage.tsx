@@ -40,15 +40,15 @@ export function RoutinePage() {
     <div className="space-y-6">
       {schedule.isPending || mySection.isPending ? (
         <>
-          <PageHeader title="Routine" description={classroom.name} />
+          <PageHeader title="Routine" context={classroom.name} />
           <div className="space-y-3" aria-busy="true" aria-label="Loading routine">
             <Skeleton className="h-9 w-56 rounded-full" />
-            <Skeleton className="h-[28rem] rounded-3xl" />
+            <Skeleton className="h-[28rem] rounded-2xl" />
           </div>
         </>
       ) : schedule.isError || mySection.isError ? (
         <>
-          <PageHeader title="Routine" description={classroom.name} />
+          <PageHeader title="Routine" context={classroom.name} />
           <ErrorState
             message={errorMessage(schedule.error ?? mySection.error)}
             onRetry={() => {
@@ -117,7 +117,7 @@ function RoutineScreen({
             {mySection ? (
               <>
                 You're in{' '}
-                <span className="font-medium text-foreground">{sectionLabel(mySection)}</span>{' '}
+                <span className="font-semibold text-foreground">{sectionLabel(mySection)}</span>{' '}
                 ·{' '}
               </>
             ) : (
@@ -125,7 +125,7 @@ function RoutineScreen({
             )}
             <button
               type="button"
-              className="font-medium text-accent underline-offset-4 hover:underline"
+              className="font-semibold text-accent underline-offset-4 hover:underline"
               onClick={() => {
                 setPickerOpen(true)
               }}
@@ -169,7 +169,7 @@ function RoutineScreen({
 
   return (
     <>
-      <PageHeader title="Routine" description={classroom.name} />
+      <PageHeader title="Routine" context={classroom.name} />
       {editable ? (
         <Tabs value={tab} onValueChange={setTab} className="gap-5">
           <TabsList className="rounded-full">

@@ -1,4 +1,4 @@
-import { GraduationCap, Plus, Ticket } from 'lucide-react'
+import { Plus, Ticket } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
@@ -40,14 +40,14 @@ export function DashboardPage() {
     <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-8 lg:py-12">
       <PageHeader
         title="Your classrooms"
-        description="Everything for your sections, one tap away."
+        context="Everything for your sections, one tap away."
         actions={classrooms.data?.length ? <Actions /> : undefined}
       />
 
       {classrooms.isPending && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
           {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-44 rounded-3xl" />
+            <Skeleton key={i} className="h-44 rounded-2xl" />
           ))}
         </div>
       )}
@@ -61,11 +61,10 @@ export function DashboardPage() {
 
       {classrooms.data?.length === 0 && (
         <EmptyState
-          icon={GraduationCap}
           title="No classrooms yet"
           message="Join your section with the code or link your CR shared, or create a classroom if you're the CR."
           action={<Actions />}
-          className="rounded-3xl border border-dashed bg-card/40"
+          className="rounded-2xl border border-dashed bg-card/40"
         />
       )}
 

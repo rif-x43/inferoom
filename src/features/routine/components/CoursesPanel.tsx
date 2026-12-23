@@ -1,4 +1,4 @@
-import { BookOpen, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -40,11 +40,9 @@ export function CoursesPanel({
     <section className="space-y-4">
       {courses.length === 0 ? (
         <EmptyState
-          icon={BookOpen}
           title="No courses yet"
           message="Add each course once with its code and colour. Then place its classes on the routine."
           action={addButton}
-          className="rounded-3xl border border-dashed bg-card/40"
         />
       ) : (
         <>
@@ -64,7 +62,7 @@ export function CoursesPanel({
                     onClick={() => {
                       setDialog({ open: true, course })
                     }}
-                    className="flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span
                       className={cn(

@@ -1,4 +1,4 @@
-import { MoreHorizontal, Search, Users } from 'lucide-react'
+import { MoreHorizontal, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
@@ -72,7 +72,7 @@ export function MembersList({ classroomId, canManage }: MembersListProps) {
     <div className="space-y-3">
       {members.data.length > 8 && (
         <div className="relative">
-          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search members"
@@ -86,9 +86,9 @@ export function MembersList({ classroomId, canManage }: MembersListProps) {
       )}
 
       {sorted.length === 0 ? (
-        <EmptyState icon={Users} title="No matches" message={`Nobody here matches "${query}".`} />
+        <EmptyState title="No matches" message={`Nobody here matches "${query}".`} />
       ) : (
-        <ul className="divide-y rounded-3xl border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card">
           {sorted.map((member) => (
             <MemberRow
               key={member.user_id}
@@ -127,9 +127,9 @@ function MemberRow({ classroomId, member, canManage }: MemberRowProps) {
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <UserAvatar name={name} src={member.profile.avatar_url} />
+      <UserAvatar userId={member.user_id} name={name} src={member.profile.avatar_url} size="lg" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
+        <p className="truncate text-sm font-semibold">
           {name}
           {isSelf && <span className="font-normal text-muted-foreground"> (you)</span>}
         </p>
@@ -178,7 +178,7 @@ function MemberRow({ classroomId, member, canManage }: MemberRowProps) {
           </DropdownMenu>
 
           <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
-            <AlertDialogContent className="rounded-3xl">
+            <AlertDialogContent className="rounded-2xl">
               <AlertDialogHeader>
                 <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
                 <AlertDialogDescription>

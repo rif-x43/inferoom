@@ -32,7 +32,7 @@ type CourseDialogProps = {
 export function CourseDialog({ open, onOpenChange, ...props }: CourseDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl sm:max-w-md">
+      <DialogContent className="rounded-2xl sm:max-w-md">
         {/* Remounts per course so the form starts from its values. */}
         <CourseForm
           key={props.course?.id ?? 'new'}
@@ -139,7 +139,7 @@ function CourseForm({
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Colour</legend>
+        <legend className="text-sm font-semibold">Colour</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup">
           {courseColors.map((c) => (
             <button

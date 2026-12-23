@@ -58,7 +58,7 @@ type SlotDialogProps = {
 export function SlotDialog({ draft, open, onOpenChange, ...props }: SlotDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-lg">
         {draft && (
           <SlotForm
             {...props}
@@ -192,7 +192,7 @@ function SlotForm({
           <SelectContent>
             {schedule.courses.map((c) => (
               <SelectItem key={c.id} value={c.id}>
-                <span className={cn('size-2.5 rounded-full', courseColorClasses[c.color].dot)} />
+                <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
                 {c.code} · {c.title}
               </SelectItem>
             ))}
@@ -303,7 +303,7 @@ function SlotForm({
 
       {showDates ? (
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">
+          <legend className="text-sm font-semibold">
             {semester ? 'Runs between' : 'Semester dates'}
           </legend>
           {!semester && (
@@ -339,7 +339,7 @@ function SlotForm({
           Runs all semester, {formatDate(from)} to {formatDate(to)}.{' '}
           <button
             type="button"
-            className="font-medium text-accent underline-offset-4 hover:underline"
+            className="font-semibold text-accent underline-offset-4 hover:underline"
             onClick={() => {
               setShowDates(true)
             }}

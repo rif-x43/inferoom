@@ -18,7 +18,7 @@ export function GoogleButton() {
       type="button"
       size="lg"
       variant="secondary"
-      className="h-12 w-full rounded-full text-[15px]"
+      className="h-12 w-full rounded-full text-base"
       disabled={busy}
       onClick={() => {
         google.mutate()

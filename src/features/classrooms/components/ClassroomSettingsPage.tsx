@@ -42,7 +42,7 @@ export function ClassroomSettingsPage() {
 
   return (
     <div className="space-y-12">
-      <PageHeader title="Settings" description={classroom.name} />
+      <PageHeader title="Settings" context={classroom.name} />
 
       <Section
         title="Invite people"
@@ -63,7 +63,7 @@ export function ClassroomSettingsPage() {
       </Section>
 
       <Section title="Danger zone" description="Deleting removes the classroom for everyone.">
-        <div className="rounded-3xl border border-destructive/30 p-3">
+        <div className="rounded-2xl border border-destructive/30 p-3">
           <DeleteClassroomDialog classroom={classroom} />
         </div>
       </Section>

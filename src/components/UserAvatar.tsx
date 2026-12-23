@@ -1,20 +1,32 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { avatarTone, initials } from '@/lib/avatar'
 import { cn } from '@/lib/utils'
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  const first = parts[0]?.[0] ?? '?'
-  const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : ''
-  return (first + last).toUpperCase()
+const SIZES = {
+  sm: 'size-6 text-xs',
+  md: 'size-8 text-xs',
+  lg: 'size-10 text-sm',
+  xl: 'size-16 text-xl',
+} as const
+
+type UserAvatarProps = {
+  userId: string
+  name: string
+  src: string | null
+  size?: keyof typeof SIZES
+  className?: string
 }
 
-type UserAvatarProps = { name: string; src: string | null; className?: string }
-
-export function UserAvatar({ name, src, className }: UserAvatarProps) {
+export function UserAvatar({ userId, name, src, size = 'md', className }: UserAvatarProps) {
   return (
-    <Avatar className={cn('size-9', className)}>
+    <Avatar className={cn(SIZES[size], className)}>
       {src && <AvatarImage src={src} alt="" referrerPolicy="no-referrer" loading="lazy" />}
-      <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">
+      <AvatarFallback
+        className="font-semibold text-foreground"
+        style={{
+          backgroundColor: `color-mix(in oklab, var(--course-${avatarTone(userId)}) 24%, var(--card))`,
+        }}
+      >
         {initials(name)}
       </AvatarFallback>
     </Avatar>
