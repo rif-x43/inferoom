@@ -222,7 +222,7 @@ export function RoutineView({
           dates={dates}
           occurrences={occurrences}
           today={now}
-          period={60}
+          period={schedule.routine_period}
           anchor={periodAnchorOf(allSlots)}
           onOpen={openSlot}
           onAdd={

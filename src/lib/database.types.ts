@@ -194,6 +194,7 @@ export type Database = {
           id: string
           institution_id: string | null
           name: string
+          routine_period: number
           semester_end: string | null
           semester_start: string | null
           timezone: string
@@ -212,6 +213,7 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name: string
+          routine_period?: number
           semester_end?: string | null
           semester_start?: string | null
           timezone?: string
@@ -229,6 +231,7 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name?: string
+          routine_period?: number
           semester_end?: string | null
           semester_start?: string | null
           timezone?: string
