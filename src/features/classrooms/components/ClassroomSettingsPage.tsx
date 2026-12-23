@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
+import { ClassroomAvatarPicker } from '@/features/classrooms/components/ClassroomAvatarPicker'
 import { ClassroomSettingsForm } from '@/features/classrooms/components/ClassroomSettingsForm'
 import { DeleteClassroomDialog } from '@/features/classrooms/components/DeleteClassroomDialog'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
@@ -60,6 +61,13 @@ export function ClassroomSettingsPage() {
 
       <Section title="Details" description="Shown to everyone in the classroom.">
         <ClassroomSettingsForm key={classroom.id} classroom={classroom} />
+      </Section>
+
+      <Section
+        title="Picture"
+        description="Shown in the sidebar, the switcher and the classroom list."
+      >
+        <ClassroomAvatarPicker classroom={classroom} />
       </Section>
 
       <Section title="Danger zone" description="Deleting removes the classroom for everyone.">

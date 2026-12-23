@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
 
 /** On-screen crop square, and the size of the saved file. */
 const VIEW = 256
@@ -23,6 +24,9 @@ type AvatarCropDialogProps = {
   onOpenChange: (open: boolean) => void
   saving: boolean
   onSave: (blob: Blob) => void
+  /** Circle for people, rounded square for classrooms. The saved file is square either way. */
+  shape?: 'circle' | 'square'
+  title?: string
 }
 
 export function AvatarCropDialog({
@@ -31,12 +35,14 @@ export function AvatarCropDialog({
   onOpenChange,
   saving,
   onSave,
+  shape = 'circle',
+  title = 'Crop your photo',
 }: AvatarCropDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-xl">Crop your photo</DialogTitle>
+          <DialogTitle className="text-xl">{title}</DialogTitle>
           <DialogDescription>Drag to move it, use the slider to zoom.</DialogDescription>
         </DialogHeader>
         {file && (
@@ -45,6 +51,7 @@ export function AvatarCropDialog({
             file={file}
             saving={saving}
             onSave={onSave}
+            rounded={shape === 'circle' ? 'rounded-full' : 'rounded-2xl'}
           />
         )}
       </DialogContent>
@@ -58,10 +65,12 @@ function Cropper({
   file,
   saving,
   onSave,
+  rounded,
 }: {
   file: File
   saving: boolean
   onSave: (blob: Blob) => void
+  rounded: string
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [failed, setFailed] = useState(false)
@@ -87,7 +96,7 @@ function Cropper({
 
   if (failed)
     return <p className="text-sm text-destructive">That file isn't an image we can open.</p>
-  if (!image) return <div className="mx-auto size-64 animate-pulse rounded-full bg-muted" />
+  if (!image) return <div className={cn('mx-auto size-64 animate-pulse bg-muted', rounded)} />
 
   // "cover" scale fills the square; zoom multiplies it.
   const scale = Math.max(VIEW / image.naturalWidth, VIEW / image.naturalHeight) * zoom
@@ -145,7 +154,10 @@ function Cropper({
   return (
     <div className="space-y-5">
       <div
-        className="relative mx-auto size-64 cursor-grab touch-none overflow-hidden rounded-full bg-muted select-none active:cursor-grabbing"
+        className={cn(
+          'relative mx-auto size-64 cursor-grab touch-none overflow-hidden bg-muted select-none active:cursor-grabbing',
+          rounded,
+        )}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

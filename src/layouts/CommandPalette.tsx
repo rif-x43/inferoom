@@ -83,7 +83,7 @@ export default function CommandPalette({ open, onOpenChange, classrooms, current
                     `classroom ${c.name}`,
                     go(`/c/${c.id}`),
                     <>
-                      <ClassroomAvatar id={c.id} name={c.name} className="size-6 rounded-md" />
+                      <ClassroomAvatar classroom={c} className="size-6 rounded-md" />
                       {c.name}
                       <span className="ml-auto text-xs text-faint">{roleLabel[c.role]}</span>
                     </>,

@@ -4,8 +4,14 @@ import { expectAffected } from '@/lib/supabaseResult'
 
 type MyClassroomRow = Database['public']['Functions']['my_classrooms']['Returns'][number]
 
-/** Generated types can't infer nullability for function return columns; description is nullable. */
-export type MyClassroom = Omit<MyClassroomRow, 'description'> & { description: string | null }
+/** Generated types can't infer nullability for function return columns. */
+export type MyClassroom = Omit<MyClassroomRow, 'description' | 'avatar_icon' | 'avatar_path'> & {
+  description: string | null
+  /** A key from ClassroomAvatar's icon set; unknown keys show initials. */
+  avatar_icon: string | null
+  /** An uploaded photo; wins over the icon. */
+  avatar_path: string | null
+}
 
 export type ClassroomInput = { name: string; description: string | null }
 
@@ -48,7 +54,62 @@ export async function updateClassroom(id: string, input: ClassroomInput) {
 }
 
 export async function deleteClassroom(id: string) {
+  // The photo first, while we're still its admin (a no-op when there is none).
+  const { error: photoError } = await supabase.storage.from(AVATARS).remove([avatarPath(id)])
+  if (photoError) throw photoError
   const { data, error } = await supabase.from('classrooms').delete().eq('id', id).select('id')
   if (error) throw error
   expectAffected(data, 'Only admins can delete a classroom.')
+}
+
+const AVATARS = 'classroom-avatars'
+/** Signed avatar URLs last an hour; queries refresh them before that. */
+export const CLASSROOM_AVATAR_URL_SECONDS = 60 * 60
+const avatarPath = (classroomId: string) => `${classroomId}/avatar.webp`
+
+export type ClassroomAvatarChoice =
+  { kind: 'initials' } | { kind: 'icon'; icon: string } | { kind: 'photo'; file: Blob }
+
+/** Admins only (RLS). A photo is a 256 px WebP; picking anything else deletes the photo. */
+export async function setClassroomAvatar(
+  classroom: Pick<MyClassroom, 'id' | 'avatar_path'>,
+  choice: ClassroomAvatarChoice,
+) {
+  const path = avatarPath(classroom.id)
+  if (choice.kind === 'photo') {
+    const { error } = await supabase.storage
+      .from(AVATARS)
+      .upload(path, choice.file, { upsert: true, contentType: 'image/webp', cacheControl: '3600' })
+    if (error) throw error
+  }
+  const { data, error } = await supabase
+    .from('classrooms')
+    .update({
+      avatar_icon: choice.kind === 'icon' ? choice.icon : null,
+      avatar_path: choice.kind === 'photo' ? path : null,
+    })
+    .eq('id', classroom.id)
+    .select('id')
+  if (error) throw error
+  expectAffected(data, 'Only admins can change the classroom picture.')
+  if (choice.kind !== 'photo' && classroom.avatar_path) {
+    const { error: removeError } = await supabase.storage.from(AVATARS).remove([path])
+    if (removeError) throw removeError
+  }
+}
+
+/** One request for many classroom photos: path -> signed URL. A plain object, so it stays JSON. */
+export async function fetchClassroomAvatarUrls(
+  paths: readonly string[],
+): Promise<Partial<Record<string, string>>> {
+  if (paths.length === 0) return {}
+  const { data, error } = await supabase.storage
+    .from(AVATARS)
+    .createSignedUrls([...paths], CLASSROOM_AVATAR_URL_SECONDS)
+  if (error) throw error
+  const urls: Partial<Record<string, string>> = {}
+  for (const item of data) {
+    if (item.path && item.signedUrl) urls[item.path] = item.signedUrl
+  }
+  return urls
 }
