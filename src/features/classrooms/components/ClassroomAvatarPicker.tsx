@@ -12,17 +12,16 @@ import { avatarTone, classroomInitials } from '@/lib/avatar'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
-const ICON_KEYS = Object.keys(CLASSROOM_ICONS).filter(isClassroomIcon)
 const iconLabel = (key: string) => key.charAt(0).toUpperCase() + key.slice(1)
 
-/** Admin settings: initials, one of the abstract icons, or an uploaded photo. */
+/** Admin settings: initials, one of the abstract patterns, or an uploaded photo. */
 export function ClassroomAvatarPicker({ classroom }: { classroom: MyClassroom }) {
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [cropOpen, setCropOpen] = useState(false)
   const save = useSetClassroomAvatar(classroom)
   const tone = `var(--classroom-${avatarTone(classroom.id)})`
-  // An unknown icon key shows initials, so it reads as "initials" here too.
+  // An unknown pattern key shows initials, so it reads as "initials" here too.
   const selected = classroom.avatar_path
     ? 'photo'
     : isClassroomIcon(classroom.avatar_icon)
@@ -81,7 +80,7 @@ export function ClassroomAvatarPicker({ classroom }: { classroom: MyClassroom })
         </div>
       </div>
 
-      <div role="group" aria-label="Classroom icon" className="flex flex-wrap gap-3">
+      <div role="group" aria-label="Classroom pattern" className="flex flex-wrap gap-3">
         <IconOption
           label="Initials"
           checked={selected === 'initials'}
@@ -93,7 +92,7 @@ export function ClassroomAvatarPicker({ classroom }: { classroom: MyClassroom })
         >
           <span className="text-sm font-semibold">{classroomInitials(classroom.name)}</span>
         </IconOption>
-        {ICON_KEYS.map((key) => (
+        {CLASSROOM_ICONS.map((key) => (
           <IconOption
             key={key}
             label={iconLabel(key)}
@@ -101,15 +100,15 @@ export function ClassroomAvatarPicker({ classroom }: { classroom: MyClassroom })
             disabled={save.isPending}
             tone={tone}
             onSelect={() => {
-              choose({ kind: 'icon', icon: key }, 'Icon updated')
+              choose({ kind: 'icon', icon: key }, 'Pattern updated')
             }}
           >
-            <ClassroomIcon icon={key} className="size-6" />
+            <ClassroomIcon icon={key} className="absolute inset-0 size-full rounded-lg" />
           </IconOption>
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        A photo shows instead of the icon. Everyone in the classroom sees it.
+        A photo shows instead of the pattern. Everyone in the classroom sees it.
       </p>
 
       <AvatarCropDialog

@@ -13,7 +13,7 @@ type ClassroomAvatarProps = {
 
 /**
  * Rounded square, so a classroom never looks like a person. An uploaded photo, else the
- * chosen icon, else initials, on a bright tone from the classroom id.
+ * chosen pattern, else initials, on a bright tone from the classroom id.
  */
 export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) {
   const urls = useClassroomAvatarUrls()
@@ -29,7 +29,7 @@ export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) 
       style={{ backgroundColor: `var(--classroom-${avatarTone(classroom.id)})` }}
     >
       {isClassroomIcon(classroom.avatar_icon) ? (
-        <ClassroomIcon icon={classroom.avatar_icon} className="size-3/5" />
+        <ClassroomIcon icon={classroom.avatar_icon} className="absolute inset-0 size-full" />
       ) : (
         classroomInitials(classroom.name)
       )}

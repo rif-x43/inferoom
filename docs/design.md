@@ -78,7 +78,7 @@ The database enum `course_color` keeps its original 10 names; `courseSlot` in `f
 
 **Avatars** use the same eight hues at low chroma (`--avatar-*`, light `L 0.89 C 0.05`, dark `L 0.38 C 0.07`), picked from a hash of the user id, with initials in the foreground colour.
 
-**Classroom tiles** use the same hues, bright and saturated in both themes (`--classroom-*`, `L 0.76 C 0.12`, the most that keeps every hue inside sRGB), with dark initials (`--classroom-ink`). A classroom is a rounded square and a person is a circle, so the two never read as the same thing. An admin can swap the initials for one of 16 abstract icons (`components/classroomIcons.ts`, ink on the same tone) or upload a photo (256 px WebP, rounded-square crop) in Settings → Picture.
+**Classroom tiles** use the same hues, bright and saturated in both themes (`--classroom-*`, `L 0.76 C 0.12`, the most that keeps every hue inside sRGB), with dark initials (`--classroom-ink`). A classroom is a rounded square and a person is a circle, so the two never read as the same thing. An admin can swap the initials for one of 6 abstract patterns (`components/ClassroomIcon.tsx`, ink at a few opacities on the same tone, filling the tile) or upload a photo (256 px WebP, rounded-square crop) in Settings → Picture.
 
 ### Colour check
 
