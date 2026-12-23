@@ -1,10 +1,13 @@
 import { createBrowserRouter } from 'react-router'
+import { keepHistoryShallow, seedHistory } from '@/app/appHistory'
 import { RootLayout } from '@/app/RootLayout'
 import { RouteError } from '@/app/RouteError'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 
 const sections = () => import('@/features/classrooms/components/ClassroomSections')
+
+seedHistory()
 
 // Every screen is its own chunk; the guard and splash stay in the entry bundle.
 export const router = createBrowserRouter([
@@ -164,3 +167,5 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+keepHistoryShallow(router)

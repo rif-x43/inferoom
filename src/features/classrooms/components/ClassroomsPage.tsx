@@ -127,8 +127,7 @@ function ListSkeleton() {
           <Skeleton className="size-11 rounded-lg" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-3 w-32" />
             <Skeleton className="h-3 w-40" />
           </div>
         </li>
@@ -231,8 +230,9 @@ function ClassroomRow({
         <ClassroomAvatar classroom={classroom} className="size-11 self-start text-sm" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-pretty">{classroom.name}</span>
-          <span className="block text-sm text-muted-foreground">{roleLabel[classroom.role]}</span>
-          <span className="block text-sm text-muted-foreground tabular-nums">{members}</span>
+          <span className="block text-sm text-muted-foreground tabular-nums">
+            {roleLabel[classroom.role]} · {members}
+          </span>
           {today ? (
             <TodayLine today={today} nowMinutes={nowMinutes} />
           ) : (
