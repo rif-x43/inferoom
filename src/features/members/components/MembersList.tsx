@@ -137,7 +137,7 @@ function MemberProfileSheet({
 }: {
   classroomId: string
   member: Member | null
-  src: string | null
+  src: string | null | undefined
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -170,7 +170,7 @@ function MemberProfileSheet({
 type MemberRowProps = {
   classroomId: string
   member: Member
-  src: string | null
+  src: string | null | undefined
   canManage: boolean
   onOpen: () => void
 }

@@ -63,8 +63,11 @@ export async function deleteClassroom(id: string) {
 }
 
 const AVATARS = 'classroom-avatars'
-/** Signed avatar URLs last an hour; queries refresh them before that. */
-export const CLASSROOM_AVATAR_URL_SECONDS = 60 * 60
+/**
+ * Signed avatar URLs last a day and are saved with the query cache, so a reload paints the
+ * photo at once instead of a fallback first. Refreshed after half their life.
+ */
+export const CLASSROOM_AVATAR_URL_SECONDS = 24 * 60 * 60
 const avatarPath = (classroomId: string) => `${classroomId}/avatar.webp`
 
 export type ClassroomAvatarChoice =

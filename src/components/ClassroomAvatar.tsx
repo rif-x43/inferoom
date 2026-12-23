@@ -17,7 +17,17 @@ type ClassroomAvatarProps = {
  */
 export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) {
   const urls = useClassroomAvatarUrls()
-  const src = classroom.avatar_path ? urls.data?.[classroom.avatar_path] : undefined
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null)
+  const path = classroom.avatar_path
+  const src = path ? urls.data?.[path] : undefined
+  // While a photo is on its way the tile shows only its tone, never initials that then
+  // swap to the photo. The fallback shows when there's no photo or it can't load.
+  const showFallback =
+    !path ||
+    urls.isError ||
+    (urls.isSuccess && !src) ||
+    (!src && urls.fetchStatus === 'paused') ||
+    (src !== undefined && brokenSrc === src)
 
   return (
     <span
@@ -28,30 +38,25 @@ export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) 
       )}
       style={{ backgroundColor: `var(--classroom-${avatarTone(classroom.id)})` }}
     >
-      {isClassroomIcon(classroom.avatar_icon) ? (
-        <ClassroomIcon icon={classroom.avatar_icon} className="absolute inset-0 size-full" />
+      {showFallback ? (
+        isClassroomIcon(classroom.avatar_icon) ? (
+          <ClassroomIcon icon={classroom.avatar_icon} className="absolute inset-0 size-full" />
+        ) : (
+          classroomInitials(classroom.name)
+        )
       ) : (
-        classroomInitials(classroom.name)
+        src && (
+          <img
+            src={src}
+            alt=""
+            decoding="async"
+            onError={() => {
+              setBrokenSrc(src)
+            }}
+            className="absolute inset-0 size-full object-cover"
+          />
+        )
       )}
-      {src && <Photo key={src} src={src} />}
     </span>
-  )
-}
-
-/** Covers the tile once loaded; on error the icon or initials underneath stay. */
-function Photo({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) return null
-  return (
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      onError={() => {
-        setFailed(true)
-      }}
-      className="absolute inset-0 size-full object-cover"
-    />
   )
 }

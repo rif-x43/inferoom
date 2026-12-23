@@ -2,14 +2,12 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ClassroomSwitcher } from '@/layouts/ClassroomSwitcher'
 import { NavItem } from '@/layouts/NavItem'
 import { classroomItems, classroomsItem } from '@/layouts/navigation'
 import { railCell, railLabel, railRow } from '@/layouts/rail'
-import { RailTooltip } from '@/layouts/RailTooltip'
 import { toggleSidebar, useSidebarCollapsed } from '@/layouts/shellState'
 import { UserMenu } from '@/layouts/UserMenu'
 import { modKey } from '@/lib/platform'
@@ -27,7 +25,7 @@ type SidebarProps = {
 // The lockup clipped to its mark in the rail, so the logo grows into the wordmark
 // instead of swapping assets.
 const logoBox =
-  'flex h-control shrink-0 items-center overflow-hidden rounded-full pl-logo-pad transition-[width,background-color] duration-200 ease-standard hover:bg-hover active:bg-pressed'
+  'flex h-12 shrink-0 items-center overflow-hidden rounded-full pl-logo-pad transition-[width,background-color] duration-200 ease-standard hover:bg-hover active:bg-pressed'
 
 export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: SidebarProps) {
   const isWide = useMediaQuery('(min-width: 68.75rem)')
@@ -43,28 +41,22 @@ export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: Sid
         rail ? 'w-16' : 'w-70',
       )}
     >
-      <div className="px-rail-pad pt-5 pb-4">
+      {/* px-2 centres the 48 px logo button on the 64 px rail. */}
+      <div className="px-2 pt-4 pb-2">
         {isWide ? (
           // The logo is the sidebar toggle on wide screens.
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                aria-keyshortcuts="Control+B Meta+B"
-                className={cn(logoBox, rail ? 'w-control' : 'w-lockup')}
-              >
-                {logo}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {collapsed ? 'Expand' : 'Collapse'} sidebar ({modKey} B)
-            </TooltipContent>
-          </Tooltip>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-keyshortcuts="Control+B Meta+B"
+            className={cn(logoBox, rail ? 'w-12' : 'w-lockup')}
+          >
+            {logo}
+          </button>
         ) : (
           // Between 768 and 1100 px the sidebar is always a rail, so the logo goes home.
-          <Link to="/" aria-label="Inferoom, your classrooms" className={cn(logoBox, 'w-control')}>
+          <Link to="/" aria-label="Inferoom, your classrooms" className={cn(logoBox, 'w-12')}>
             {logo}
           </Link>
         )}
@@ -110,26 +102,24 @@ export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: Sid
 
 function SearchButton({ rail, onClick }: { rail: boolean; onClick: () => void }) {
   return (
-    <RailTooltip rail={rail} label={`Search and jump (${modKey} K)`}>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-keyshortcuts="Control+K Meta+K"
-        className={cn(
-          railRow,
-          'text-muted-foreground hover:bg-hover hover:text-foreground active:bg-pressed',
-        )}
-      >
-        <span className={railCell}>
-          <Search className="size-5" aria-hidden="true" />
-        </span>
-        <span className={railLabel(rail, 'flex items-center gap-3')}>
-          <span className="flex-1">Search and jump</span>
-          <kbd className="rounded-sm border px-1 font-sans text-xs text-faint" aria-hidden="true">
-            {modKey} K
-          </kbd>
-        </span>
-      </button>
-    </RailTooltip>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-keyshortcuts="Control+K Meta+K"
+      className={cn(
+        railRow,
+        'text-muted-foreground hover:bg-hover hover:text-foreground active:bg-pressed',
+      )}
+    >
+      <span className={railCell}>
+        <Search className="size-5" aria-hidden="true" />
+      </span>
+      <span className={railLabel(rail, 'flex items-center gap-3')}>
+        <span className="flex-1">Search and jump</span>
+        <kbd className="rounded-sm border px-1 font-sans text-xs text-faint" aria-hidden="true">
+          {modKey} K
+        </kbd>
+      </span>
+    </button>
   )
 }

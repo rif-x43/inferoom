@@ -54,7 +54,7 @@ export function useUpdateClassroom(classroomId: string) {
 
 /**
  * Signed URLs for every classroom photo I can see, in one request shared by every avatar on
- * screen (they all use this key). Refreshed well before the URLs expire.
+ * screen (they all use this key). Saved on the device and refreshed well before they expire.
  */
 export function useClassroomAvatarUrls() {
   const { data: classrooms } = useMyClassrooms()
@@ -65,9 +65,8 @@ export function useClassroomAvatarUrls() {
     queryKey: queryKeys.classrooms.avatarUrls(paths),
     queryFn: () => fetchClassroomAvatarUrls(paths),
     enabled: paths.length > 0,
-    staleTime: (CLASSROOM_AVATAR_URL_SECONDS - 10 * 60) * 1000,
-    // Signed URLs expire; a saved copy would be dead by the next visit.
-    meta: { persist: false },
+    // Half the URL's life: a saved copy is still valid when the app opens again.
+    staleTime: (CLASSROOM_AVATAR_URL_SECONDS / 2) * 1000,
   })
 }
 

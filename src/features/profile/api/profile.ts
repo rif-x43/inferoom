@@ -2,8 +2,11 @@ import { supabase } from '@/lib/supabase'
 import { expectAffected } from '@/lib/supabaseResult'
 
 const AVATARS = 'avatars'
-/** Signed avatar URLs last an hour; queries refresh them before that. */
-export const AVATAR_URL_SECONDS = 60 * 60
+/**
+ * Signed avatar URLs last a day and are saved with the query cache, so a reload paints the
+ * photo at once instead of a fallback first. Refreshed after half their life.
+ */
+export const AVATAR_URL_SECONDS = 24 * 60 * 60
 
 export async function fetchProfile(userId: string) {
   const { data, error } = await supabase

@@ -221,9 +221,10 @@
   --spacing-control: var(--control-h);
   /* Sidebar: icons keep one x in the rail and the full sidebar, so only labels move. */
   --spacing-rail-pad: calc((4rem - var(--control-h)) / 2);
-  /* The 28 px mark centred in a control; the lockup button is that plus the wordmark. */
-  --spacing-logo-pad: calc((var(--control-h) - 1.75rem) / 2);
-  --spacing-lockup: calc(var(--control-h) + 7rem);
+  /* The logo button: the 28 px mark with 10 px around it (a 48 px circle in the rail);
+     expanded, the same padding around the whole lockup. */
+  --spacing-logo-pad: 0.625rem;
+  --spacing-lockup: 10rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
