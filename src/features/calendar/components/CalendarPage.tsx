@@ -11,11 +11,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
-import { ClassChangeDialog } from '@/features/calendar/components/ClassChangeDialog'
 import { EventDialog, type EventDraft } from '@/features/calendar/components/EventDialog'
 import { MonthGrid } from '@/features/calendar/components/MonthGrid'
 import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
+import { useOccurrenceDetails } from '@/features/calendar/hooks/useOccurrenceDetails'
 import {
   byGridRank,
   byTime,
@@ -142,10 +142,8 @@ function CalendarScreen({
     open: false,
     draft: null,
   })
-  const [changeDialog, setChangeDialog] = useState<{ open: boolean; o: Occurrence | null }>({
-    open: false,
-    o: null,
-  })
+  // Tapping anything on the day opens its details; editors edit from there.
+  const details = useOccurrenceDetails({ classroomId: classroom.id, schedule, editable })
 
   // The command palette's "New event" lands here with ?new=event; the URL is the state.
   const newFromUrl = editable && params.get('new') === 'event'
@@ -166,10 +164,6 @@ function CalendarScreen({
 
   const addOnSelected = () => {
     setEventDialog({ open: true, draft: { date: selected } })
-  }
-  const open = (o: Occurrence) => {
-    if (o.kind === 'class') setChangeDialog({ open: true, o })
-    else setEventDialog({ open: true, draft: { occurrence: o } })
   }
 
   return (
@@ -313,13 +307,9 @@ function CalendarScreen({
                     key={o.key}
                     occurrence={o}
                     nowMinutes={selected === now.date ? now.minutes : null}
-                    onClick={
-                      editable && (o.kind !== 'class' || o.slotId)
-                        ? () => {
-                            open(o)
-                          }
-                        : undefined
-                    }
+                    onClick={() => {
+                      details.show(o)
+                    }}
                   />
                 ))}
               </ul>
@@ -336,7 +326,8 @@ function CalendarScreen({
             )}
             {editable && dayItems.some((o) => o.kind === 'class') && (
               <p className="mt-3 text-xs text-faint">
-                Tap a class to post a change: cancelled, a new room, or running late.
+                Tap a class to see it, post a change (cancelled, a new room, running late) or edit
+                it.
               </p>
             )}
           </section>
@@ -353,14 +344,7 @@ function CalendarScreen({
           setEventDialog((d) => ({ ...d, open: o }))
         }}
       />
-      <ClassChangeDialog
-        classroomId={classroom.id}
-        occurrence={changeDialog.o}
-        open={changeDialog.open}
-        onOpenChange={(o) => {
-          setChangeDialog((d) => ({ ...d, open: o }))
-        }}
-      />
+      {details.dialogs}
     </div>
   )
 }

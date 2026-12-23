@@ -63,11 +63,11 @@
   --live-l-step: 0.05;
   --live-c: 0.1;
   --live-c-step: 0.01;
-  --past-l: 0.95;
-  --past-l-step: 0.012;
-  --past-c: 0.02;
-  --past-ink-l: 0.47;
-  --past-ink-c: 0.09;
+  --past-l: 0.9;
+  --past-l-step: 0.015;
+  --past-c: 0.045;
+  --past-ink-l: 0.42;
+  --past-ink-c: 0.085;
   /* Avatar tones: the same hues, soft enough for initials in the foreground colour. */
   --avatar-l: 0.89;
   --avatar-c: 0.05;
@@ -114,11 +114,11 @@
   --live-l-step: 0.06;
   --live-c: 0.066;
   --live-c-step: 0.02;
-  --past-l: 0.29;
-  --past-l-step: -0.015;
-  --past-c: 0.055;
-  --past-ink-l: 0.8;
-  --past-ink-c: 0.08;
+  --past-l: 0.36;
+  --past-l-step: -0.02;
+  --past-c: 0.072;
+  --past-ink-l: 0.88;
+  --past-ink-c: 0.045;
   --avatar-l: 0.38;
   --avatar-c: 0.07;
 

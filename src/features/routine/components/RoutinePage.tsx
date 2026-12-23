@@ -117,6 +117,7 @@ function RoutineScreen({
       schedule={schedule}
       visibleSections={hasSections ? visibleSections(schedule.sections, shown) : null}
       toneOf={toneOf}
+      fullCodes={shown.length <= 1}
       filterControl={filterControl}
       editable={editable}
       view={view}

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
@@ -8,10 +7,6 @@ import {
   summarizeDay,
   type Occurrence,
 } from '@/features/calendar/model'
-import {
-  OccurrenceDetailsDialog,
-  type OccurrenceDetails,
-} from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import { DayLabel } from '@/features/routine/components/DayLabel'
 import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
@@ -27,6 +22,8 @@ type RoutineDayProps = {
   onSelectDate: (date: string) => void
   /** The shown groups each class is for: one colour per group. */
   toneOf: (o: Occurrence) => Tone[]
+  /** Opens a class's details (with the CT or quiz held in it). */
+  onOpen: (o: Occurrence, exam?: Occurrence) => void
 }
 
 /**
@@ -40,9 +37,8 @@ export function RoutineDay({
   today,
   onSelectDate,
   toneOf,
+  onOpen,
 }: RoutineDayProps) {
-  const [details, setDetails] = useState<OccurrenceDetails | null>(null)
-  const [open, setOpen] = useState(false)
   const isToday = date === today.date
   const nowMinutes = isToday ? today.minutes : null
   const onDate = occurrences.filter((o) => o.date === date)
@@ -130,8 +126,7 @@ export function RoutineDay({
                 withCode
                 markerClass={marker(o)}
                 onClick={() => {
-                  setDetails({ occurrence: o, exam: examFor.get(o.key) })
-                  setOpen(true)
+                  onOpen(o, examFor.get(o.key))
                 }}
               />
             ))}
@@ -145,8 +140,6 @@ export function RoutineDay({
           />
         )}
       </section>
-
-      <OccurrenceDetailsDialog details={details} open={open} onOpenChange={setOpen} />
     </div>
   )
 }
