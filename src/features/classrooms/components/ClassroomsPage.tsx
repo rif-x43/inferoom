@@ -7,18 +7,19 @@ import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useUser } from '@/features/auth/hooks/useAuth'
-import type { MyClassroom, MySection } from '@/features/classrooms/api/classrooms'
+import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
-import { useMyClassrooms, useMySections } from '@/features/classrooms/hooks/useClassrooms'
+import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
 import {
   actualStart,
@@ -37,7 +38,6 @@ import {
   type ClassroomSort,
 } from '@/layouts/shellState'
 import { isOnboarded } from '@/features/onboarding/onboarding'
-import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { roleLabel } from '@/lib/roles'
 import { formatClock } from '@/lib/time'
@@ -127,7 +127,9 @@ function ListSkeleton() {
           <Skeleton className="size-11 rounded-lg" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-3 w-40" />
           </div>
         </li>
       ))}
@@ -139,7 +141,6 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
   const [sort, setSort] = useState(savedClassroomSort)
   const sorted = useMemo(() => sortClassrooms(classrooms, sort), [classrooms, sort])
   const now = useZonedNow(DEVICE_TZ)
-  const sections = useMySections()
   const today = useCalendarRange(
     classrooms.map((c) => c.id),
     now.date,
@@ -151,26 +152,13 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
     <div className="space-y-3">
       {classrooms.length > 1 && (
         <div className="flex justify-end">
-          <Select
-            value={sort}
-            onValueChange={(v) => {
-              if (!isClassroomSort(v)) return
+          <SortMenu
+            sort={sort}
+            onSort={(v) => {
               setSort(v)
               saveClassroomSort(v)
             }}
-          >
-            <SelectTrigger aria-label="Sort classrooms">
-              <ArrowDownUp aria-hidden="true" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {SORTS.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </div>
       )}
       <ul className="divide-y border-y" aria-label="Your classrooms">
@@ -178,7 +166,6 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
           <ClassroomRow
             key={c.id}
             classroom={c}
-            section={sections.data?.[c.id]}
             today={today.data?.filter((o) => o.classroomId === c.id)}
             nowMinutes={now.minutes}
           />
@@ -188,26 +175,52 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
   )
 }
 
+function SortMenu({ sort, onSort }: { sort: ClassroomSort; onSort: (s: ClassroomSort) => void }) {
+  const current = SORTS.find((s) => s.value === sort)?.label ?? ''
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-muted-foreground"
+          aria-label={`Sort classrooms: ${current}`}
+        >
+          <ArrowDownUp />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+          Sort by
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={sort}
+          onValueChange={(v) => {
+            if (isClassroomSort(v)) onSort(v)
+          }}
+        >
+          {SORTS.map((s) => (
+            <DropdownMenuRadioItem key={s.value} value={s.value}>
+              {s.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 function ClassroomRow({
   classroom,
-  section,
   today,
   nowMinutes,
 }: {
   classroom: MyClassroom
-  /** undefined while loading; null when no section is picked. */
-  section: MySection | null | undefined
   /** undefined while loading or when today's classes couldn't load. */
   today: Occurrence[] | undefined
   nowMinutes: number
 }) {
-  const meta = [
-    roleLabel[classroom.role],
-    section === null ? 'No section picked' : section && sectionLabel(section),
-    `${String(classroom.member_count)} ${classroom.member_count === 1 ? 'member' : 'members'}`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const members = `${String(classroom.member_count)} ${classroom.member_count === 1 ? 'member' : 'members'}`
 
   return (
     <li>
@@ -215,14 +228,15 @@ function ClassroomRow({
         to={`/c/${classroom.id}`}
         className="-mx-3 flex items-center gap-4 rounded-lg px-3 py-4 transition-colors hover:bg-hover active:bg-pressed"
       >
-        <ClassroomAvatar classroom={classroom} className="size-11 text-sm" />
+        <ClassroomAvatar classroom={classroom} className="size-11 self-start text-sm" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-pretty">{classroom.name}</span>
-          <span className="block text-sm text-muted-foreground">{meta}</span>
+          <span className="block text-sm text-muted-foreground">{roleLabel[classroom.role]}</span>
+          <span className="block text-sm text-muted-foreground tabular-nums">{members}</span>
           {today ? (
             <TodayLine today={today} nowMinutes={nowMinutes} />
           ) : (
-            <Skeleton className="mt-1 h-4 w-40" />
+            <Skeleton className="h-4 w-40" />
           )}
         </span>
         <ChevronRight className="size-4 shrink-0 text-faint" aria-hidden="true" />
@@ -231,7 +245,7 @@ function ClassroomRow({
   )
 }
 
-/** One quiet line: the class on now, the next one, or why there's none. */
+/** The class on now or next, picked out in the accent; otherwise a quiet line saying why there's none. */
 function TodayLine({ today, nowMinutes }: { today: Occurrence[]; nowMinutes: number }) {
   const holiday = today.find((o) => o.kind === 'holiday')
   const summary = summarizeDay(
@@ -254,7 +268,7 @@ function TodayLine({ today, nowMinutes }: { today: Occurrence[]; nowMinutes: num
   }
 
   return (
-    <span className="mt-1 block text-sm text-faint tabular-nums">
+    <span className={cn('block text-sm tabular-nums', o ? 'text-accent' : 'text-muted-foreground')}>
       {text}
       {o?.change && (
         <span className={cn('font-semibold', changeToneClass[changeTone(o.change)])}>
