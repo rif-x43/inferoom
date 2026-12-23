@@ -27,13 +27,21 @@ export function MoreSection() {
       </section>
 
       <nav className="divide-y rounded-2xl border bg-card" aria-label="Classroom options">
+        <Link
+          to={`/c/${classroom.id}/members`}
+          className="flex items-center gap-3 rounded-t-2xl px-5 py-4 text-sm font-semibold hover:bg-hover"
+        >
+          <Users className="size-4 text-muted-foreground" />
+          Members
+          <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+        </Link>
         {classroom.role === 'admin' && (
           <Link
             to={`/c/${classroom.id}/settings`}
-            className="rounded-t-3xl flex items-center gap-3 px-5 py-4 text-sm font-semibold hover:bg-secondary/50"
+            className="flex items-center gap-3 px-5 py-4 text-sm font-semibold hover:bg-hover"
           >
             <Settings className="size-4 text-muted-foreground" />
-            Settings, invites and members
+            Settings and invites
             <ChevronRight className="ml-auto size-4 text-muted-foreground" />
           </Link>
         )}

@@ -4,11 +4,12 @@ import { Link, useLocation } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
 import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
+import { ClassroomMenu } from '@/layouts/ClassroomMenu'
 import { roleLabel } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +21,10 @@ type SwitcherProps = {
   mode: Mode
 }
 
-/** Picks a classroom from anywhere; on a classroom page it keeps you on the same page. */
+/**
+ * Picks a classroom; on a classroom page it keeps you on the same page. On phones it is
+ * part of the classroom menu, which also holds members, settings and leave.
+ */
 export function ClassroomSwitcher({ classrooms, current, mode }: SwitcherProps) {
   const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'create' | 'join' | null>(null)
@@ -69,17 +73,22 @@ export function ClassroomSwitcher({ classrooms, current, mode }: SwitcherProps) 
             setOpen(true)
           }}
           className="flex min-h-control min-w-0 items-center gap-1 rounded-full px-2 font-semibold transition-colors hover:bg-hover active:bg-pressed"
-          aria-label={`${current.name}. Switch classroom`}
+          aria-label={`${current.name}. Classroom menu`}
+          aria-haspopup="dialog"
         >
           <span className="truncate">{current.name}</span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent>
-            <SheetHeader>
-              <SheetTitle>Classrooms</SheetTitle>
-            </SheetHeader>
-            {list}
+            <ClassroomMenu
+              classroom={current}
+              onNavigate={() => {
+                setOpen(false)
+              }}
+            >
+              {list}
+            </ClassroomMenu>
           </SheetContent>
         </Sheet>
         {dialogs}

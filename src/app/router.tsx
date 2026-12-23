@@ -92,6 +92,13 @@ export const router = createBrowserRouter([
                     }),
                   },
                   {
+                    path: 'members',
+                    lazy: async () => ({
+                      Component: (await import('@/features/members/components/MembersPage'))
+                        .MembersPage,
+                    }),
+                  },
+                  {
                     path: 'settings',
                     lazy: async () => ({
                       Component: (
