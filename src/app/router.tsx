@@ -30,6 +30,31 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        lazy: async () => ({
+          Component: (await import('@/features/legal/components/DocumentLayout')).DocumentLayout,
+        }),
+        children: [
+          {
+            path: 'about',
+            lazy: async () => ({
+              Component: (await import('@/features/legal/components/AboutPage')).AboutPage,
+            }),
+          },
+          {
+            path: 'privacy',
+            lazy: async () => ({
+              Component: (await import('@/features/legal/components/PrivacyPage')).PrivacyPage,
+            }),
+          },
+          {
+            path: 'terms',
+            lazy: async () => ({
+              Component: (await import('@/features/legal/components/TermsPage')).TermsPage,
+            }),
+          },
+        ],
+      },
+      {
         Component: RequireAuth,
         children: [
           {
