@@ -11,6 +11,7 @@ import {
   fetchSchedule,
   setMySection,
   updateCourse,
+  updateRoutinePeriod,
   updateSection,
   updateSemester,
   updateSlot,
@@ -103,5 +104,11 @@ export function useUpdateSemester(classroomId: string) {
     classroomId,
     ({ current, next }: { current: DateRange; next: DateRange }) =>
       updateSemester(classroomId, current, next),
+  )
+}
+
+export function useUpdateRoutinePeriod(classroomId: string) {
+  return useScheduleMutation(classroomId, (minutes: number) =>
+    updateRoutinePeriod(classroomId, minutes),
   )
 }

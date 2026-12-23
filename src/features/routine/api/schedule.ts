@@ -3,14 +3,14 @@ import { supabase } from '@/lib/supabase'
 import { expectAffected } from '@/lib/supabaseResult'
 
 /**
- * Everything the routine needs in one round trip: time zone, week start, courses,
+ * Everything the routine needs in one round trip: time zone, week start, period, courses,
  * sections and slots. The calendar reuses it for its pickers and colours.
  */
 export async function fetchSchedule(classroomId: string) {
   const { data, error } = await supabase
     .from('classrooms')
     .select(
-      `timezone, week_start,
+      `timezone, week_start, routine_period,
       courses (id, code, title, teacher, color),
       sections (id, name, parent_id),
       routine_slots (id, course_id, section_id, weekday, start_time, end_time, room, teacher, effective_from, effective_to, repeat_weeks, week_offset)`,
@@ -159,4 +159,15 @@ export async function updateSemester(classroomId: string, current: DateRange, ne
     const { error } = await step()
     if (error) throw error
   }
+}
+
+/** Minutes between the week view's time lines. Admins only (RLS). */
+export async function updateRoutinePeriod(classroomId: string, minutes: number) {
+  const { data, error } = await supabase
+    .from('classrooms')
+    .update({ routine_period: minutes })
+    .eq('id', classroomId)
+    .select('id')
+  if (error) throw error
+  expectAffected(data, 'Only admins can change the class period.')
 }
