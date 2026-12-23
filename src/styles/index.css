@@ -295,6 +295,34 @@
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
+  /* Scrollbars: a thin rounded thumb on no track, no arrow buttons, in both themes.
+     Chrome and Safari take the -webkit- styling (the standard properties would bring
+     back Chrome's arrows); Firefox only has the standard ones. An element with
+     [scrollbar-width:none] still hides its bar in every browser. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: var(--border-strong) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    * {
+      scrollbar-width: thin;
+    }
+  }
   body {
     @apply min-h-dvh bg-background font-sans text-base text-foreground antialiased;
     /* Times, dates and counts never jump in width. */
