@@ -1,5 +1,5 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-import { QueryClient } from '@tanstack/react-query'
+import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query'
 import { BUILD_ID } from '@/lib/contact'
 import { isNetworkError } from '@/lib/network'
 
@@ -36,8 +36,19 @@ export const queryPersister = createAsyncStoragePersister({
   throttleTime: 2_000,
 })
 
+declare module '@tanstack/react-query' {
+  interface Register {
+    /** `persist: false` keeps a query out of the saved cache (e.g. expiring signed URLs). */
+    queryMeta: { persist?: boolean }
+  }
+}
+
 export const persistOptions = {
   persister: queryPersister,
+  dehydrateOptions: {
+    shouldDehydrateQuery: (query: Parameters<typeof defaultShouldDehydrateQuery>[0]) =>
+      defaultShouldDehydrateQuery(query) && query.meta?.persist !== false,
+  },
   maxAge: PERSIST_MAX_AGE,
   // A new build may change query shapes; start fresh rather than read an old shape.
   buster: BUILD_ID,

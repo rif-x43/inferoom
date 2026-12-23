@@ -1,6 +1,11 @@
 // Every TanStack Query key lives here so invalidation stays consistent.
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  studentId: (userId: string) => ['profile', userId, 'student-id'] as const,
+  avatars: {
+    all: ['avatars'] as const,
+    urls: (paths: readonly string[]) => ['avatars', ...paths] as const,
+  },
   classrooms: {
     all: ['classrooms'] as const,
     mine: () => ['classrooms', 'mine'] as const,

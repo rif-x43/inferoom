@@ -1,4 +1,4 @@
-import { Bug, Info, Keyboard, LogOut } from 'lucide-react'
+import { Bug, Info, Keyboard, LogOut, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { signOut } from '@/features/auth/api/auth'
 import { useUser } from '@/features/auth/hooks/useAuth'
+import { avatarSrc, useAvatarUrls } from '@/features/profile/hooks/useAvatarUrls'
 import { useMyProfile } from '@/features/profile/hooks/useMyProfile'
 import { reportProblemUrl } from '@/lib/contact'
 import { errorMessage } from '@/lib/errors'
@@ -37,6 +38,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
   // Never show the email as a name; onboarding asks for a display name.
   const name = profile?.full_name.trim() || 'You'
   const { pathname } = useLocation()
+  const urls = useAvatarUrls([profile?.avatar_path])
 
   return (
     <DropdownMenu>
@@ -49,12 +51,22 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
           )}
           aria-label={showName ? `${name}, account menu` : 'Account menu'}
         >
-          <UserAvatar userId={user.id} name={name} src={profile?.avatar_url ?? null} />
+          <UserAvatar
+            userId={user.id}
+            name={name}
+            src={profile ? avatarSrc(profile, urls.data) : null}
+          />
           {showName && <span className="min-w-0 truncate text-sm font-semibold">{name}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        <DropdownMenuItem asChild>
+          <Link to="/me">
+            <UserRound />
+            Profile
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Theme

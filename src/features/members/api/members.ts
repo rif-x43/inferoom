@@ -5,7 +5,9 @@ import { expectAffected } from '@/lib/supabaseResult'
 export async function fetchMembers(classroomId: string) {
   const { data, error } = await supabase
     .from('classroom_members')
-    .select('user_id, role, joined_at, profile:profiles(full_name, avatar_url)')
+    .select(
+      'user_id, role, joined_at, section_id, profile:profiles(full_name, avatar_url, avatar_path, bio)',
+    )
     .eq('classroom_id', classroomId)
   if (error) throw error
   return data

@@ -26,16 +26,27 @@ import {
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUser } from '@/features/auth/hooks/useAuth'
+import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
+import { MemberSheet } from '@/features/members/components/MemberSheet'
+import { avatarSrc, useAvatarUrls } from '@/features/profile/hooks/useAvatarUrls'
+import { useStudentId } from '@/features/profile/hooks/useMyProfile'
+import { useSchedule } from '@/features/routine/hooks/useSchedule'
+import { sectionLabel } from '@/features/routine/model'
 import type { Member } from '@/features/members/api/members'
 import { useMembers, useRemoveMember, useSetMemberRole } from '@/features/members/hooks/useMembers'
 import { errorMessage } from '@/lib/errors'
-import { classroomRoles, roleLabel, roleRank, type ClassroomRole } from '@/lib/roles'
+import { canModerate, classroomRoles, roleLabel, roleRank, type ClassroomRole } from '@/lib/roles'
 
 type MembersListProps = { classroomId: string; canManage: boolean }
 
 export function MembersList({ classroomId, canManage }: MembersListProps) {
   const members = useMembers(classroomId)
   const [query, setQuery] = useState('')
+  const [opened, setOpened] = useState<{ open: boolean; member: Member | null }>({
+    open: false,
+    member: null,
+  })
+  const avatars = useAvatarUrls((members.data ?? []).map((m) => m.profile.avatar_path))
 
   const sorted = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -94,18 +105,77 @@ export function MembersList({ classroomId, canManage }: MembersListProps) {
               key={member.user_id}
               classroomId={classroomId}
               member={member}
+              src={avatarSrc(member.profile, avatars.data)}
               canManage={canManage}
+              onOpen={() => {
+                setOpened({ open: true, member })
+              }}
             />
           ))}
         </ul>
       )}
+      <MemberProfileSheet
+        classroomId={classroomId}
+        member={opened.member}
+        src={opened.member ? avatarSrc(opened.member.profile, avatars.data) : null}
+        open={opened.open}
+        onOpenChange={(open) => {
+          setOpened((o) => ({ ...o, open }))
+        }}
+      />
     </div>
   )
 }
 
-type MemberRowProps = { classroomId: string; member: Member; canManage: boolean }
+/** Fills the shared MemberSheet: section name, and the student ID for admins and moderators. */
+function MemberProfileSheet({
+  classroomId,
+  member,
+  src,
+  open,
+  onOpenChange,
+}: {
+  classroomId: string
+  member: Member | null
+  src: string | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const classroom = useCurrentClassroom()
+  const moderator = canModerate(classroom.role)
+  const schedule = useSchedule(classroomId)
+  const studentId = useStudentId(member?.user_id ?? '', moderator && open && member !== null)
+  const section = schedule.data?.sections.find((s) => s.id === member?.section_id)
 
-function MemberRow({ classroomId, member, canManage }: MemberRowProps) {
+  return (
+    <MemberSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      member={
+        member && {
+          userId: member.user_id,
+          name: member.profile.full_name,
+          avatarUrl: src,
+          bio: member.profile.bio,
+          role: member.role,
+          sectionLabel: section ? sectionLabel(section) : null,
+          joinedOn: member.joined_at.slice(0, 10),
+          studentId: moderator ? (studentId.data ?? null) : undefined,
+        }
+      }
+    />
+  )
+}
+
+type MemberRowProps = {
+  classroomId: string
+  member: Member
+  src: string | null
+  canManage: boolean
+  onOpen: () => void
+}
+
+function MemberRow({ classroomId, member, src, canManage, onOpen }: MemberRowProps) {
   const user = useUser()
   const isSelf = member.user_id === user.id
   const setRole = useSetMemberRole(classroomId)
@@ -127,13 +197,25 @@ function MemberRow({ classroomId, member, canManage }: MemberRowProps) {
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <UserAvatar userId={member.user_id} name={name} src={member.profile.avatar_url} size="lg" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">
-          {name}
-          {isSelf && <span className="font-normal text-muted-foreground"> (you)</span>}
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md text-left"
+        aria-label={`View ${name}'s profile`}
+      >
+        <UserAvatar userId={member.user_id} name={name} src={src} size="lg" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-pretty">
+            {name}
+            {isSelf && <span className="font-normal text-muted-foreground"> (you)</span>}
+          </span>
+          {member.profile.bio && (
+            <span className="block text-xs text-pretty text-muted-foreground">
+              {member.profile.bio}
+            </span>
+          )}
+        </span>
+      </button>
       {member.role !== 'member' && (
         <Badge variant={member.role === 'admin' ? 'default' : 'secondary'} className="rounded-full">
           {roleLabel[member.role]}

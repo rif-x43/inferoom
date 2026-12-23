@@ -347,9 +347,38 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_private: {
+        Row: {
+          student_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          student_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          student_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_private_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
+          bio: string | null
           created_at: string
           full_name: string
           id: string
@@ -357,14 +386,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           full_name: string
           id: string
           updated_at?: string
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           full_name?: string
           id?: string
@@ -651,6 +684,7 @@ export type Database = {
       is_valid_timezone: { Args: { p_timezone: string }; Returns: boolean }
       is_weekday_set: { Args: { p_days: number[] }; Returns: boolean }
       join_classroom: { Args: { p_code: string }; Returns: string }
+      moderates_member: { Args: { p_user_id: string }; Returns: boolean }
       my_classrooms: {
         Args: Record<PropertyKey, never>
         Returns: {
