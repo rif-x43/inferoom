@@ -34,6 +34,7 @@ import { workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
 import { addMonths, formatDayLong, formatMonth } from '@/lib/time'
+import { useKeyShortcuts } from '@/lib/shortcuts'
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -117,6 +118,18 @@ function CalendarScreen({
     )
   }
 
+  useKeyShortcuts({
+    t: () => {
+      setParam({ month: null, date: null })
+    },
+    ArrowLeft: () => {
+      setParam({ month: addMonths(month, -1), date: null })
+    },
+    ArrowRight: () => {
+      setParam({ month: addMonths(month, 1), date: null })
+    },
+  })
+
   const dates = monthGridDates(month, schedule.week_start)
   const range = useCalendarRange(
     [classroom.id],
@@ -180,6 +193,7 @@ function CalendarScreen({
             variant="ghost"
             size="icon"
             aria-label="Previous month"
+            aria-keyshortcuts="ArrowLeft"
             onClick={() => {
               setParam({ month: addMonths(month, -1), date: null })
             }}
@@ -191,6 +205,7 @@ function CalendarScreen({
             variant="ghost"
             size="icon"
             aria-label="Next month"
+            aria-keyshortcuts="ArrowRight"
             onClick={() => {
               setParam({ month: addMonths(month, 1), date: null })
             }}
@@ -202,6 +217,7 @@ function CalendarScreen({
           variant="outline"
           size="sm"
           disabled={selected === now.date}
+          aria-keyshortcuts="T"
           onClick={() => {
             setParam({ month: null, date: null })
           }}

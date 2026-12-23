@@ -17,6 +17,7 @@ import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDi
 import { semesterOf, workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDate, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
+import { useKeyShortcuts } from '@/lib/shortcuts'
 
 export type RoutineViewMode = 'day' | 'week'
 
@@ -69,6 +70,29 @@ export function RoutineView({
     draft: null,
   })
   const [semesterOpen, setSemesterOpen] = useState(false)
+
+  // Day view steps a day at a time, week view a week; T is today in both.
+  const step = view === 'day' ? 1 : 7
+  const goTo = (next: string) => {
+    onDateChange(next === now.date ? null : next)
+  }
+  useKeyShortcuts({
+    t: () => {
+      onDateChange(null)
+    },
+    ArrowLeft: () => {
+      goTo(addDays(date, -step))
+    },
+    ArrowRight: () => {
+      goTo(addDays(date, step))
+    },
+    d: () => {
+      onViewChange('day')
+    },
+    w: () => {
+      onViewChange('week')
+    },
+  })
   const allSlots = schedule.routine_slots
   const semester = semesterOf(allSlots)
 
@@ -94,10 +118,6 @@ export function RoutineView({
     (d) => workingDays.has(weekdayOf(d)) || busyDates.has(d) || d === date,
   )
   const thisWeek = startOfWeek(now.date, schedule.week_start) === weekStart
-  const goTo = (next: string) => {
-    onDateChange(next === now.date ? null : next)
-  }
-
   const openSlot = (o: Occurrence) => {
     const slot = o.slotId ? allSlots.find((s) => s.id === o.slotId) : undefined
     if (editable && slot) setSlotDialog({ open: true, draft: { slot } })
@@ -121,6 +141,7 @@ export function RoutineView({
             variant="ghost"
             size="icon"
             aria-label="Previous week"
+            aria-keyshortcuts={view === 'week' ? 'ArrowLeft' : undefined}
             onClick={() => {
               goTo(addDays(date, -7))
             }}
@@ -134,6 +155,7 @@ export function RoutineView({
             variant="ghost"
             size="icon"
             aria-label="Next week"
+            aria-keyshortcuts={view === 'week' ? 'ArrowRight' : undefined}
             onClick={() => {
               goTo(addDays(date, 7))
             }}
@@ -147,6 +169,7 @@ export function RoutineView({
             variant="outline"
             size="sm"
             disabled={view === 'day' ? date === now.date : thisWeek}
+            aria-keyshortcuts="T"
             onClick={() => {
               onDateChange(null)
             }}

@@ -4,16 +4,20 @@ import { OfflineBanner } from '@/components/OfflineBanner'
 import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
 import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
-import { lastClassroomId, rememberClassroom, toggleSidebar } from '@/layouts/shellState'
+import { ShortcutsDialog } from '@/layouts/ShortcutsDialog'
+import {
+  lastClassroomId,
+  rememberClassroom,
+  setShortcutsOpen,
+  toggleSidebar,
+  useShortcutsOpen,
+} from '@/layouts/shellState'
 import { Sidebar } from '@/layouts/Sidebar'
+import { isTyping, useKeyShortcuts } from '@/lib/shortcuts'
 import { cn } from '@/lib/utils'
 
 // cmdk loads on first open, not with the app.
 const CommandPalette = lazy(() => import('@/layouts/CommandPalette'))
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 export function AppShell() {
   const routeClassroomId = useMatch('/c/:classroomId/*')?.params.classroomId
@@ -48,6 +52,13 @@ export function AppShell() {
       window.removeEventListener('keydown', onKey)
     }
   }, [])
+
+  const shortcutsOpen = useShortcutsOpen()
+  useKeyShortcuts({
+    '?': () => {
+      setShortcutsOpen(true)
+    },
+  })
 
   const openPalette = () => {
     setPaletteLoaded(true)
@@ -85,6 +96,7 @@ export function AppShell() {
           />
         </Suspense>
       )}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   )
 }
