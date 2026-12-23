@@ -45,7 +45,7 @@ function inviteStatus(invite: ActiveInvite): { text: string; usable: boolean } {
 export function InvitePanel({ classroomId }: { classroomId: string }) {
   const invite = useActiveInvite(classroomId)
 
-  if (invite.isPending) return <Skeleton className="h-44 rounded-3xl" />
+  if (invite.isPending) return <Skeleton className="h-44 rounded-2xl" />
   if (invite.isError) {
     return (
       <ErrorState
@@ -58,7 +58,7 @@ export function InvitePanel({ classroomId }: { classroomId: string }) {
 
   if (!invite.data) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-3xl border bg-card p-6">
+      <div className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-6">
         <div className="space-y-1">
           <p className="font-semibold">No active invite</p>
           <p className="text-sm text-muted-foreground">
@@ -102,7 +102,7 @@ function ActiveInviteCard({ classroomId, invite }: { classroomId: string; invite
   }
 
   return (
-    <div className="space-y-5 rounded-3xl border bg-card p-5 sm:p-6">
+    <div className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -111,7 +111,7 @@ function ActiveInviteCard({ classroomId, invite }: { classroomId: string; invite
           <p className="font-mono text-3xl font-semibold tracking-[0.15em]">
             {formatInviteCode(invite.code)}
           </p>
-          <p className={status.usable ? 'text-sm text-muted-foreground' : 'text-sm text-warning'}>
+          <p className={status.usable ? 'text-sm text-muted-foreground' : 'text-warning text-sm'}>
             {status.text}
           </p>
         </div>
@@ -137,7 +137,7 @@ function ActiveInviteCard({ classroomId, invite }: { classroomId: string; invite
         </div>
       )}
 
-      <div className="flex items-center gap-2 rounded-full border bg-background p-1.5 pl-4">
+      <div className="flex items-center gap-2 rounded-full border bg-background p-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground select-all">
           {url}
         </span>
@@ -167,7 +167,7 @@ function ActiveInviteCard({ classroomId, invite }: { classroomId: string; invite
               Revoke
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="rounded-3xl">
+          <AlertDialogContent className="rounded-2xl">
             <AlertDialogHeader>
               <AlertDialogTitle>Revoke this invite?</AlertDialogTitle>
               <AlertDialogDescription>

@@ -3,15 +3,25 @@ import {
   createClassroom,
   deleteClassroom,
   fetchMyClassrooms,
+  fetchMySections,
   updateClassroom,
   type ClassroomInput,
   type MyClassroom,
 } from '@/features/classrooms/api/classrooms'
+import { useUser } from '@/features/auth/hooks/useAuth'
 import { queryKeys } from '@/lib/queryKeys'
 
 /** One request powers the dashboard, the sidebar list and each classroom's header + role. */
 export function useMyClassrooms() {
   return useQuery({ queryKey: queryKeys.classrooms.mine(), queryFn: fetchMyClassrooms })
+}
+
+export function useMySections() {
+  const user = useUser()
+  return useQuery({
+    queryKey: queryKeys.classrooms.mySections(),
+    queryFn: () => fetchMySections(user.id),
+  })
 }
 
 export function useClassroom(classroomId: string) {

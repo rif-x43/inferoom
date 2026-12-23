@@ -33,7 +33,7 @@ export function SectionPickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl sm:max-w-sm">
+      <DialogContent className="rounded-2xl sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-xl">Which section are you in?</DialogTitle>
           <DialogDescription>
@@ -59,7 +59,7 @@ export function SectionPickerDialog({
                     })
                   }}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left font-medium transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60',
+                    'flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left font-semibold transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60',
                     current ? 'border-primary bg-primary/10' : 'bg-card',
                   )}
                 >

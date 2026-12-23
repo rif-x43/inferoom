@@ -68,7 +68,7 @@ export function EmailOtpForm() {
           }}
           aria-invalid={send.isError}
           aria-describedby={send.isError ? 'email-error' : undefined}
-          className="h-12 rounded-xl px-4 text-[15px]"
+          className="h-12 rounded-xl px-4 text-base"
           required
         />
         {send.isError && (
@@ -79,7 +79,7 @@ export function EmailOtpForm() {
         <Button
           type="submit"
           size="lg"
-          className="h-12 w-full rounded-full text-[15px]"
+          className="h-12 w-full rounded-full text-base"
           disabled={send.isPending || !email.trim()}
         >
           {send.isPending && <Loader2 className="animate-spin" />}
@@ -119,7 +119,7 @@ export function EmailOtpForm() {
       >
         <InputOTPGroup>
           {Array.from({ length: OTP_LENGTH }, (_, i) => (
-            <InputOTPSlot key={i} index={i} className="size-12 text-lg" />
+            <InputOTPSlot key={i} index={i} className="size-12 text-xl" />
           ))}
         </InputOTPGroup>
       </InputOTP>
@@ -138,7 +138,7 @@ export function EmailOtpForm() {
       <Button
         type="submit"
         size="lg"
-        className="h-12 w-full rounded-full text-[15px]"
+        className="h-12 w-full rounded-full text-base"
         disabled={verify.isPending || code.length !== OTP_LENGTH}
       >
         {verify.isPending && <Loader2 className="animate-spin" />}

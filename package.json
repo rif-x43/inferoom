@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
+    "check:colors": "node scripts/check-colors.mjs",
     "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
@@ -20,7 +21,7 @@
     "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "cn": "^0.5.2",
+    "cmdk": "^1.1.1",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",

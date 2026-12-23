@@ -11,9 +11,9 @@ export function MoreSection() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="More" description={classroom.name} />
+      <PageHeader title="More" context={classroom.name} />
 
-      <section className="space-y-4 rounded-3xl border bg-card p-5">
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
         {classroom.description && (
           <p className="text-sm text-muted-foreground">{classroom.description}</p>
         )}
@@ -26,14 +26,22 @@ export function MoreSection() {
         </div>
       </section>
 
-      <nav className="divide-y rounded-3xl border bg-card" aria-label="Classroom options">
+      <nav className="divide-y rounded-2xl border bg-card" aria-label="Classroom options">
+        <Link
+          to={`/c/${classroom.id}/members`}
+          className="flex items-center gap-3 rounded-t-2xl px-5 py-4 text-sm font-semibold hover:bg-hover"
+        >
+          <Users className="size-4 text-muted-foreground" />
+          Members
+          <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+        </Link>
         {classroom.role === 'admin' && (
           <Link
             to={`/c/${classroom.id}/settings`}
-            className="flex items-center gap-3 rounded-t-3xl px-5 py-4 text-sm font-medium hover:bg-secondary/50"
+            className="flex items-center gap-3 px-5 py-4 text-sm font-semibold hover:bg-hover"
           >
             <Settings className="size-4 text-muted-foreground" />
-            Settings, invites and members
+            Settings and invites
             <ChevronRight className="ml-auto size-4 text-muted-foreground" />
           </Link>
         )}

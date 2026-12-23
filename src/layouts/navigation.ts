@@ -1,0 +1,58 @@
+import {
+  CalendarDays,
+  Clock,
+  Ellipsis,
+  LayoutDashboard,
+  LayoutGrid,
+  Megaphone,
+  MessagesSquare,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react'
+import type { MyClassroom } from '@/features/classrooms/api/classrooms'
+
+export type NavTarget = {
+  to: string
+  label: string
+  icon: LucideIcon
+  end?: boolean
+}
+
+/** Home: the list of my classrooms. */
+export const classroomsItem: NavTarget = {
+  to: '/',
+  label: 'Classrooms',
+  icon: LayoutGrid,
+  end: true,
+}
+
+/** A classroom's tabs, in order. */
+export function classroomTabs(classroom: MyClassroom): NavTarget[] {
+  const base = `/c/${classroom.id}`
+  return [
+    { to: base, label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: `${base}/routine`, label: 'Routine', icon: Clock },
+    { to: `${base}/calendar`, label: 'Calendar', icon: CalendarDays },
+    { to: `${base}/announcements`, label: 'Notices', icon: Megaphone },
+    { to: `${base}/chat`, label: 'Chat', icon: MessagesSquare },
+    { to: `${base}/more`, label: 'More', icon: Ellipsis },
+  ]
+}
+
+/**
+ * Phone bottom nav: the first five tabs. More's contents (members, info, settings, leave)
+ * live in the classroom menu behind the classroom name in the top bar.
+ */
+export function phoneTabs(classroom: MyClassroom): NavTarget[] {
+  return classroomTabs(classroom).filter((t) => t.label !== 'More')
+}
+
+/** Sidebar: every tab, plus Settings for admins. */
+export function classroomItems(classroom: MyClassroom): NavTarget[] {
+  return [
+    ...classroomTabs(classroom),
+    ...(classroom.role === 'admin'
+      ? [{ to: `/c/${classroom.id}/settings`, label: 'Settings', icon: Settings }]
+      : []),
+  ]
+}

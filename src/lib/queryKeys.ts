@@ -9,6 +9,14 @@ export const queryKeys = {
     /** Time zone, week start, courses, sections and routine slots. */
     schedule: (classroomId: string) => ['classrooms', classroomId, 'schedule'] as const,
     mySection: (classroomId: string) => ['classrooms', classroomId, 'my-section'] as const,
+    /** My section in every classroom, for the classroom list. */
+    mySections: () => ['classrooms', 'my-sections'] as const,
+  },
+  calendar: {
+    all: ['calendar'] as const,
+    /** calendar_range for some classrooms, local dates and a section filter. */
+    range: (classroomIds: readonly string[], from: string, to: string, filter: string) =>
+      ['calendar', [...classroomIds].sort().join(','), from, to, filter] as const,
   },
   invitePreview: (code: string) => ['invite-preview', code] as const,
 } as const

@@ -33,13 +33,19 @@ export const router = createBrowserRouter([
         Component: RequireAuth,
         children: [
           {
+            path: 'welcome',
+            lazy: async () => ({
+              Component: (await import('@/features/onboarding/components/WelcomePage')).WelcomePage,
+            }),
+          },
+          {
             lazy: async () => ({ Component: (await import('@/layouts/AppShell')).AppShell }),
             children: [
               {
                 index: true,
                 lazy: async () => ({
-                  Component: (await import('@/features/classrooms/components/DashboardPage'))
-                    .DashboardPage,
+                  Component: (await import('@/features/classrooms/components/ClassroomsPage'))
+                    .ClassroomsPage,
                 }),
               },
               {
@@ -51,7 +57,17 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    lazy: async () => ({ Component: (await sections()).CalendarSection }),
+                    lazy: async () => ({
+                      Component: (await import('@/features/dashboard/components/DashboardPage'))
+                        .DashboardPage,
+                    }),
+                  },
+                  {
+                    path: 'calendar',
+                    lazy: async () => ({
+                      Component: (await import('@/features/calendar/components/CalendarPage'))
+                        .CalendarPage,
+                    }),
                   },
                   {
                     path: 'routine',
@@ -76,6 +92,13 @@ export const router = createBrowserRouter([
                     }),
                   },
                   {
+                    path: 'members',
+                    lazy: async () => ({
+                      Component: (await import('@/features/members/components/MembersPage'))
+                        .MembersPage,
+                    }),
+                  },
+                  {
                     path: 'settings',
                     lazy: async () => ({
                       Component: (
@@ -89,6 +112,17 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Design-system review page; dropped from production builds.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/system',
+              lazy: async () => ({
+                Component: (await import('@/dev/DesignSystemPage')).DesignSystemPage,
+              }),
+            },
+          ]
+        : []),
       {
         path: '*',
         lazy: async () => ({ Component: (await import('@/app/NotFoundPage')).NotFoundPage }),

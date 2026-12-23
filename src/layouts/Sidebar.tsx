@@ -1,108 +1,138 @@
-import { Plus, Settings, Ticket } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
+import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
-import { classroomSections, sectionHref } from '@/features/classrooms/classroomSections'
-import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
-import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import type { MyClassroom } from '@/features/classrooms/api/classrooms'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { ClassroomSwitcher } from '@/layouts/ClassroomSwitcher'
+import { NavItem } from '@/layouts/NavItem'
+import { classroomItems, classroomsItem } from '@/layouts/navigation'
+import { toggleSidebar, useSidebarCollapsed } from '@/layouts/shellState'
 import { UserMenu } from '@/layouts/UserMenu'
+import { modKey } from '@/lib/platform'
 import { cn } from '@/lib/utils'
 
-const itemClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    'flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors',
-    isActive
-      ? 'bg-primary/15 text-foreground'
-      : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-  )
+type SidebarProps = {
+  classrooms: MyClassroom[] | undefined
+  /** The classroom on screen; none on the classroom list or the profile page. */
+  current: MyClassroom | undefined
+  /** On a /c/:id route, even before the classroom list has loaded. */
+  inClassroom: boolean
+  onOpenPalette: () => void
+}
 
-export function Sidebar({ classroomId }: { classroomId: string | undefined }) {
-  const classrooms = useMyClassrooms()
-  const current = classrooms.data?.find((c) => c.id === classroomId)
+export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: SidebarProps) {
+  const isWide = useMediaQuery('(min-width: 68.75rem)')
+  const collapsed = useSidebarCollapsed()
+  const rail = !isWide || collapsed
 
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card/50 lg:flex">
-      <Link to="/" className="px-6 pt-7 pb-6" aria-label="Inferoom home">
-        <Logo variant="lockup" decorative className="h-7" />
-      </Link>
-
-      <nav className="flex-1 space-y-7 overflow-y-auto px-3 pb-6" aria-label="Main">
-        {current && (
-          <section className="space-y-1">
-            <h2 className="truncate px-4 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              {current.name}
-            </h2>
-            {classroomSections.map(({ path, label, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={sectionHref(current.id, path)}
-                end={!path}
-                className={itemClass}
-              >
-                <Icon className="size-4" />
-                {label}
-              </NavLink>
-            ))}
-            {current.role === 'admin' && (
-              <NavLink to={sectionHref(current.id, 'settings')} className={itemClass}>
-                <Settings className="size-4" />
-                Settings
-              </NavLink>
-            )}
-          </section>
-        )}
-
-        <section className="space-y-1">
-          <h2 className="px-4 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Classrooms
-          </h2>
-          {classrooms.isPending &&
-            Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="mx-2 h-9 rounded-full" />
-            ))}
-          {classrooms.isError && (
-            <p className="px-4 text-sm text-muted-foreground">Couldn't load classrooms.</p>
+    <aside
+      aria-label="Sidebar"
+      className={cn(
+        'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r bg-card transition-[width] duration-200 ease-standard md:flex',
+        rail ? 'w-16 items-center' : 'w-70',
+      )}
+    >
+      <div className={cn('flex items-center pt-5 pb-4', rail ? 'flex-col gap-2' : 'px-5')}>
+        <Link to="/" aria-label="Inferoom, your classrooms" className="rounded-md">
+          {rail ? (
+            <Logo variant="mark" decorative className="size-7" />
+          ) : (
+            <Logo variant="lockup" decorative className="h-7" />
           )}
-          {classrooms.data?.map((c) => (
-            <NavLink
-              key={c.id}
-              to={`/c/${c.id}`}
-              className={() =>
-                itemClass({ isActive: c.id === classroomId && current?.id === c.id })
-              }
-            >
-              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-secondary text-[11px] font-bold text-accent">
-                {c.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="truncate">{c.name}</span>
-            </NavLink>
-          ))}
-          <div className="flex gap-2 px-2 pt-2">
-            <CreateClassroomDialog
-              trigger={
-                <Button variant="secondary" size="sm" className="flex-1 rounded-full">
-                  <Plus />
-                  Create
-                </Button>
-              }
-            />
-            <JoinByCodeDialog
-              trigger={
-                <Button variant="secondary" size="sm" className="flex-1 rounded-full">
-                  <Ticket />
-                  Join
-                </Button>
-              }
-            />
-          </div>
-        </section>
+        </Link>
+        {isWide && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className={cn('text-muted-foreground', !rail && 'ml-auto')}
+                onClick={toggleSidebar}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-keyshortcuts="Control+B Meta+B"
+              >
+                {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              {collapsed ? 'Expand' : 'Collapse'} ({modKey} B)
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+
+      <nav
+        aria-label="Main"
+        className={cn(
+          'flex flex-1 flex-col gap-1 overflow-y-auto pb-4',
+          rail ? 'items-center' : 'px-3',
+        )}
+      >
+        <NavItem {...classroomsItem} rail={rail} />
+
+        {inClassroom && (
+          <>
+            <div className={cn('my-3 border-t', rail ? 'w-8' : 'mx-2')} />
+            {current && classrooms ? (
+              <>
+                <ClassroomSwitcher
+                  classrooms={classrooms}
+                  current={current}
+                  mode={rail ? 'rail' : 'full'}
+                />
+                <div className="mt-1 flex flex-col gap-1">
+                  {classroomItems(current).map((item) => (
+                    <NavItem key={item.to} {...item} rail={rail} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              classrooms === undefined && (
+                <Skeleton className={cn('h-12 rounded-lg', rail ? 'w-10' : 'mx-1')} />
+              )
+            )}
+          </>
+        )}
       </nav>
 
-      <div className="border-t p-3">
-        <UserMenu showName />
+      <div className={cn('flex flex-col gap-1 border-t py-3', rail ? 'items-center' : 'px-3')}>
+        <SearchButton rail={rail} onClick={onOpenPalette} />
+        <UserMenu showName={!rail} />
       </div>
     </aside>
+  )
+}
+
+function SearchButton({ rail, onClick }: { rail: boolean; onClick: () => void }) {
+  const button = (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={rail ? 'Search and jump' : undefined}
+      aria-keyshortcuts="Control+K Meta+K"
+      className={cn(
+        'flex min-h-control items-center gap-3 rounded-full text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground active:bg-pressed',
+        rail ? 'w-control justify-center' : 'px-3',
+      )}
+    >
+      <Search className="size-5 shrink-0" aria-hidden="true" />
+      {!rail && (
+        <>
+          <span className="flex-1 text-left">Search and jump</span>
+          <kbd className="rounded-sm border px-1 font-sans text-xs text-faint">{modKey} K</kbd>
+        </>
+      )}
+    </button>
+  )
+  if (!rail) return button
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="right">Search and jump ({modKey} K)</TooltipContent>
+    </Tooltip>
   )
 }

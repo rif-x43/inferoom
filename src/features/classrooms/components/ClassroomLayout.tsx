@@ -1,4 +1,3 @@
-import { SearchX } from 'lucide-react'
 import { Link, Outlet, useParams } from 'react-router'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
@@ -12,11 +11,11 @@ export function ClassroomLayout() {
   const classroom = useClassroom(classroomId)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 lg:py-12">
+    <div className="mx-auto w-full max-w-6xl px-page py-6 md:py-8">
       {classroom.isPending && (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-10 w-64 rounded-xl" />
-          <Skeleton className="h-64 rounded-3xl" />
+          <Skeleton className="h-64 rounded-2xl" />
         </div>
       )}
       {classroom.isError && (
@@ -27,7 +26,6 @@ export function ClassroomLayout() {
       )}
       {classroom.isSuccess && !classroom.data && (
         <EmptyState
-          icon={SearchX}
           title="Classroom not found"
           message="It may have been deleted, or you're no longer a member."
           action={

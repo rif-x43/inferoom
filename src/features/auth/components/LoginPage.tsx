@@ -18,12 +18,12 @@ export function LoginPage() {
         />
         <Logo variant="lockup" className="relative h-9 self-start" />
         <div className="relative max-w-lg space-y-5">
-          <h1 className="text-5xl leading-[1.05] font-bold tracking-tight xl:text-6xl">
+          <h1 className="text-3xl leading-[1.05] font-semibold tracking-tight xl:text-3xl">
             Your class,
             <br />
             organized.
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-xl text-muted-foreground">
             Routine changes, exams, announcements and chat for your section, all in one place.
           </p>
         </div>
@@ -35,7 +35,7 @@ export function LoginPage() {
 
         <div className="mx-auto my-auto w-full max-w-sm space-y-8 py-10">
           <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight">Sign in</h2>
+            <h2 className="text-3xl font-semibold tracking-tight">Sign in</h2>
             <p className="text-muted-foreground">
               No password. Use Google or a code sent to your email.
             </p>

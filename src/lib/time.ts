@@ -102,3 +102,106 @@ export function formatClock(minutes: number) {
 export function formatHour(hour: number) {
   return `${String(hour % 12 || 12)} ${hour % 24 < 12 ? 'AM' : 'PM'}`
 }
+
+const zonedFormatters = new Map<string, Intl.DateTimeFormat>()
+
+/** A timestamp's local date and minutes since midnight in a time zone. */
+export function zonedParts(iso: string, timeZone: string) {
+  let format = zonedFormatters.get(timeZone)
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+    zonedFormatters.set(timeZone, format)
+  }
+  const parts = format.formatToParts(new Date(iso))
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? '00'
+  return {
+    date: `${part('year')}-${part('month')}-${part('day')}`,
+    minutes: Number(part('hour')) * 60 + Number(part('minute')),
+  }
+}
+
+/** 0 = Sunday ... 6 = Saturday for a 'YYYY-MM-DD' date. */
+export function weekdayOf(date: string) {
+  return new Date(`${date}T00:00:00Z`).getUTCDay()
+}
+
+/** The first day of the week holding `date`. */
+export function startOfWeek(date: string, weekStart: number) {
+  return addDays(date, -((weekdayOf(date) - weekStart + 7) % 7))
+}
+
+/** '2026-12-20' -> 'Sun 20' */
+export function formatDayShort(date: string) {
+  return `${WEEKDAY_SHORT[weekdayOf(date)]} ${String(Number(date.slice(8, 10)))}`
+}
+
+/** '2026-12-23' -> 'Wednesday, 23 December' */
+export function formatDayLong(date: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
+/** '8:00–3:20': a day's span, for summaries where AM/PM is clear from context. */
+export function formatSpan(start: number, end: number) {
+  return `${formatClock(start)}–${formatClock(end)}`
+}
+
+const monthShort = (date: string) =>
+  new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  )
+
+/** '2026-12-23' -> 'Wed 23 Dec' */
+export function formatDayMedium(date: string) {
+  return `${formatDayShort(date)} ${monthShort(date)}`
+}
+
+/** '20–26 Dec', or '28 Dec – 3 Jan' across months. */
+export function formatDateRange(from: string, to: string) {
+  const day = (d: string) => String(Number(d.slice(8, 10)))
+  return from.slice(0, 7) === to.slice(0, 7)
+    ? `${day(from)}–${day(to)} ${monthShort(to)}`
+    : `${day(from)} ${monthShort(from)} – ${day(to)} ${monthShort(to)}`
+}
+
+/** A local date and minutes in a time zone -> ISO timestamp (UTC). Handles DST offsets. */
+export function zonedToIso(date: string, minutes: number, timeZone: string) {
+  const wall = Date.parse(`${date}T00:00:00Z`) + minutes * 60_000
+  let guess = wall
+  // Two passes settle the offset, including across a DST change.
+  for (let i = 0; i < 2; i++) {
+    const seen = zonedParts(new Date(guess).toISOString(), timeZone)
+    const seenWall = Date.parse(`${seen.date}T00:00:00Z`) + seen.minutes * 60_000
+    guess += wall - seenWall
+  }
+  return new Date(guess).toISOString()
+}
+
+/** '2026-12' -> 'December 2026' */
+export function formatMonth(month: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${month}-01T00:00:00Z`))
+}
+
+/** '2026-12' + 1 -> '2027-01' */
+export function addMonths(month: string, months: number) {
+  const [y = 0, m = 1] = month.split('-').map(Number)
+  const d = new Date(Date.UTC(y, m - 1 + months, 1))
+  return d.toISOString().slice(0, 7)
+}
