@@ -16,12 +16,11 @@ import { Label } from '@/components/ui/label'
 import { useUpdateRoutinePeriod } from '@/features/routine/hooks/useSchedule'
 import { dbErrorMessage } from '@/lib/errors'
 
-const PRESETS = ['30', '50', '60'] as const
+const PRESETS = ['30', '60'] as const
 type Choice = (typeof PRESETS)[number] | 'custom'
 
 const OPTIONS = [
   { value: '30', label: '30 min' },
-  { value: '50', label: '50 min' },
   { value: '60', label: '1 hour' },
   { value: 'custom', label: 'Custom' },
 ] as const

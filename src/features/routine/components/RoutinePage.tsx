@@ -9,10 +9,10 @@ import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineView, type RoutineViewMode } from '@/features/routine/components/RoutineView'
 import { SectionBadge } from '@/features/routine/components/SectionBadge'
 import { SectionFilterMenu } from '@/features/routine/components/SectionFilterMenu'
+import { leafSections, visibleSections } from '@/features/routine/model'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
-import type { SectionFilter } from '@/features/calendar/api/calendar'
 import { errorMessage } from '@/lib/errors'
 import { canModerate, roleLabel } from '@/lib/roles'
 
@@ -64,11 +64,13 @@ function RoutineScreen({
   // Members live in the day view; editors usually work on the whole week.
   const view: RoutineViewMode =
     viewParam === 'day' || viewParam === 'week' ? viewParam : editable ? 'week' : 'day'
-  // Everyone starts on their own section's classes; the filter widens it.
-  const [filter, setFilter] = useState<SectionFilter>('mine')
-
   const hasSections = schedule.sections.length > 0
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
+  // Everyone starts on their own group (or everything, before they pick one). Until they
+  // touch the filter it follows the badge, so changing section changes the view too.
+  const initial = mySection ? [mySection.id] : leafSections(schedule.sections).map((s) => s.id)
+  const [picked, setPicked] = useState<string[] | null>(null)
+  const shown = picked ?? initial
   const picker = useSectionPrompt(classroom.id, hasSections, mySection !== undefined)
 
   const setParam = (key: 'view' | 'date', value: string | null) => {
@@ -86,7 +88,7 @@ function RoutineScreen({
 
   // Role and section as badges, like the dashboard; the section badge changes it.
   const badges = (
-    <div className="mt-2 flex items-center gap-2">
+    <div className="mt-2 flex items-center justify-end gap-2">
       <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
       {hasSections && (
         <SectionBadge
@@ -102,8 +104,9 @@ function RoutineScreen({
     <SectionFilterMenu
       sections={schedule.sections}
       mySection={mySection}
-      value={filter}
-      onChange={setFilter}
+      picked={shown}
+      initial={initial}
+      onChange={setPicked}
     />
   ) : undefined
 
@@ -111,7 +114,7 @@ function RoutineScreen({
     <RoutineView
       classroomId={classroom.id}
       schedule={schedule}
-      filter={filter}
+      visibleSections={hasSections ? visibleSections(schedule.sections, shown) : null}
       filterControl={filterControl}
       editable={editable}
       view={view}
