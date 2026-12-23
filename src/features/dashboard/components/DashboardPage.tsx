@@ -22,7 +22,9 @@ import {
 import { CompactRow } from '@/features/dashboard/components/CompactRow'
 import { NowNext } from '@/features/dashboard/components/NowNext'
 import type { Schedule } from '@/features/routine/api/schedule'
+import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
+import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
 import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate, roleLabel } from '@/lib/roles'
@@ -78,23 +80,44 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine')
   const base = `/c/${classroom.id}`
 
+  const hasSections = schedule.sections.length > 0
   const section = schedule.sections.find((s) => s.id === mySectionId)
+  const picker = useSectionPrompt(classroom.id, hasSections, section !== undefined)
   const header = (
-    <PageHeader
-      title={classroom.name}
-      context={
-        <>
-          {formatDayLong(now.date)} · {roleLabel[classroom.role]} ·{' '}
-          {section ? (
-            sectionLabel(section)
-          ) : (
-            <Link to={`${base}/routine`} className="text-accent hover:underline">
-              Pick your section
-            </Link>
-          )}
-        </>
-      }
-    />
+    <>
+      <PageHeader
+        title={classroom.name}
+        context={
+          <>
+            {formatDayLong(now.date)} · {roleLabel[classroom.role]}
+            {section && ` · ${sectionLabel(section)}`}
+            {hasSections && !section && (
+              <>
+                {' · '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    picker.onOpenChange(true)
+                  }}
+                  className="cursor-pointer text-accent hover:underline"
+                >
+                  Pick your section
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
+      {hasSections && (
+        <SectionPickerDialog
+          classroomId={classroom.id}
+          sections={schedule.sections}
+          mySectionId={mySectionId}
+          open={picker.open}
+          onOpenChange={picker.onOpenChange}
+        />
+      )}
+    </>
   )
 
   if (range.isPending) {

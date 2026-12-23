@@ -1,5 +1,5 @@
 import { ChevronRight, Plus, Ticket } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states/EmptyState'
@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
+import { useUser } from '@/features/auth/hooks/useAuth'
 import type { MyClassroom, MySection } from '@/features/classrooms/api/classrooms'
 import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
 import { useMyClassrooms, useMySections } from '@/features/classrooms/hooks/useClassrooms'
@@ -20,6 +21,7 @@ import {
   type Occurrence,
 } from '@/features/calendar/model'
 import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
+import { isOnboarded } from '@/features/onboarding/onboarding'
 import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { roleLabel } from '@/lib/roles'
@@ -31,8 +33,13 @@ const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 /** Home after sign-in: every classroom I'm in, with create and join. */
 export function ClassroomsPage() {
+  const user = useUser()
   const classrooms = useMyClassrooms()
   const hasAny = classrooms.isSuccess && classrooms.data.length > 0
+
+  if (classrooms.isSuccess && !hasAny && !isOnboarded(user.id)) {
+    return <Navigate to="/welcome" replace />
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 px-page py-6 md:py-10">
