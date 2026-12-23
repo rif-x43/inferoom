@@ -68,6 +68,7 @@ In this order: SQL migration + RLS policies → Edge Functions (if any) → TanS
 - Typed everything; generate DB types with `supabase gen types typescript`
 - Small components, no dead code, no `any`
 - Migrations live in `supabase/migrations/`, one per change, never edit an applied migration
+- Every migration that adds an RPC (a function clients call) must explicitly `grant execute on function … to authenticated`. Never rely on default privileges.
 - Query keys are centralised in `src/lib/queryKeys.ts`
 - Feature folders: `src/features/<feature>/{api,components,hooks}`
 - Commit in small, working steps with clear messages
