@@ -465,6 +465,13 @@
     // },
   },
 
+  // The gateway rejects calls without a valid user JWT before the function runs.
+  "functions": {
+    "delete-account": {
+      "verify_jwt": true,
+    },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

@@ -9,6 +9,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const CONFIRM = 'DELETE'
+const LAST_ADMIN_MESSAGE =
+  "You're the only admin of a classroom with other members. Make someone else admin, or delete the classroom, first."
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -44,7 +46,10 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false },
   })
-  const { data: userData, error: userError } = await asUser.auth.getUser()
+  // getUser(jwt) asks the Auth server, which checks the signature and expiry and that the
+  // user still exists. The id we delete comes only from here.
+  const jwt = authorization.replace(/^Bearer\s+/i, '')
+  const { data: userData, error: userError } = await asUser.auth.getUser(jwt)
   if (userError || !userData.user)
     return json(401, { error: 'Sign in again to delete your account.' })
   const userId = userData.user.id
@@ -53,22 +58,30 @@ Deno.serve(async (req) => {
   if (blockersError) return json(500, { error: blockersError.message })
   if (blockers.length > 0) {
     return json(409, {
-      error: 'Make someone else admin, or delete the classroom, first.',
+      error: LAST_ADMIN_MESSAGE,
       classrooms: blockers,
     })
   }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
 
-  // Storage objects don't cascade with the user. A missing file or bucket is fine.
-  await admin.storage.from('avatars').remove([`${userId}/avatar.webp`])
-
+  // Only ever the id from the verified token above; nothing in the body names a user.
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
   if (deleteError) {
-    // The database guard won a race with a role change made after the check above.
-    const status = deleteError.message.includes('only admin') ? 409 : 500
-    return json(status, { error: deleteError.message })
+    // The database guard refuses a last admin even if a role changed after the check above;
+    // Auth reports that as a generic database error, so look again before answering.
+    const { data: nowBlocking } = await asUser.rpc('account_deletion_blockers')
+    if (nowBlocking && nowBlocking.length > 0) {
+      return json(409, {
+        error: LAST_ADMIN_MESSAGE,
+        classrooms: nowBlocking,
+      })
+    }
+    return json(500, { error: "Couldn't delete your account. Try again." })
   }
+
+  // Storage objects don't cascade with the user. A missing file or bucket is fine.
+  await admin.storage.from('avatars').remove([`${userId}/avatar.webp`])
 
   return json(200, { deleted: true })
 })
