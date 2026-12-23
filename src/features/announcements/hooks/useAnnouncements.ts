@@ -31,7 +31,7 @@ export function useAnnouncementPages(classroomId: string, filter: AnnouncementFi
   })
 }
 
-/** Every write refetches this classroom's notices: pins move posts between the two lists. */
+/** Every write refetches this classroom's announcements: pins move posts between the two lists. */
 function useAnnouncementMutation<TVariables>(
   classroomId: string,
   mutationFn: (variables: TVariables) => Promise<void>,

@@ -33,7 +33,7 @@ type AnnouncementDetailsDialogProps = {
   onEdit: (announcement: Announcement) => void
 }
 
-/** The whole notice, with its links live; editors manage it from here. */
+/** The whole announcement, with its links live; editors manage it from here. */
 export function AnnouncementDetailsDialog({
   classroomId,
   sections,

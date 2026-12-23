@@ -16,7 +16,7 @@ type AnnouncementRowProps = {
   onClick: () => void
 }
 
-/** A notice in the list: title, two lines of its text, then category, audience and author. */
+/** An announcement in the list: title, two lines of its text, then category, audience and author. */
 export function AnnouncementRow({ announcement: a, sections, onClick }: AnnouncementRowProps) {
   const meta = [
     <span key="category" className={categoryText[a.category]}>
