@@ -22,7 +22,7 @@ type MenuProps = {
  */
 export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
   const sections = useMySections()
-  const section = sections.data?.get(classroom.id)
+  const section = sections.data?.[classroom.id]
   const members = `${classroom.member_count} ${classroom.member_count === 1 ? 'member' : 'members'}`
   const meta = [
     roleLabel[classroom.role],

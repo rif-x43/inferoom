@@ -17,14 +17,19 @@ export async function fetchMyClassrooms(): Promise<MyClassroom[]> {
 
 export type MySection = { name: string; parent_id: string | null }
 
-/** Classroom id → my section there (null when I haven't picked one), in one request. */
-export async function fetchMySections(userId: string): Promise<Map<string, MySection | null>> {
+/**
+ * Classroom id → my section there (null when I haven't picked one), in one request.
+ * A plain object, not a Map: query data is saved to the device as JSON.
+ */
+export async function fetchMySections(
+  userId: string,
+): Promise<Partial<Record<string, MySection | null>>> {
   const { data, error } = await supabase
     .from('classroom_members')
     .select('classroom_id, section:sections (name, parent_id)')
     .eq('user_id', userId)
   if (error) throw error
-  return new Map(data.map((row) => [row.classroom_id, row.section]))
+  return Object.fromEntries(data.map((row) => [row.classroom_id, row.section]))
 }
 
 export async function createClassroom({ name, description }: ClassroomInput) {

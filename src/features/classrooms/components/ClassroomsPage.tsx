@@ -119,7 +119,7 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
         <ClassroomRow
           key={c.id}
           classroom={c}
-          section={sections.data?.get(c.id)}
+          section={sections.data?.[c.id]}
           today={today.data?.filter((o) => o.classroomId === c.id)}
           nowMinutes={now.minutes}
         />

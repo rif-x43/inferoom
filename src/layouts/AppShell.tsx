@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useMatch } from 'react-router'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
 import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
@@ -63,6 +64,7 @@ export function AppShell() {
       />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <MobileTopBar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
+        <OfflineBanner />
         <main
           className={cn(
             'flex-1 pr-safe pl-safe md:pb-0',

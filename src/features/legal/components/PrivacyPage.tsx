@@ -66,8 +66,10 @@ export function PrivacyPage() {
       <h2>Storage on your device</h2>
       <p>
         Your browser keeps your sign-in session and a few preferences, such as the theme. It also
-        caches the app’s files so Inferoom loads quickly on mobile data. We count page visits with
-        Cloudflare Web Analytics, which uses no cookies and does not identify you.
+        caches the app’s files and keeps a copy of your recent classroom data for up to a week, so
+        Inferoom loads quickly on mobile data and still opens when you are offline. Signing out
+        removes that copy. We count page visits with Cloudflare Web Analytics, which uses no cookies
+        and does not identify you.
       </p>
 
       <h2>Services we use</h2>
