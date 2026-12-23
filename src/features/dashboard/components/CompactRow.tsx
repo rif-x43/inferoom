@@ -9,15 +9,18 @@ function countdown(today: string, date: string) {
   return `In ${String(days)} days`
 }
 
-/** One exam, deadline or change: a title, one meta line and a countdown. */
+/** One exam, deadline or change: a title, an optional second title, one meta line and a countdown. */
 export function CompactRow({
   title,
+  subtitle,
   meta,
   date,
   today,
   onClick,
 }: {
   title: ReactNode
+  /** On its own line under the title: "Quiz 1" under the course code. */
+  subtitle?: ReactNode
   meta: string
   date: string
   today: string
@@ -33,6 +36,7 @@ export function CompactRow({
       >
         <span className="min-w-0 flex-1">
           <span className="block text-sm text-pretty">{title}</span>
+          {subtitle && <span className="block text-sm text-pretty">{subtitle}</span>}
           {meta && <span className="block text-xs text-muted-foreground">{meta}</span>}
         </span>
         <span
