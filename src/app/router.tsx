@@ -33,6 +33,12 @@ export const router = createBrowserRouter([
         Component: RequireAuth,
         children: [
           {
+            path: 'welcome',
+            lazy: async () => ({
+              Component: (await import('@/features/onboarding/components/WelcomePage')).WelcomePage,
+            }),
+          },
+          {
             lazy: async () => ({ Component: (await import('@/layouts/AppShell')).AppShell }),
             children: [
               {
