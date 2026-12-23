@@ -1,3 +1,5 @@
+import { BookOpen, Clock, UserRound, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import {
   actualStart,
   changeLabel,
@@ -67,12 +69,16 @@ export function NowNext({
             </span>
           </p>
           <p className="mt-1 text-2xl font-semibold tracking-tight text-pretty">{o.title}</p>
-          <div className="mt-2 text-sm text-muted-foreground">
-            {o.course && <p className="font-semibold text-foreground">{o.course.code}</p>}
-            <p className="tabular-nums">
+          <div className="mt-3 space-y-1 text-sm text-muted-foreground">
+            {o.course && (
+              <Detail icon={BookOpen} className="font-semibold text-foreground">
+                {o.course.code}
+              </Detail>
+            )}
+            <Detail icon={Clock} className="tabular-nums">
               {formatTime(start)} – {formatTime(end)}
-            </p>
-            {o.teacher && <p>{o.teacher}</p>}
+            </Detail>
+            {o.teacher && <Detail icon={UserRound}>{o.teacher}</Detail>}
           </div>
           {o.change && (
             <p className={cn('mt-2 text-sm font-semibold', changeToneClass[changeTone(o.change)])}>
@@ -112,5 +118,26 @@ export function NowNext({
         </p>
       )}
     </section>
+  )
+}
+
+/** One line of the card's details, icon first. The icon box is one text line tall, so a
+ * wrapped teacher list keeps the icon on its first line. */
+function Detail({
+  icon: Icon,
+  className,
+  children,
+}: {
+  icon: LucideIcon
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <p className={cn('flex gap-2', className)}>
+      <span className="flex h-5 shrink-0 items-center">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0">{children}</span>
+    </p>
   )
 }
