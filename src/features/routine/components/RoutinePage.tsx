@@ -11,6 +11,7 @@ import { RoutineView, type RoutineViewMode } from '@/features/routine/components
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { SectionsPanel } from '@/features/routine/components/SectionsPanel'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
+import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
 import { SectionFilterSelect } from '@/features/routine/components/SectionFilterSelect'
 import { sectionLabel } from '@/features/routine/model'
@@ -74,15 +75,7 @@ function RoutineScreen({
 
   const hasSections = schedule.sections.length > 0
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
-  // Ask once per classroom on this device; the "Pick section" link stays available.
-  const promptKey = `inferoom:section-prompted:${classroom.id}`
-  const [pickerOpen, setPickerOpen] = useState(
-    () => hasSections && !mySection && localStorage.getItem(promptKey) === null,
-  )
-  const closePicker = (open: boolean) => {
-    setPickerOpen(open)
-    if (!open) localStorage.setItem(promptKey, '1')
-  }
+  const picker = useSectionPrompt(classroom.id, hasSections, mySection !== undefined)
 
   const setParam = (key: 'tab' | 'view' | 'date', value: string | null) => {
     setSearchParams(
@@ -116,7 +109,7 @@ function RoutineScreen({
             type="button"
             className="cursor-pointer font-semibold text-accent underline-offset-4 hover:underline"
             onClick={() => {
-              setPickerOpen(true)
+              picker.onOpenChange(true)
             }}
           >
             {mySection ? 'Change section' : 'Pick section'}
@@ -188,8 +181,8 @@ function RoutineScreen({
           classroomId={classroom.id}
           sections={schedule.sections}
           mySectionId={mySection?.id ?? null}
-          open={pickerOpen}
-          onOpenChange={closePicker}
+          open={picker.open}
+          onOpenChange={picker.onOpenChange}
         />
       )}
     </>

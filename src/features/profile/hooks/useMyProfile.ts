@@ -5,6 +5,7 @@ import {
   fetchStudentId,
   removeAvatar,
   setStudentId,
+  updateFullName,
   updateProfile,
   uploadAvatar,
   type ProfileInput,
@@ -66,4 +67,10 @@ export function useSetStudentId() {
     mutationFn: (studentId: string | null) => setStudentId(user.id, studentId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.studentId(user.id) }),
   })
+}
+
+/** Onboarding's name step; /me edits the name together with the bio. */
+export function useUpdateFullName() {
+  const user = useUser()
+  return useProfileMutation((fullName: string) => updateFullName(user.id, fullName))
 }
