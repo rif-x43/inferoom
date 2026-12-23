@@ -20,6 +20,8 @@ type OccurrenceRowProps = {
   context?: ReactNode
   /** A CT or quiz held in this class period (see attachExamsToClasses). */
   exam?: Occurrence
+  /** Time, name and room only; the rest is a tap away (the dashboard's details dialog). */
+  brief?: boolean
   onClick?: () => void
 }
 
@@ -34,6 +36,7 @@ export function OccurrenceRow({
   nowMinutes = null,
   context,
   exam,
+  brief = false,
   onClick,
 }: OccurrenceRowProps) {
   const struck = isStruck(o)
@@ -55,11 +58,10 @@ export function OccurrenceRow({
         Now · {formatDuration(end - nowMinutes)} left
       </span>
     ),
-    context,
-    o.course?.code,
-    o.sectionName,
-    o.teacher,
+    ...(brief ? [] : [context, o.course?.code, o.sectionName, o.teacher]),
   ].filter(Boolean)
+  const changeNote = brief ? null : o.changeNote
+  const notes = brief ? null : o.notes
 
   const tone = o.change ? changeTone(o.change) : null
 
@@ -89,7 +91,7 @@ export function OccurrenceRow({
         </>
       }
       meta={
-        meta.length > 0 || o.changeNote || o.notes ? (
+        meta.length > 0 || changeNote || notes ? (
           <>
             {meta.map((part, i) => (
               <span key={i}>
@@ -97,8 +99,8 @@ export function OccurrenceRow({
                 {part}
               </span>
             ))}
-            {o.changeNote && <span className="block italic">{o.changeNote}</span>}
-            {o.notes && <span className="block whitespace-pre-line">{o.notes}</span>}
+            {changeNote && <span className="block italic">{changeNote}</span>}
+            {notes && <span className="block whitespace-pre-line">{notes}</span>}
           </>
         ) : undefined
       }

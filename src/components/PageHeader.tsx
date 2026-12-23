@@ -27,7 +27,7 @@ export function PageHeader({ title, context, actions, className }: PageHeaderPro
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
         {context && <div className="text-sm text-pretty text-muted-foreground">{context}</div>}
       </div>

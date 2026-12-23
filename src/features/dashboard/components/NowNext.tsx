@@ -5,7 +5,8 @@ import {
   changeToneClass,
   type Occurrence,
 } from '@/features/calendar/model'
-import { daysBetween, formatClock, formatDayShort, formatDuration } from '@/lib/time'
+import { courseColorClasses } from '@/features/routine/model'
+import { daysBetween, formatDayShort, formatDuration, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 /** The class happening now (with progress) or the next one; otherwise a one-line fallback. */
@@ -36,7 +37,7 @@ export function NowNext({
             {daysBetween(today, upcoming.date) === 1
               ? 'tomorrow'
               : `on ${formatDayShort(upcoming.date)}`}{' '}
-            at {formatClock(actualStart(upcoming))}
+            at {formatTime(actualStart(upcoming))}
             {upcoming.room && `, room ${upcoming.room}`}.
           </p>
         )}
@@ -47,41 +48,51 @@ export function NowNext({
   const start = actualStart(o)
   const end = o.end ?? start
   const progress = current ? Math.min(1, (nowMinutes - start) / Math.max(1, end - start)) : 0
+  // The class on now takes its course's colour; the next one stays a plain card.
+  const tint = current && o.course ? courseColorClasses[o.course.color] : null
 
   return (
     <section
-      className="rounded-lg border bg-card p-5"
+      className={cn('rounded-lg border p-5', tint ? tint.block : 'bg-card')}
       aria-label={current ? 'Current class' : 'Next class'}
     >
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex items-start justify-between gap-8">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-accent">
-            {current
-              ? `Now · ${formatDuration(end - nowMinutes)} left`
-              : `Next · in ${formatDuration(start - nowMinutes)}`}
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            {tint && <span className={cn('size-dot rounded-full', tint.dot)} aria-hidden="true" />}
+            <span className={tint ? 'text-foreground' : 'text-accent'}>
+              {current
+                ? `Now · ${formatDuration(end - nowMinutes)} left`
+                : `Next · in ${formatDuration(start - nowMinutes)}`}
+            </span>
           </p>
           <p className="mt-1 text-2xl font-semibold tracking-tight text-pretty">{o.title}</p>
-          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-            {[o.course?.code, `${formatClock(start)}–${formatClock(end)}`, o.teacher]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
+          <div className="mt-2 text-sm text-muted-foreground">
+            {o.course && <p className="font-semibold text-foreground">{o.course.code}</p>}
+            <p className="tabular-nums">
+              {formatTime(start)} – {formatTime(end)}
+            </p>
+            {o.teacher && <p>{o.teacher}</p>}
+          </div>
           {o.change && (
-            <p className={cn('mt-1 text-sm font-semibold', changeToneClass[changeTone(o.change)])}>
+            <p className={cn('mt-2 text-sm font-semibold', changeToneClass[changeTone(o.change)])}>
               {changeLabel(o.change)}
             </p>
           )}
         </div>
         {o.room && (
           <div className="shrink-0 text-right">
-            <p className="text-xs text-faint">Room</p>
+            <p className="text-xs text-muted-foreground">Room</p>
             <p className="text-3xl font-semibold tracking-tight tabular-nums">{o.room}</p>
           </div>
         )}
       </div>
       {current && (
         <div
-          className="mt-5 h-1 overflow-hidden rounded-full bg-muted"
+          className={cn(
+            'mt-5 h-1 overflow-hidden rounded-full',
+            tint ? 'bg-foreground/10' : 'bg-muted',
+          )}
           role="progressbar"
           aria-label="Class progress"
           aria-valuenow={Math.round(progress * 100)}
@@ -89,14 +100,14 @@ export function NowNext({
           aria-valuemax={100}
         >
           <div
-            className="h-full rounded-full bg-accent"
+            className={cn('h-full rounded-full', tint ? tint.rule : 'bg-accent')}
             style={{ width: `${String(progress * 100)}%` }}
           />
         </div>
       )}
       {current && next && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Then {next.course?.code ?? next.title} at {formatClock(actualStart(next))}
+          Then {next.course?.code ?? next.title} at {formatTime(actualStart(next))}
           {next.room && ` in ${next.room}`}
         </p>
       )}

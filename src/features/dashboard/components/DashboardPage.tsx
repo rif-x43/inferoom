@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeader } from '@/components/SectionHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
@@ -21,14 +23,17 @@ import {
 } from '@/features/calendar/model'
 import { CompactRow } from '@/features/dashboard/components/CompactRow'
 import { NowNext } from '@/features/dashboard/components/NowNext'
+import {
+  OccurrenceDetailsDialog,
+  type OccurrenceDetails,
+} from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
-import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate, roleLabel } from '@/lib/roles'
-import { addDays, daysBetween, formatClock, formatDayLong, formatDayShort } from '@/lib/time'
+import { addDays, daysBetween, formatDayLong, formatDayShort, formatTime } from '@/lib/time'
 
 /** The classroom's first tab: what's happening now, today, and in the next two weeks. */
 export function DashboardPage() {
@@ -76,6 +81,8 @@ function DashboardSkeleton() {
 function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId: string | null }) {
   const classroom = useCurrentClassroom()
   const navigate = useNavigate()
+  const [details, setDetails] = useState<OccurrenceDetails | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const now = useZonedNow(schedule.timezone)
   const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine')
   const base = `/c/${classroom.id}`
@@ -88,24 +95,31 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
       <PageHeader
         title={classroom.name}
         context={
-          <>
-            {formatDayLong(now.date)} · {roleLabel[classroom.role]}
-            {section && ` · ${sectionLabel(section)}`}
-            {hasSections && !section && (
-              <>
-                {' · '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    picker.onOpenChange(true)
-                  }}
-                  className="cursor-pointer text-accent hover:underline"
-                >
-                  Pick your section
-                </button>
-              </>
-            )}
-          </>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span>{formatDayLong(now.date)}</span>
+            <span className="flex items-center gap-2">
+              <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
+              {section ? (
+                <Badge variant="outline" aria-label={`Section ${section.name}`}>
+                  {section.name}
+                </Badge>
+              ) : (
+                hasSections && (
+                  <Badge variant="outline" asChild>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        picker.onOpenChange(true)
+                      }}
+                      className="cursor-pointer text-accent"
+                    >
+                      Pick your section
+                    </button>
+                  </Badge>
+                )
+              )}
+            </span>
+          </div>
         }
       />
       {hasSections && (
@@ -195,8 +209,9 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const openDay = (o: Occurrence) => {
     void navigate(`${base}/routine?view=day&date=${o.date}`)
   }
-  const openCalendar = (o: Occurrence) => {
-    void navigate(`${base}/calendar?date=${o.date}&month=${o.date.slice(0, 7)}`)
+  const openDetails = (occurrence: Occurrence, exam?: Occurrence) => {
+    setDetails({ occurrence, exam })
+    setDetailsOpen(true)
   }
 
   return (
@@ -232,8 +247,9 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                     occurrence={o}
                     exam={examFor.get(o.key)}
                     nowMinutes={now.minutes}
+                    brief
                     onClick={() => {
-                      openDay(o)
+                      openDetails(o, examFor.get(o.key))
                     }}
                   />
                 ))}
@@ -290,20 +306,11 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                     date={o.date}
                     today={now.date}
                     onClick={() => {
-                      openCalendar(o)
+                      openDetails(o)
                     }}
-                    title={
-                      <>
-                        <span className="font-semibold text-status-exam">{o.title}</span>
-                        {o.course && <span> · {o.course.code}</span>}
-                      </>
-                    }
-                    meta={[
-                      `${formatDayShort(o.date)}${o.start !== null ? `, ${formatClock(o.start)}` : ''}`,
-                      o.room,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    title={<span className="font-semibold">{o.course?.code ?? o.title}</span>}
+                    subtitle={o.course && <span className="text-status-exam">{o.title}</span>}
+                    meta={[when(o), o.room].filter(Boolean).join(' · ')}
                   />
                 ))}
               </ul>
@@ -326,10 +333,11 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                     date={o.date}
                     today={now.date}
                     onClick={() => {
-                      openCalendar(o)
+                      openDetails(o)
                     }}
-                    title={<span className="font-semibold">{o.title}</span>}
-                    meta={o.course?.code ?? ''}
+                    title={<span className="font-semibold">{o.course?.code ?? o.title}</span>}
+                    subtitle={o.course && o.title}
+                    meta={when(o)}
                   />
                 ))}
               </ul>
@@ -339,6 +347,12 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
           </section>
         </aside>
       </div>
+      <OccurrenceDetailsDialog details={details} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   )
+}
+
+/** 'Wed 24, 11:00 AM', or just the day for all-day items. */
+function when(o: Occurrence) {
+  return `${formatDayShort(o.date)}${o.start !== null ? `, ${formatTime(o.start)}` : ''}`
 }
