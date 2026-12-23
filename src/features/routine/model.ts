@@ -1,5 +1,6 @@
 import { Constants, type Enums } from '@/lib/database.types'
 import type { ScheduleSection, ScheduleSlot } from '@/features/routine/api/schedule'
+import { addDays, startOfWeek } from '@/lib/time'
 
 export type CourseColor = Enums<'course_color'>
 export const courseColors = Constants.public.Enums.course_color
@@ -106,6 +107,22 @@ export function semesterOf(slots: ScheduleSlot[]) {
     if (s.effective_to > to) to = s.effective_to
   }
   return { from, to }
+}
+
+/**
+ * The first date a class runs, matching routine_runs_on() in the database: weeks count from
+ * the one holding `from`, and the class runs in week `offset` of every `repeat`.
+ */
+export function firstClassDate(
+  from: string,
+  weekday: number,
+  weekStart: number,
+  repeat: number,
+  offset: number,
+) {
+  const week = addDays(startOfWeek(from, weekStart), 7 * offset)
+  const day = addDays(week, (weekday - weekStart + 7) % 7)
+  return day < from ? addDays(day, 7 * repeat) : day
 }
 
 /** AUST runs Sunday to Thursday; used until a classroom's routine says otherwise. */
