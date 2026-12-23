@@ -7,7 +7,7 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'inferoom:theme'
-const THEME_COLOR: Record<ResolvedTheme, string> = { dark: '#07071A', light: '#F7F7FA' }
+const THEME_COLOR: Record<ResolvedTheme, string> = { dark: '#070915', light: '#F6F7FA' }
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 const isPreference = (value: string | null): value is ThemePreference =>

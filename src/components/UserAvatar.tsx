@@ -23,9 +23,7 @@ export function UserAvatar({ userId, name, src, size = 'md', className }: UserAv
       {src && <AvatarImage src={src} alt="" referrerPolicy="no-referrer" loading="lazy" />}
       <AvatarFallback
         className="font-semibold text-foreground"
-        style={{
-          backgroundColor: `color-mix(in oklab, var(--course-${avatarTone(userId)}) 24%, var(--card))`,
-        }}
+        style={{ backgroundColor: `var(--avatar-${avatarTone(userId)})` }}
       >
         {initials(name)}
       </AvatarFallback>

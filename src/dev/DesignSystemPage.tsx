@@ -25,27 +25,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { MemberSheet, type MemberProfile } from '@/features/members/components/MemberSheet'
 import { useTheme, type ThemePreference } from '@/lib/theme'
 import { cn } from '@/lib/utils'
-
-const COURSES = ['indigo', 'violet', 'rose', 'orange', 'amber', 'lime', 'teal', 'sky'] as const
-// Full class names so Tailwind generates them; a template string would be invisible to it.
-const COURSE_MARKER: Record<(typeof COURSES)[number], string> = {
-  indigo: 'bg-course-indigo',
-  violet: 'bg-course-violet',
-  rose: 'bg-course-rose',
-  orange: 'bg-course-orange',
-  amber: 'bg-course-amber',
-  lime: 'bg-course-lime',
-  teal: 'bg-course-teal',
-  sky: 'bg-course-sky',
-}
-const STATUSES = [
-  ['cancelled', 'Cancelled'],
-  ['changed', 'Room or time changed'],
-  ['late', 'Late'],
-  ['exam', 'Exam'],
-  ['deadline', 'Deadline'],
-  ['holiday', 'Holiday'],
-] as const
+import { COURSE, RULE, SLOTS } from './samples'
+import { WeekStrip } from './WeekStrip'
 
 const member: MemberProfile = {
   userId: '7d1f6c2a-0b7e-4c55-9a52-0c1b3f2e9a10',
@@ -57,6 +38,18 @@ const member: MemberProfile = {
   joinedOn: '2026-12-21',
   studentId: '20220104054',
 }
+
+// Ids chosen so the eight people land on eight different tones.
+const PEOPLE = [
+  ['u-01', 'Nusrat Jahan'],
+  ['u-02', 'Rif Ahsan'],
+  ['u-03', 'Tanvir Hasan'],
+  ['u-04', 'Sadia Islam'],
+  ['u-05', 'Arif'],
+  ['u-06', 'Mim Akter'],
+  ['u-07', 'Fahim Khan'],
+  ['u-08', 'Raisa'],
+] as const
 
 function Block({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
@@ -145,69 +138,183 @@ export function DesignSystemPage() {
           </div>
         </Block>
 
-        <Block title="Colour" note="Neutral surfaces, three text levels (all AA), one accent.">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
+        <Block
+          title="Colour"
+          note="Navy-grey neutrals at the brand hue with very low chroma. Hairlines and state layers are the foreground at low alpha. Selected is always stronger than hover."
+        >
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Swatch name="Background" varName="--background" />
             <Swatch name="Card" varName="--card" />
             <Swatch name="Popover" varName="--popover" />
-            <Swatch name="Hover" varName="--hover" />
-            <Swatch name="Selected" varName="--selected" />
-            <Swatch name="Border" varName="--border" />
+            <Swatch name="Muted" varName="--muted" text="Skeletons, secondary buttons" />
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {(
+              [
+                ['Hover', 'bg-hover', 'foreground 5–6%'],
+                ['Pressed', 'bg-pressed', 'foreground 10–11%'],
+                ['Selected', 'bg-selected', 'accent 13–17%'],
+                ['Border', 'border-2', 'foreground 9–10%'],
+              ] as const
+            ).map(([name, cls, note]) => (
+              <div key={name} className="space-y-2">
+                <div className="rounded-lg border bg-card p-2">
+                  <div className={cn('flex h-10 items-center rounded-md px-3 text-sm', cls)}>
+                    {name}
+                  </div>
+                </div>
+                <div className="text-xs text-faint">{note}</div>
+              </div>
+            ))}
           </div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <p className="text-foreground">Primary text: CSE2201 Database Systems</p>
             <p className="text-muted-foreground">Muted text: Dr. Rahman, Section A</p>
-            <p className="text-faint">Faint text: 5 classes · 8:00 – 3:20</p>
+            <p className="text-faint">Faint text: 5 classes · 8:00–3:20</p>
           </div>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
-            <Swatch name="Accent" varName="--accent" text="Text, markers, now" />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Swatch name="Accent" varName="--accent" text="Text, markers, now, exams" />
             <Swatch name="Primary" varName="--primary" text="Filled buttons" />
-            <Swatch name="Destructive" varName="--destructive" />
-            <Swatch name="Today tint" varName="--tint-today" />
-            <Swatch name="Holiday tint" varName="--tint-holiday" />
+            <Swatch name="Destructive" varName="--destructive" text="Cancelled, delete, errors" />
+            <Swatch name="Changed" varName="--status-changed" text="Room, time, late, moved" />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex h-16 items-center rounded-lg border bg-tint-today px-4 text-sm">
+              <span className="grid size-8 place-items-center rounded-full bg-accent font-semibold text-accent-foreground">
+                23
+              </span>
+              <span className="ml-3 text-muted-foreground">Today tint, accent 8%</span>
+            </div>
+            <div className="flex h-16 items-center rounded-lg border bg-tint-holiday px-4 text-sm text-muted-foreground">
+              Holiday tint, neutral 7%
+            </div>
           </div>
         </Block>
 
         <Block
-          title="Status markers"
-          note="Small dots and 2 px rules, with a word. Never a filled block."
+          title="Status"
+          note="A word first. Three colours at most, and no course hue sits near them: red for cancelled, one amber for any change, the accent for exams. Deadlines and holidays get no colour."
         >
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {STATUSES.map(([key, label]) => (
-              <li key={key} className="flex items-center gap-3 text-sm">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ background: `var(--status-${key})` }}
-                />
-                <span style={{ color: `var(--status-${key})` }}>{label}</span>
-              </li>
-            ))}
+          <ul className="divide-y border-y">
+            <ListRow
+              leading="9:40"
+              marker={RULE.violet}
+              state="struck"
+              title={
+                <>
+                  <span className="font-semibold">CSE2206</span> Numerical Methods
+                </>
+              }
+              trailing="7A01"
+              trailingMeta={<span className="text-status-cancelled">Cancelled</span>}
+            />
+            <ListRow
+              leading="8:50"
+              marker={RULE.plum}
+              title={
+                <>
+                  <span className="font-semibold">HUM2207</span>{' '}
+                  <span className="text-muted-foreground">অর্থনীতি</span>
+                </>
+              }
+              trailing="7B04"
+              trailingMeta={<span className="text-status-changed-text">Room changed</span>}
+            />
+            <ListRow
+              leading="11:00"
+              marker={RULE.pink}
+              title={
+                <>
+                  <span className="font-semibold">MATH2209</span>{' '}
+                  <span className="text-muted-foreground">Linear Algebra</span>
+                </>
+              }
+              meta={
+                <span className="text-status-changed-text">Moved from Thu 8:00 · +15 min late</span>
+              }
+              trailing="7A01"
+            />
+            <ListRow
+              leading="8:00"
+              marker={RULE.cyan}
+              title={<span className="font-semibold text-status-exam">CT2 · CSE2203</span>}
+              meta="Syllabus: graphs, shortest paths"
+              trailing="7A01"
+            />
+            <ListRow
+              leading="11:59"
+              title={
+                <>
+                  <span className="font-semibold">Due</span> · Assignment 3
+                </>
+              }
+              meta="CSE2201 Database Systems"
+            />
           </ul>
+          <div className="grid grid-cols-3 gap-2 md:max-w-md">
+            {(
+              [
+                ['16', 'Holiday', 'bg-tint-holiday'],
+                ['23', 'CT2 · CSE2203', 'bg-tint-today'],
+                ['24', 'Moved · CSE2206', ''],
+              ] as const
+            ).map(([date, label, tint]) => (
+              <div key={date} className={cn('h-20 rounded-lg border p-2 text-xs', tint)}>
+                <span
+                  className={cn(
+                    'grid size-6 place-items-center rounded-full text-sm',
+                    date === '23' && 'bg-accent font-semibold text-accent-foreground',
+                  )}
+                >
+                  {date}
+                </span>
+                <span className="mt-1 flex items-center gap-1">
+                  {date === '24' && (
+                    <span className="size-dot shrink-0 rounded-full bg-status-changed" />
+                  )}
+                  {date === '23' && (
+                    <span className="size-dot shrink-0 rounded-full bg-status-exam" />
+                  )}
+                  <span className={date === '16' ? 'text-muted-foreground' : ''}>{label}</span>
+                </span>
+              </div>
+            ))}
+          </div>
         </Block>
 
         <Block
           title="Course palette"
-          note="Eight hues at one lightness and chroma per theme, so a full week reads calm. Used as 2 px rules and dots only."
+          note="Eight cool hues at one lightness and chroma per theme, the same hues in both. A 3 px rule in lists and blocks, a 6 px dot in compact spots. The course code always appears too."
         >
           <div className="grid grid-cols-4 gap-4 md:grid-cols-8">
-            {COURSES.map((c) => (
+            {SLOTS.map((c) => (
               <div key={c} className="space-y-2">
-                <div className="h-12 rounded-lg" style={{ background: `var(--course-${c})` }} />
-                <div className="text-xs text-muted-foreground">{c}</div>
+                <div className={cn('h-12 rounded-lg', RULE[c])} />
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span className={cn('size-dot rounded-full', RULE[c])} />
+                  {c}
+                </div>
               </div>
             ))}
           </div>
           <ul className="divide-y border-y">
-            {COURSES.slice(0, 4).map((c, i) => (
+            {SLOTS.slice(0, 4).map((c, i) => (
               <ListRow
                 key={c}
                 leading={['8:00', '8:50', '9:40', '10:50'][i]}
-                marker={COURSE_MARKER[c]}
+                marker={RULE[c]}
                 title={
                   <>
-                    <span className="font-semibold">CSE220{i + 1}</span>{' '}
+                    <span className="font-semibold">{COURSE[c]}</span>{' '}
                     <span className="text-muted-foreground">
-                      {['Database Systems', 'Algorithms', 'Digital Logic', 'অর্থনীতি'][i]}
+                      {
+                        [
+                          'Database Systems',
+                          'Database Systems Lab',
+                          'Algorithms',
+                          'Algorithms Lab',
+                        ][i]
+                      }
                     </span>
                   </>
                 }
@@ -215,6 +322,7 @@ export function DesignSystemPage() {
               />
             ))}
           </ul>
+          <WeekStrip />
         </Block>
 
         <Block
@@ -388,7 +496,7 @@ export function DesignSystemPage() {
               <ul className="divide-y border-y">
                 <ListRow
                   leading="8:00"
-                  marker="bg-course-amber"
+                  marker={RULE.cyan}
                   state="past"
                   title={
                     <>
@@ -401,7 +509,7 @@ export function DesignSystemPage() {
                 />
                 <ListRow
                   leading="9:40"
-                  marker="bg-course-teal"
+                  marker={RULE.green}
                   state="current"
                   title={
                     <>
@@ -415,7 +523,7 @@ export function DesignSystemPage() {
                 />
                 <ListRow
                   leading="11:00"
-                  marker="bg-course-sky"
+                  marker={RULE.teal}
                   state="struck"
                   title={
                     <>
@@ -424,11 +532,11 @@ export function DesignSystemPage() {
                   }
                   meta="Ms. Akter, Lab group A1"
                   trailing="Lab 1"
-                  trailingMeta="Cancelled"
+                  trailingMeta={<span className="text-status-cancelled">Cancelled</span>}
                 />
                 <ListRow
                   leading="2:30"
-                  marker="bg-course-lime"
+                  marker={RULE.plum}
                   title={
                     <>
                       <span className="font-semibold">HUM2207</span>{' '}
@@ -437,7 +545,7 @@ export function DesignSystemPage() {
                   }
                   meta="Ms. Nahar"
                   trailing="7B03"
-                  trailingMeta={<span className="text-status-late">+15 min</span>}
+                  trailingMeta={<span className="text-status-changed-text">+15 min</span>}
                 />
               </ul>
             </div>
@@ -475,36 +583,25 @@ export function DesignSystemPage() {
 
         <Block
           title="Avatars"
-          note="Photo, or initials on a soft tone from the user id: the same tone everywhere."
+          note="Photo, or initials on a soft tone of one of the eight course hues, picked from the user id so a person looks the same everywhere."
         >
           <div className="flex flex-wrap items-center gap-3">
-            {['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7', 'h8'].map((id, i) => (
-              <UserAvatar
-                key={id}
-                userId={id}
-                name={
-                  [
-                    'Nusrat Jahan',
-                    'Rif Ahsan',
-                    'Tanvir Hasan',
-                    'Sadia Islam',
-                    'Arif',
-                    'Mim Akter',
-                    'Fahim Khan',
-                    'Raisa',
-                  ][i] ?? ''
-                }
-                src={null}
-                size="lg"
-              />
+            {PEOPLE.map(([id, name]) => (
+              <UserAvatar key={id} userId={id} name={name} src={null} size="lg" />
             ))}
-            <UserAvatar userId="x" name="Sm" src={null} size="sm" />
-            <UserAvatar userId="x" name="Md" src={null} size="md" />
-            <UserAvatar userId="x" name="Xl" src={null} size="xl" />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <UserAvatar userId={member.userId} name={member.name} src={null} size="sm" />
+            <UserAvatar userId={member.userId} name={member.name} src={null} size="md" />
+            <UserAvatar userId={member.userId} name={member.name} src={null} size="lg" />
+            <UserAvatar userId={member.userId} name={member.name} src={null} size="xl" />
           </div>
         </Block>
 
-        <Block title="Empty, loading and logo">
+        <Block
+          title="Empty, loading and logo"
+          note="Empty states use a still orbit: a closed ring with the dot resting on it. Only loading moves."
+        >
           <div className="grid gap-8 md:grid-cols-2">
             <EmptyState
               title="No classes today"

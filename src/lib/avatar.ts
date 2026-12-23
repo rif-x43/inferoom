@@ -1,4 +1,5 @@
-const TONES = ['indigo', 'violet', 'rose', 'orange', 'amber', 'lime', 'teal', 'sky'] as const
+// The course hues at a low chroma (--avatar-* in index.css), so initials stay AA.
+const TONES = ['green', 'teal', 'cyan', 'blue', 'indigo', 'violet', 'plum', 'pink'] as const
 
 /** The same soft tone for a user everywhere, from their id. */
 export function avatarTone(userId: string) {

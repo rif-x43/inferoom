@@ -7,7 +7,8 @@ Tokens live in [`src/styles/index.css`](../src/styles/index.css). The living ref
 ## Principles
 
 - **One accent.** Indigo marks what matters now: the current class, the selected item, the primary action. Everything else is neutral.
-- **Colour is a marker, not a fill.** Status and course colours appear as 2 px rules, small dots and short words. Never as filled blocks of colour behind text.
+- **Two channels that never mix.** A course is a hue: a 3 px rule or a 6 px dot, next to its code. A status is a word, with at most three colours. No course hue comes near a status colour.
+- **Colour is a marker, not a fill.** No filled blocks of colour behind text.
 - **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login.
 - **No hidden meaning.** Text wraps instead of truncating when the cut-off part would carry information (a course code, a room, a time).
 - **Both themes are first-class.** System is the default. Every component is checked in light and dark.
@@ -29,32 +30,147 @@ Two weights: `font-normal` (400) and `font-semibold` (600). Other sizes and weig
 
 ## Colour
 
-Semantic tokens; the components never use raw hex.
+Semantic tokens; the components never use raw hex. Values are OKLCH so lightness and chroma are explicit.
 
-| Token                      | Light                 | Dark                  | Use                                   |
-| -------------------------- | --------------------- | --------------------- | ------------------------------------- |
-| `background`               | `#f7f7fa`             | `#07071a`             | Page                                  |
-| `card`                     | `#ffffff`             | `#0e0e24`             | Raised surface, inputs                |
-| `popover`                  | `#ffffff`             | `#15153a`             | Menus, sheets, dialogs                |
-| `hover` / `pressed`        | `#efeff5` / `#e6e6ef` | `#12122e` / `#191940` | Interactive states                    |
-| `selected`                 | `#e8e8f6`             | `#1c1c46`             | Selected segment, active nav          |
-| `foreground`               | `#15152b`             | `#f2f2fa`             | Primary text                          |
-| `muted-foreground`         | `#50506a`             | `#a6a6c4`             | Secondary text                        |
-| `faint`                    | `#6b6b85`             | `#8282a6`             | Tertiary text: counts, axis labels    |
-| `accent`                   | `#4f46e5`             | `#8b8bfa`             | Accent text, markers, now line, focus |
-| `primary`                  | `#4f46e5`             | `#5558e3`             | Filled buttons (white text)           |
-| `border` / `border-strong` | `#e4e4ee` / `#cfcfde` | `#20204a` / `#31316a` | Hairlines / inputs and hover          |
-| `destructive`              | `#c0262d`             | `#f87171`             | Delete, errors                        |
+**Neutrals** sit on the brand hue (275) at very low chroma: navy in dark, cool grey in light, never purple or greenish. Hairlines and state layers are the foreground at low alpha, so they work on any surface.
 
-All three text levels meet WCAG AA (4.5:1) on `background`, `card`, `popover`, `hover` and `selected` in both themes. White on `primary` is 6.3:1 (light) and 5.4:1 (dark).
+| Token                      | Light                    | Dark                     | Use                                                      |
+| -------------------------- | ------------------------ | ------------------------ | -------------------------------------------------------- |
+| `background`               | `oklch(0.975 0.005 275)` | `oklch(0.145 0.025 275)` | Page                                                     |
+| `card`                     | white                    | `oklch(0.18 0.025 275)`  | Raised surface, inputs                                   |
+| `popover`                  | white                    | `oklch(0.215 0.028 275)` | Menus, sheets, dialogs                                   |
+| `muted`                    | `oklch(0.945 0.008 275)` | `oklch(0.235 0.025 275)` | Skeletons, secondary buttons                             |
+| `hover` / `pressed`        | foreground 5% / 10%      | foreground 6% / 11%      | Interactive states                                       |
+| `selected`                 | accent 13%               | accent 17%               | Selected segment, active nav. Always stronger than hover |
+| `border` / `border-strong` | foreground 10% / 20%     | foreground 9% / 18%      | Hairlines / inputs                                       |
+| `foreground`               | `oklch(0.23 0.03 275)`   | `oklch(0.96 0.008 275)`  | Primary text                                             |
+| `muted-foreground`         | `oklch(0.44 0.03 275)`   | `oklch(0.79 0.025 275)`  | Secondary text                                           |
+| `faint`                    | `oklch(0.5 0.025 275)`   | `oklch(0.7 0.025 275)`   | Tertiary text: counts, axis labels                       |
+| `accent`                   | `#4f46e5`                | `#8b8bfa`                | Accent text, markers, now line, focus, exams             |
+| `primary`                  | `#4f46e5`                | `#5558e3`                | Filled buttons (white text)                              |
+| `destructive`              | `#c0262d`                | `#f87171`                | Cancelled, delete, errors                                |
 
-**Status** (`status-cancelled`, `-changed`, `-late`, `-exam`, `-deadline`, `-holiday`): small dots, 2 px rules and status words. Holidays and today also get a whole-cell tint: `tint-holiday` (9%) and `tint-today` (6%).
+**Tints:** `tint-today` is the accent at 8%; `tint-holiday` is the foreground at 7% (neutral, never green).
 
-**Course palette**: 8 hues (indigo, violet, rose, orange, amber, lime, teal, sky) at one OKLCH lightness and chroma per theme, so a full week reads calm. The older `fuchsia` and `emerald` enum values map to violet and lime. In the routine grid a course gets a 15% tint with a 40% border and `foreground` text; anywhere else it's a rule or dot.
+### Status
+
+A word first. Three colours at most:
+
+| Status                           | Treatment                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Cancelled                        | `status-cancelled` (destructive red) word, title struck through                                                     |
+| Changed: room, time, late, moved | One amber. `status-changed` for dots and rules, `status-changed-text` for the word (darker in light so it meets AA) |
+| Exam                             | `status-exam` (the accent): "CT2 · CSE2203"                                                                         |
+| Deadline                         | No colour: "**Due** · Assignment 3" in the foreground                                                               |
+| Holiday                          | No colour: whole cell in `tint-holiday` plus the word                                                               |
+
+### Course palette
+
+Eight cool hues, the same in both themes, at one lightness and chroma per theme: light `L 0.55, C 0.09`, dark `L 0.78, C 0.10`. Light chroma stops at 0.09 because teal and cyan fall outside sRGB above it at that lightness.
+
+| Name | green | teal | cyan | blue | indigo | violet | plum | pink |
+| ---- | ----- | ---- | ---- | ---- | ------ | ------ | ---- | ---- |
+| Hue  | 170   | 195  | 220  | 245  | 270    | 300    | 325  | 350  |
+
+The hues skip red (20–40) and amber (60–90), and stay clear of them under protanopia and deuteranopia; that's why the palette starts at 170, not 150. A course shows as a 3 px rule (`w-rule`) in lists and blocks, or a 6 px dot (`size-dot`) in compact spots, always beside its code. In the current routine grid a block gets a 15% tint and a 40% border with `foreground` text.
+
+The database enum `course_color` keeps its original 10 names; `courseSlot` in `features/routine/model.ts` maps each to a hue (lime and rose share hues with emerald and fuchsia). The picker offers one value per hue.
+
+**Avatars** use the same eight hues at low chroma (`--avatar-*`, light `L 0.89 C 0.05`, dark `L 0.38 C 0.07`), picked from a hash of the user id, with initials in the foreground colour.
+
+### Colour check
+
+`npm run check:colors` reads `index.css` and fails if any text token misses AA on any surface or state layer, a course marker misses 3:1 against the page, avatar initials miss AA, a colour falls outside sRGB, or a status colour comes within ΔE 0.08 (OKLab) of another status colour or any course hue in normal vision, protanopia or deuteranopia (Machado 2009 simulation). `npm run check:colors -- --write` refreshes the output below.
+
+Adjacent course hues are close for colour-blind readers (blue and indigo almost merge under deuteranopia). That's the cost of eight calm hues at one lightness; it's acceptable because a course is never identified by colour alone, the code is always next to it.
+
+<!-- colour-check:start -->
+
+Generated by `npm run check:colors`. All checks pass.
+
+### Light
+
+Page background #f6f7fa. Text, worst case over every surface and state layer:
+
+| Text                   | Worst ratio | On                     | AA   |
+| ---------------------- | ----------- | ---------------------- | ---- |
+| foreground             | 13.01       | selected on background | pass |
+| muted-foreground       | 5.99        | selected on background | pass |
+| faint                  | 4.62        | selected on background | pass |
+| accent                 | 4.83        | selected on background | pass |
+| destructive            | 4.54        | selected on background | pass |
+| status-changed-text    | 4.75        | selected on background | pass |
+| primary-foreground     | 6.29        | primary                | pass |
+| primary-foreground     | 7.90        | primary-hover          | pass |
+| accent-foreground      | 6.29        | accent                 | pass |
+| destructive-foreground | 5.90        | destructive            | pass |
+
+Markers against the page and cards (needs 3:1). Avatar initials: worst 11.94:1.
+
+| Marker        | Colour  | Worst ratio | 3:1  |
+| ------------- | ------- | ----------- | ---- |
+| course-green  | #2e8269 | 4.31        | pass |
+| course-teal   | #138282 | 4.32        | pass |
+| course-cyan   | #217d96 | 4.38        | pass |
+| course-blue   | #4077a3 | 4.47        | pass |
+| course-indigo | #5d6fa6 | 4.57        | pass |
+| course-violet | #7a659e | 4.67        | pass |
+| course-plum   | #8c5f8f | 4.72        | pass |
+| course-pink   | #995b79 | 4.74        | pass |
+| ring          | #4f46e5 | 5.85        | pass |
+
+Colour distance (OKLab ΔE). Status colours must stay 0.08 apart from each other and from every course. Course-to-course is reported only: courses are always named by their code too.
+
+| Vision       | Closest status pair                     | Closest course pair     | Status check |
+| ------------ | --------------------------------------- | ----------------------- | ------------ |
+| normal       | 0.128 (status-cancelled / course-pink)  | 0.039 (green / teal)    | pass         |
+| protanopia   | 0.100 (status-changed / course-green)   | 0.018 (indigo / violet) | pass         |
+| deuteranopia | 0.085 (status-cancelled / course-green) | 0.006 (blue / indigo)   | pass         |
+
+### Dark
+
+Page background #070915. Text, worst case over every surface and state layer:
+
+| Text                   | Worst ratio | On                  | AA   |
+| ---------------------- | ----------- | ------------------- | ---- |
+| foreground             | 12.02       | selected on popover | pass |
+| muted-foreground       | 6.97        | selected on popover | pass |
+| faint                  | 5.04        | selected on popover | pass |
+| accent                 | 4.61        | selected on popover | pass |
+| destructive            | 4.88        | selected on popover | pass |
+| status-changed-text    | 7.65        | selected on popover | pass |
+| primary-foreground     | 5.40        | primary             | pass |
+| primary-foreground     | 6.36        | primary-hover       | pass |
+| accent-foreground      | 6.80        | accent              | pass |
+| destructive-foreground | 7.08        | destructive         | pass |
+
+Markers against the page and cards (needs 3:1). Avatar initials: worst 8.54:1.
+
+| Marker        | Colour  | Worst ratio | 3:1  |
+| ------------- | ------- | ----------- | ---- |
+| course-green  | #70ccae | 9.83        | pass |
+| course-teal   | #5ecbcb | 9.80        | pass |
+| course-cyan   | #65c6e4 | 9.68        | pass |
+| course-blue   | #7fbef3 | 9.51        | pass |
+| course-indigo | #9eb5f8 | 9.32        | pass |
+| course-violet | #c1a9ee | 9.13        | pass |
+| course-plum   | #d8a1db | 9.03        | pass |
+| course-pink   | #e89dc0 | 9.00        | pass |
+| ring          | #8b8bfa | 6.43        | pass |
+
+Colour distance (OKLab ΔE). Status colours must stay 0.08 apart from each other and from every course. Course-to-course is reported only: courses are always named by their code too.
+
+| Vision       | Closest status pair                     | Closest course pair   | Status check |
+| ------------ | --------------------------------------- | --------------------- | ------------ |
+| normal       | 0.114 (status-exam / course-indigo)     | 0.043 (green / teal)  | pass         |
+| protanopia   | 0.102 (status-changed / course-green)   | 0.020 (blue / indigo) | pass         |
+| deuteranopia | 0.086 (status-cancelled / course-green) | 0.007 (blue / indigo) | pass         |
+
+<!-- colour-check:end -->
 
 ## Space and shape
 
-- 4 px grid: 4, 8, 12, 16, 24, 32. Half steps aren't allowed (lint enforced), except 2 px rules.
+- 4 px grid: 4, 8, 12, 16, 24, 32. Half steps aren't allowed (lint enforced), except 2 px lines. Course markers have named sizes: `rule` 3 px and `dot` 6 px.
 - Named gaps: `section` 32 px between page sections; `page` gutter 16 px on phones and 32 px from 768 px; `row` 56 px minimum list row.
 - `h-control`: 44 px on touch, 36 px with a mouse (`pointer: fine`). Touch targets never drop below 44 px.
 - Radius: `sm` 4, `md` 8, `lg` 12, `xl` 16, `2xl` 24, `full` for pills. Buttons, segmented controls and nav items are pills. Inputs use `lg`, sheets and dialogs `2xl`.
@@ -78,21 +194,21 @@ One title per page (`text-2xl` semibold), one context line under it (`text-sm` m
 
 Every interactive control has hover, pressed, focus-visible, disabled and (where it acts) loading states, in both themes. Focus is a 2 px `ring` outline with a 2 px offset, applied globally on `:focus-visible`.
 
-| Component         | File                                          | Notes                                                                                                                            |
-| ----------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Button            | `components/ui/button.tsx`                    | Pill. `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`. `loading` keeps the width and shows a spinner           |
-| Segmented control | `components/SegmentedControl.tsx`             | Radio group. Day/Week, filter chips, theme                                                                                       |
-| List row          | `components/ListRow.tsx`                      | The one row: leading column, 2 px marker, title, meta, trailing. `past` fades, `current` uses the accent, `struck` for cancelled |
-| Section header    | `components/SectionHeader.tsx`                | `text-sm` semibold, faint count, optional action                                                                                 |
-| Page header       | `components/PageHeader.tsx`                   | Title, context, actions                                                                                                          |
-| Empty state       | `components/states/EmptyState.tsx`            | Small orbit motif, title, one line saying what comes next, one action. No illustrations                                          |
-| Skeleton          | `components/ui/skeleton.tsx`                  | Same shape and size as the content it stands in for, so nothing shifts                                                           |
-| Sheet             | `components/ui/sheet.tsx`                     | Bottom sheet with a grab handle on phones, right panel (384 px) from 768 px                                                      |
-| Popover / Tooltip | `components/ui/popover.tsx`, `tooltip.tsx`    | 150 ms, `shadow-overlay`                                                                                                         |
-| Toast             | `components/ui/sonner.tsx`                    | Follows the theme. Undo goes in the toast's action                                                                               |
-| Avatar            | `components/UserAvatar.tsx`, `lib/avatar.ts`  | Photo, or initials on a soft tone derived from the user id (the same tone everywhere)                                            |
-| Role badge        | `components/RoleBadge.tsx`                    | Admin and Moderator only. Members get no badge                                                                                   |
-| Member sheet      | `features/members/components/MemberSheet.tsx` | Avatar, name, role, bio, section, joined date, student ID (admins and moderators only). Never the email                          |
+| Component         | File                                          | Notes                                                                                                                                    |
+| ----------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Button            | `components/ui/button.tsx`                    | Pill. `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`. `loading` keeps the width and shows a spinner                   |
+| Segmented control | `components/SegmentedControl.tsx`             | Radio group. Day/Week, filter chips, theme                                                                                               |
+| List row          | `components/ListRow.tsx`                      | The one row: leading column, 3 px course rule, title, meta, trailing. `past` fades, `current` uses the accent, `struck` for cancelled    |
+| Section header    | `components/SectionHeader.tsx`                | `text-sm` semibold, faint count, optional action                                                                                         |
+| Page header       | `components/PageHeader.tsx`                   | Title, context, actions                                                                                                                  |
+| Empty state       | `components/states/EmptyState.tsx`            | A still orbit (closed ring, dot resting on it; only loading spins), title, one line saying what comes next, one action. No illustrations |
+| Skeleton          | `components/ui/skeleton.tsx`                  | Same shape and size as the content it stands in for, so nothing shifts                                                                   |
+| Sheet             | `components/ui/sheet.tsx`                     | Bottom sheet with a grab handle on phones, right panel (384 px) from 768 px                                                              |
+| Popover / Tooltip | `components/ui/popover.tsx`, `tooltip.tsx`    | 150 ms, `shadow-overlay`                                                                                                                 |
+| Toast             | `components/ui/sonner.tsx`                    | Follows the theme. Undo goes in the toast's action                                                                                       |
+| Avatar            | `components/UserAvatar.tsx`, `lib/avatar.ts`  | Photo, or initials on one of eight soft tones from the user id (the same tone everywhere)                                                |
+| Role badge        | `components/RoleBadge.tsx`                    | Admin and Moderator only. Members get no badge                                                                                           |
+| Member sheet      | `features/members/components/MemberSheet.tsx` | Avatar, name, role, bio, section, joined date, student ID (admins and moderators only). Never the email                                  |
 
 ## Lint
 

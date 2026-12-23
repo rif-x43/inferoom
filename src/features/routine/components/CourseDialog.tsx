@@ -15,7 +15,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { ScheduleCourse } from '@/features/routine/api/schedule'
 import { useDeleteCourse, useSaveCourse } from '@/features/routine/hooks/useSchedule'
-import { courseColorClasses, courseColors, type CourseColor } from '@/features/routine/model'
+import {
+  courseColorClasses,
+  courseSlot,
+  pickableCourseColors,
+  type CourseColor,
+} from '@/features/routine/model'
 import { dbErrorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
@@ -141,23 +146,23 @@ function CourseForm({
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">Colour</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup">
-          {courseColors.map((c) => (
+          {pickableCourseColors.map((c) => (
             <button
               key={c}
               type="button"
               role="radio"
-              aria-checked={color === c}
-              aria-label={c}
+              aria-checked={courseSlot[color] === courseSlot[c]}
+              aria-label={courseSlot[c]}
               onClick={() => {
                 setColor(c)
               }}
               className={cn(
                 'grid size-9 place-items-center rounded-full ring-offset-2 ring-offset-background transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 courseColorClasses[c].dot,
-                color === c && 'ring-2 ring-foreground',
+                courseSlot[color] === courseSlot[c] && 'ring-2 ring-foreground',
               )}
             >
-              {color === c && <Check className="size-4 text-background" />}
+              {courseSlot[color] === courseSlot[c] && <Check className="size-4 text-background" />}
             </button>
           ))}
         </div>

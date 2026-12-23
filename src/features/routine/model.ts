@@ -5,49 +5,84 @@ import type { Schedule, ScheduleSection, ScheduleSlot } from '@/features/routine
 export type CourseColor = Enums<'course_color'>
 export const courseColors = Constants.public.Enums.course_color
 
-/** Literal class names so Tailwind keeps them. Course tokens adapt to both themes. */
-export const courseColorClasses: Record<CourseColor, { block: string; dot: string }> = {
+export type CourseSlot = 'green' | 'teal' | 'cyan' | 'blue' | 'indigo' | 'violet' | 'plum' | 'pink'
+
+/**
+ * The database enum keeps its original names; each maps onto one of the 8 palette hues
+ * (docs/design.md). lime and rose are older values that share a hue with emerald and fuchsia.
+ */
+export const courseSlot: Record<CourseColor, CourseSlot> = {
+  indigo: 'indigo',
+  violet: 'violet',
+  fuchsia: 'pink',
+  rose: 'pink',
+  orange: 'blue',
+  amber: 'plum',
+  lime: 'green',
+  emerald: 'green',
+  teal: 'teal',
+  sky: 'cyan',
+}
+
+/** One enum value per hue, in palette order: what the colour picker offers. */
+export const pickableCourseColors: readonly CourseColor[] = [
+  'emerald',
+  'teal',
+  'sky',
+  'orange',
+  'indigo',
+  'violet',
+  'amber',
+  'fuchsia',
+]
+
+/** Literal class names so Tailwind keeps them. */
+const slotClasses: Record<CourseSlot, { block: string; rule: string; dot: string }> = {
+  green: {
+    block: 'border-course-green/40 bg-course-green/15 text-foreground',
+    rule: 'bg-course-green',
+    dot: 'bg-course-green',
+  },
+  teal: {
+    block: 'border-course-teal/40 bg-course-teal/15 text-foreground',
+    rule: 'bg-course-teal',
+    dot: 'bg-course-teal',
+  },
+  cyan: {
+    block: 'border-course-cyan/40 bg-course-cyan/15 text-foreground',
+    rule: 'bg-course-cyan',
+    dot: 'bg-course-cyan',
+  },
+  blue: {
+    block: 'border-course-blue/40 bg-course-blue/15 text-foreground',
+    rule: 'bg-course-blue',
+    dot: 'bg-course-blue',
+  },
   indigo: {
     block: 'border-course-indigo/40 bg-course-indigo/15 text-foreground',
+    rule: 'bg-course-indigo',
     dot: 'bg-course-indigo',
   },
   violet: {
     block: 'border-course-violet/40 bg-course-violet/15 text-foreground',
+    rule: 'bg-course-violet',
     dot: 'bg-course-violet',
   },
-  fuchsia: {
-    block: 'border-course-fuchsia/40 bg-course-fuchsia/15 text-foreground',
-    dot: 'bg-course-fuchsia',
+  plum: {
+    block: 'border-course-plum/40 bg-course-plum/15 text-foreground',
+    rule: 'bg-course-plum',
+    dot: 'bg-course-plum',
   },
-  rose: {
-    block: 'border-course-rose/40 bg-course-rose/15 text-foreground',
-    dot: 'bg-course-rose',
-  },
-  orange: {
-    block: 'border-course-orange/40 bg-course-orange/15 text-foreground',
-    dot: 'bg-course-orange',
-  },
-  amber: {
-    block: 'border-course-amber/40 bg-course-amber/15 text-foreground',
-    dot: 'bg-course-amber',
-  },
-  lime: {
-    block: 'border-course-lime/40 bg-course-lime/15 text-foreground',
-    dot: 'bg-course-lime',
-  },
-  emerald: {
-    block: 'border-course-emerald/40 bg-course-emerald/15 text-foreground',
-    dot: 'bg-course-emerald',
-  },
-  teal: {
-    block: 'border-course-teal/40 bg-course-teal/15 text-foreground',
-    dot: 'bg-course-teal',
-  },
-  sky: {
-    block: 'border-course-sky/40 bg-course-sky/15 text-foreground',
-    dot: 'bg-course-sky',
+  pink: {
+    block: 'border-course-pink/40 bg-course-pink/15 text-foreground',
+    rule: 'bg-course-pink',
+    dot: 'bg-course-pink',
   },
 }
+
+export const courseColorClasses = Object.fromEntries(
+  courseColors.map((c) => [c, slotClasses[courseSlot[c]]]),
+) as Record<CourseColor, { block: string; rule: string; dot: string }>
 
 /** 'all', 'mine', or a section id. Same values calendar_range takes. */
 export type SectionFilter = string

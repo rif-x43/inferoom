@@ -34,7 +34,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint/**/*.js'],
+    files: ['eslint/**/*.js', 'scripts/**/*.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

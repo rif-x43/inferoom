@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 type ListRowProps = {
   /** Left column, fixed width: a time, a date, an avatar. */
   leading?: ReactNode
-  /** A 2 px rule before the content, coloured by course or status (a bg-* class). */
+  /** A 3 px rule before the content, coloured by course or status (a bg-* class). */
   marker?: string
   title: ReactNode
   meta?: ReactNode
@@ -49,7 +49,7 @@ export function ListRow({
         {marker !== undefined && (
           <span
             className={cn(
-              'absolute inset-y-1 left-0 w-0.5 rounded-full',
+              'absolute inset-y-1 left-0 w-rule rounded-full',
               state === 'current' ? 'bg-accent' : marker,
               struck && 'opacity-40',
             )}
