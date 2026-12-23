@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
-import { groupIndex, leafSections, toneClasses } from '@/features/routine/model'
+import { leafSections, legendHue, toneClasses } from '@/features/routine/model'
 
 type SectionFilterMenuProps = {
   sections: ScheduleSection[]
@@ -50,7 +50,7 @@ export function SectionFilterMenu({
     event.preventDefault()
   }
   const swatch = (s: ScheduleSection, className: string) =>
-    toneClasses('live', { group: groupIndex(sections, s.id), label: null }, 1).concat(
+    toneClasses('live', { group: legendHue(sections, picked, s.id), label: null }, 1).concat(
       ' ',
       className,
     )

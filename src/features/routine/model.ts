@@ -208,26 +208,80 @@ export function groupIndex(sections: ScheduleSection[], id: string) {
   )
 }
 
+const sectionOf = (s: ScheduleSection) => s.parent_id ?? s.id
+
+/** The picked groups (or sections without groups), in section order. */
+function pickedLeaves(sections: ScheduleSection[], picked: readonly string[]) {
+  return leafSections(sections).filter((s) => picked.includes(s.id))
+}
+
+/** Whether the picks span more than one section: then colour follows the section. */
+function spansSections(leaves: ScheduleSection[]) {
+  return new Set(leaves.map(sectionOf)).size > 1
+}
+
+/** A section's hue is its first group's, so A matches A1 and B matches B1. */
+function sectionHue(sections: ScheduleSection[], sectionId: string) {
+  const first = leafSections(sections).find((s) => sectionOf(s) === sectionId)
+  return first ? groupIndex(sections, first.id) : 0
+}
+
+/** The hue a group shows in for these picks: its own, or its section's when picks span sections. */
+export function legendHue(sections: ScheduleSection[], picked: readonly string[], id: string) {
+  const group = sections.find((s) => s.id === id)
+  if (!group || !spansSections(pickedLeaves(sections, picked))) return groupIndex(sections, id)
+  return sectionHue(sections, sectionOf(group))
+}
+
 /**
- * The shown groups each class is for, in section order. One group (or none): every class
- * is its. Several: each group that attends it, so a shared class (or a whole-batch one)
- * shows once per group, in that group's own colour. From three groups on, tones carry
- * the group's name.
+ * The colours each class shows in, one block per entry.
+ * - One group (or none): every class in its hue.
+ * - Several groups of one section: each group in its own hue; a class they share shows
+ *   once per group, side by side.
+ * - Groups from several sections: groups merge into their section, in the section's hue;
+ *   a class shows once per section. A class only one of a section's shown groups attends
+ *   names that group.
  */
 export function routineTones(
   sections: ScheduleSection[],
   picked: readonly string[],
 ): (o: Pick<Occurrence, 'sectionId'>) => Tone[] {
-  if (picked.length <= 1) {
-    const only: Tone[] = [{ group: picked[0] ? groupIndex(sections, picked[0]) : 0, label: null }]
+  const leaves = pickedLeaves(sections, picked)
+  const [single] = leaves
+  if (leaves.length <= 1) {
+    const only: Tone[] = [{ group: single ? groupIndex(sections, single.id) : 0, label: null }]
     return () => only
   }
-  const shown = leafSections(sections)
-    .filter((s) => picked.includes(s.id))
-    .map((s) => ({
-      tone: { group: groupIndex(sections, s.id), label: picked.length > 2 ? s.name : null },
-      sees: visibleSections(sections, [s.id]),
+  const sees = (o: Pick<Occurrence, 'sectionId'>, visible: ReadonlySet<string>) =>
+    o.sectionId === null || visible.has(o.sectionId)
+
+  if (!spansSections(leaves)) {
+    const groups = leaves.map((s) => ({
+      tone: { group: groupIndex(sections, s.id), label: leaves.length > 2 ? s.name : null },
+      visible: visibleSections(sections, [s.id]),
     }))
-  return ({ sectionId }) =>
-    shown.filter((g) => sectionId === null || g.sees.has(sectionId)).map((g) => g.tone)
+    return (o) => groups.filter((g) => sees(o, g.visible)).map((g) => g.tone)
+  }
+
+  const bySection = [...new Set(leaves.map(sectionOf))].map((id) => {
+    const groups = leaves.filter((s) => sectionOf(s) === id)
+    return {
+      group: sectionHue(sections, id),
+      groups,
+      visible: visibleSections(
+        sections,
+        groups.map((g) => g.id),
+      ),
+    }
+  })
+  return (o) =>
+    bySection
+      .filter((sec) => sees(o, sec.visible))
+      .map((sec) => ({
+        group: sec.group,
+        label:
+          sec.groups.length > 1
+            ? (sec.groups.find((g) => g.id === o.sectionId)?.name ?? null)
+            : null,
+      }))
 }

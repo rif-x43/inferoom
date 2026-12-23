@@ -243,6 +243,8 @@ function Block({
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
+  // A narrow lane has room for the group's name too only when the class runs long.
+  const short = (o.end ?? 0) - (o.start ?? 0) < 100
   const spoken = [
     o.change ? changeLabel(o.change) : null,
     o.kind === 'exam' ? o.title : exam?.title,
@@ -260,6 +262,8 @@ function Block({
       title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
         'absolute z-0 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center text-xs leading-none transition-[filter] hover:brightness-110',
+        // Vertical text reads bottom to top: stack the name under the number that way.
+        narrow && 'flex-col-reverse',
         toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
         isExam && 'ring-2 ring-status-exam ring-inset',
         struck && 'line-through opacity-40',
@@ -274,8 +278,15 @@ function Block({
       >
         {o.course ? label : code}
       </span>
-      {tone.label && !narrow && (
-        <span className="max-w-full truncate opacity-75">{tone.label}</span>
+      {tone.label && (!narrow || !short) && (
+        <span
+          className={cn(
+            'truncate opacity-75',
+            narrow ? 'max-h-full rotate-180 [writing-mode:vertical-rl]' : 'max-w-full',
+          )}
+        >
+          {tone.label}
+        </span>
       )}
       {change && !struck && (
         <span
