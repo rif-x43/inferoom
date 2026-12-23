@@ -1,17 +1,16 @@
 import type { CSSProperties, MouseEvent } from 'react'
 import {
   attachExamsToClasses,
-  byTime,
   changeLabel,
   changeTone,
   changeToneClass,
   isStruck,
   placeInLanes,
-  summarizeDay,
   type Occurrence,
 } from '@/features/calendar/model'
-import { courseColorClasses } from '@/features/routine/model'
-import { formatClock, formatDayLong, formatSpan, WEEKDAY_SHORT, weekdayOf } from '@/lib/time'
+import { DayLabel } from '@/features/routine/components/DayLabel'
+import { courseColorClasses, sectionFills } from '@/features/routine/model'
+import { formatClock, formatSpan } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 /** Vertical scale: a 50-minute class is 60 px, room enough for its code and room. */
@@ -25,6 +24,8 @@ type RoutineWeekProps = {
   period: number
   /** A time the lines pass through, so they fall on real period boundaries. */
   anchor: number
+  /** Comparing two groups: which group's tone a class takes (null = shared, neutral). */
+  groupTone?: (o: Occurrence) => number | null
   /** Editors tap empty time to add a class. */
   onAdd?: (date: string, startMinutes: number) => void
   onOpen: (o: Occurrence) => void
@@ -59,6 +60,7 @@ export function RoutineWeek({
   today,
   period,
   anchor,
+  groupTone,
   onAdd,
   onOpen,
 }: RoutineWeekProps) {
@@ -81,7 +83,9 @@ export function RoutineWeek({
   })
 
   const gridlines = {
-    backgroundImage: 'linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+    // Hairlines at half the usual border strength: the blocks carry the colour.
+    backgroundImage:
+      'linear-gradient(to bottom, color-mix(in oklab, var(--border) 50%, transparent) 1px, transparent 1px)',
     backgroundSize: `100% ${String(period * MINUTE_PX)}px`,
   }
 
@@ -102,46 +106,11 @@ export function RoutineWeek({
       >
         {/* Day headers */}
         <div />
-        {days.map(({ date, onDate }) => {
-          const isToday = date === today.date
-          const summary = summarizeDay(
-            onDate.filter((o) => o.kind === 'class'),
-            null,
-          )
-          const due = onDate.filter((o) => o.kind === 'deadline').sort(byTime)
-          return (
-            <div key={date} className="min-w-0 px-1 pb-3 text-center">
-              <p
-                className={cn(
-                  'text-xs',
-                  isToday ? 'font-semibold text-accent' : 'text-muted-foreground',
-                )}
-              >
-                {WEEKDAY_SHORT[weekdayOf(date)]}
-              </p>
-              <p
-                className={cn(
-                  'mx-auto grid size-8 place-items-center rounded-full text-base font-semibold tabular-nums',
-                  isToday && 'bg-accent text-accent-foreground',
-                )}
-                aria-label={formatDayLong(date)}
-              >
-                {Number(date.slice(8, 10))}
-              </p>
-              {summary.count > 0 && summary.first !== null && summary.last !== null && (
-                <p className="mt-1 hidden text-xs text-faint tabular-nums md:block">
-                  {summary.count} {summary.count === 1 ? 'class' : 'classes'} ·{' '}
-                  {formatSpan(summary.first, summary.last)}
-                </p>
-              )}
-              {due.map((o) => (
-                <p key={o.key} className="mt-1 truncate text-xs text-muted-foreground">
-                  Due · {o.title}
-                </p>
-              ))}
-            </div>
-          )
-        })}
+        {days.map(({ date }) => (
+          <p key={date} className="min-w-0 pb-3 text-center">
+            <DayLabel date={date} isToday={date === today.date} marked={date === today.date} />
+          </p>
+        ))}
 
         {/* Time gutter */}
         <div>
@@ -180,7 +149,7 @@ export function RoutineWeek({
             <div
               key={date}
               className={cn(
-                'relative min-w-0 border-t border-l',
+                'relative min-w-0 border-t border-l border-border/50',
                 isToday && 'bg-tint-today',
                 holiday && 'bg-tint-holiday',
                 onAdd && 'cursor-copy',
@@ -197,6 +166,7 @@ export function RoutineWeek({
               {placed.map(({ item, lane, lanes }) => (
                 <Block
                   key={item.key}
+                  fill={fillOf(item, groupTone)}
                   o={item}
                   exam={examFor.get(item.key)}
                   style={{
@@ -227,6 +197,13 @@ export function RoutineWeek({
   )
 }
 
+/** A block's fill: its course colour, or while comparing two groups, its group's tone. */
+function fillOf(o: Occurrence, groupTone: ((o: Occurrence) => number | null) | undefined) {
+  const tone = groupTone?.(o)
+  if (tone === undefined) return o.course ? courseColorClasses[o.course.color].fill : 'bg-muted'
+  return tone === null ? 'bg-muted text-foreground' : (sectionFills[tone] ?? 'bg-muted')
+}
+
 /**
  * A class in the grid: only its course code, split onto two lines ('CSE' over '2201'), on
  * a flat course tint. Room, group and any change are read out and shown in the class
@@ -235,6 +212,7 @@ export function RoutineWeek({
 function Block({
   o,
   exam,
+  fill,
   style,
   narrow,
   onOpen,
@@ -242,6 +220,8 @@ function Block({
   o: Occurrence
   /** A CT or quiz held in this class period. */
   exam: Occurrence | undefined
+  /** Course colour, or the compared group's tone. */
+  fill: string
   style: CSSProperties
   /** Shares its time with parallel classes: the code runs down the block instead. */
   narrow: boolean
@@ -272,7 +252,7 @@ function Block({
       title={[label, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
         'absolute z-0 flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm px-1 text-center text-xs leading-tight font-semibold transition-[filter] hover:brightness-110',
-        o.course ? courseColorClasses[o.course.color].fill : 'bg-muted',
+        fill,
         isExam && 'ring-2 ring-status-exam ring-inset',
         struck && 'line-through opacity-40',
       )}

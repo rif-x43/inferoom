@@ -8,8 +8,10 @@ import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClass
 import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineView, type RoutineViewMode } from '@/features/routine/components/RoutineView'
 import { SectionBadge } from '@/features/routine/components/SectionBadge'
-import { SectionFilterMenu } from '@/features/routine/components/SectionFilterMenu'
-import { leafSections, visibleSections } from '@/features/routine/model'
+import { MAX_PICKS, SectionChips } from '@/features/routine/components/SectionChips'
+import type { Occurrence } from '@/features/calendar/model'
+import type { ScheduleSection } from '@/features/routine/api/schedule'
+import { visibleSections } from '@/features/routine/model'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
@@ -66,11 +68,11 @@ function RoutineScreen({
     viewParam === 'day' || viewParam === 'week' ? viewParam : editable ? 'week' : 'day'
   const hasSections = schedule.sections.length > 0
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
-  // Everyone starts on their own group (or everything, before they pick one). Until they
-  // touch the filter it follows the badge, so changing section changes the view too.
-  const initial = mySection ? [mySection.id] : leafSections(schedule.sections).map((s) => s.id)
+  // Everyone starts on their own group (whole-batch classes only, before they pick one).
+  // Until they touch the chips the view follows the badge.
   const [picked, setPicked] = useState<string[] | null>(null)
-  const shown = picked ?? initial
+  const shown = picked ?? (mySection ? [mySection.id] : [])
+  const groupTone = comparisonTone(schedule.sections, shown)
   const picker = useSectionPrompt(classroom.id, hasSections, mySection !== undefined)
 
   const setParam = (key: 'view' | 'date', value: string | null) => {
@@ -101,11 +103,10 @@ function RoutineScreen({
   )
 
   const filterControl = hasSections ? (
-    <SectionFilterMenu
+    <SectionChips
       sections={schedule.sections}
       mySection={mySection}
       picked={shown}
-      initial={initial}
       onChange={setPicked}
     />
   ) : undefined
@@ -115,6 +116,7 @@ function RoutineScreen({
       classroomId={classroom.id}
       schedule={schedule}
       visibleSections={hasSections ? visibleSections(schedule.sections, shown) : null}
+      groupTone={groupTone}
       filterControl={filterControl}
       editable={editable}
       view={view}
@@ -146,4 +148,20 @@ function RoutineScreen({
       )}
     </>
   )
+}
+
+/**
+ * Comparing two groups: a class only one of them attends takes that group's tone (0 or
+ * 1); whole-batch classes and ones both attend stay neutral (null). With fewer picks
+ * there is nothing to compare, so classes keep their course colours (undefined).
+ */
+function comparisonTone(sections: ScheduleSection[], picked: readonly string[]) {
+  if (picked.length !== MAX_PICKS) return undefined
+  const seen = picked.map((id) => visibleSections(sections, [id]))
+  return (o: Occurrence) => {
+    if (o.sectionId === null) return null
+    const in0 = seen[0]?.has(o.sectionId) ?? false
+    const in1 = seen[1]?.has(o.sectionId) ?? false
+    return in0 === in1 ? null : in0 ? 0 : 1
+  }
 }
