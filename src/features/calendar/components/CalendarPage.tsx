@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
+import { DayHeading } from '@/components/DayHeading'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeader } from '@/components/SectionHeader'
-import { SegmentedControl } from '@/components/SegmentedControl'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
+import { KindFilter, WhoseFilter } from '@/features/calendar/components/CalendarFilters'
 import { EventDialog, type EventDraft } from '@/features/calendar/components/EventDialog'
 import { MonthGrid } from '@/features/calendar/components/MonthGrid'
 import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
 import { useOccurrenceDetails } from '@/features/calendar/hooks/useOccurrenceDetails'
 import {
+  attachExamsToClasses,
   byGridRank,
   byTime,
   calendarFilters,
@@ -24,25 +26,17 @@ import {
   keyDataLine,
   matchesFilter,
   monthGridDates,
+  summarizeDay,
   type CalendarFilter,
   type Occurrence,
 } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
-import { SectionFilterSelect } from '@/features/routine/components/SectionFilterSelect'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
 import { addMonths, formatDayLong, formatMonth } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
-
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'exams', label: 'Exams' },
-  { value: 'deadlines', label: 'Deadlines' },
-  { value: 'changes', label: 'Changes' },
-  { value: 'events', label: 'Events' },
-] as const satisfies readonly { value: CalendarFilter; label: string }[]
 
 const isFilter = (value: string | null): value is CalendarFilter =>
   calendarFilters.some((f) => f === value)
@@ -157,99 +151,93 @@ function CalendarScreen({
     byDate.set(o.date, [...(byDate.get(o.date) ?? []), o])
   }
   for (const list of byDate.values()) list.sort(byGridRank)
-  const inMonth = all.filter((o) => o.date.slice(0, 7) === month)
-  const keyData = keyDataLine(inMonth)
   const dayItems = all.filter((o) => o.date === selected).sort(byTime)
+  // Exams and deadlines lead the day; classes follow in time order, a CT or quiz shown in
+  // the class it's held in (and any other timed exam at its time); then events.
+  const dueItems = dayItems.filter((o) => o.kind === 'exam' || o.kind === 'deadline')
+  const { items: classItems, examFor } = attachExamsToClasses(
+    dayItems.filter((o) => o.kind === 'class' || (o.kind === 'exam' && o.start !== null)),
+  )
+  const eventItems = dayItems.filter((o) => o.kind === 'event' || o.kind === 'holiday')
+  const classCount = summarizeDay(
+    dayItems.filter((o) => o.kind === 'class'),
+    null,
+  ).count
+  const eventCount = dayItems.filter((o) => o.kind === 'event').length
+  // "2 quizzes, 1 deadline, 4 classes": what matters most first.
+  const dayTitle = [
+    keyDataLine(
+      dayItems.filter((o) => o.kind !== 'class'),
+      ', ',
+    ),
+    eventCount > 0 && `${String(eventCount)} ${eventCount === 1 ? 'event' : 'events'}`,
+    classCount > 0 && `${String(classCount)} ${classCount === 1 ? 'class' : 'classes'}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
 
+  const nowMinutes = selected === now.date ? now.minutes : null
   const addOnSelected = () => {
     setEventDialog({ open: true, draft: { date: selected } })
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Calendar"
-        context={range.isPending ? '\u00a0' : keyData || 'Nothing scheduled this month yet'}
-        actions={
-          editable && (
-            <Button className="max-md:hidden" onClick={addOnSelected}>
-              <Plus />
-              Add to calendar
-            </Button>
-          )
-        }
-      />
+      <PageHeader title="Calendar" />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Previous month"
-            aria-keyshortcuts="ArrowLeft"
-            onClick={() => {
-              setParam({ month: addMonths(month, -1), date: null })
-            }}
-          >
-            <ChevronLeft />
-          </Button>
-          <h2 className="min-w-36 text-center text-sm font-semibold">{formatMonth(month)}</h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Next month"
-            aria-keyshortcuts="ArrowRight"
-            onClick={() => {
-              setParam({ month: addMonths(month, 1), date: null })
-            }}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
+      <div className="flex items-center gap-1">
         <Button
-          variant="outline"
-          size="sm"
-          disabled={selected === now.date}
-          aria-keyshortcuts="T"
+          variant="ghost"
+          size="icon"
+          aria-label="Previous month"
+          aria-keyshortcuts="ArrowLeft"
           onClick={() => {
-            setParam({ month: null, date: null })
+            setParam({ month: addMonths(month, -1), date: null })
           }}
         >
-          Today
+          <ChevronLeft />
         </Button>
-        {editable && (
-          <Button
-            variant="outline"
-            size="icon"
-            className="ml-auto md:hidden"
-            aria-label="Add to calendar"
-            onClick={addOnSelected}
-          >
-            <Plus />
-          </Button>
-        )}
-        <div className="-mx-page w-full [scrollbar-width:none] overflow-x-auto px-page sm:mx-0 sm:w-auto sm:px-0">
-          <SegmentedControl
-            label="Show"
-            size="sm"
-            options={FILTER_OPTIONS}
+        <h2 className="min-w-32 text-center text-sm font-semibold">{formatMonth(month)}</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Next month"
+          aria-keyshortcuts="ArrowRight"
+          onClick={() => {
+            setParam({ month: addMonths(month, 1), date: null })
+          }}
+        >
+          <ChevronRight />
+        </Button>
+        <div className="ml-auto flex items-center gap-1">
+          <KindFilter
             value={filter}
             onChange={(next) => {
               setParam({ show: next === 'all' ? null : next })
             }}
           />
-        </div>
-        {schedule.sections.length > 0 && (
-          <div className="sm:ml-auto">
-            <SectionFilterSelect
+          {schedule.sections.length > 0 && (
+            <WhoseFilter
               sections={schedule.sections}
               mySection={mySection}
               value={section}
+              initial={editable ? 'all' : 'mine'}
               onChange={setSection}
             />
-          </div>
-        )}
+          )}
+          {editable && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground"
+              aria-label="Add to calendar"
+              onClick={addOnSelected}
+            >
+              <Plus />
+            </Button>
+          )}
+        </div>
       </div>
 
       {range.isError ? (
@@ -281,38 +269,62 @@ function CalendarScreen({
 
           <section
             aria-label={formatDayLong(selected)}
-            className="wide:sticky wide:top-6 wide:self-start"
+            className="space-y-6 wide:sticky wide:top-6 wide:self-start"
           >
-            <SectionHeader
-              title={formatDayLong(selected)}
-              count={dayItems.length > 0 ? dayItems.length : undefined}
-              action={
-                editable && (
-                  <Button variant="ghost" size="sm" onClick={addOnSelected}>
-                    <Plus />
-                    Add
-                  </Button>
-                )
-              }
+            <DayHeading
+              title={dayTitle || formatDayLong(selected)}
+              subtitle={dayTitle ? formatDayLong(selected) : null}
             />
             {range.isPending ? (
-              <div className="mt-2 space-y-2">
+              <div className="space-y-2">
                 <Skeleton className="h-row rounded-md" />
                 <Skeleton className="h-row rounded-md" />
               </div>
             ) : dayItems.length > 0 ? (
-              <ul className="mt-2 divide-y border-y">
-                {dayItems.map((o) => (
-                  <OccurrenceRow
-                    key={o.key}
-                    occurrence={o}
-                    nowMinutes={selected === now.date ? now.minutes : null}
-                    onClick={() => {
-                      details.show(o)
-                    }}
-                  />
-                ))}
-              </ul>
+              <>
+                <DayPart title="Exams and deadlines" items={dueItems}>
+                  {(o) => (
+                    <OccurrenceRow
+                      key={o.key}
+                      occurrence={o}
+                      nowMinutes={nowMinutes}
+                      brief
+                      withCode
+                      onClick={() => {
+                        details.show(o)
+                      }}
+                    />
+                  )}
+                </DayPart>
+                <DayPart title="Classes" items={classItems} count={classCount}>
+                  {(o) => (
+                    <OccurrenceRow
+                      key={o.key}
+                      occurrence={o}
+                      exam={examFor.get(o.key)}
+                      nowMinutes={nowMinutes}
+                      brief
+                      withCode={o.kind !== 'class'}
+                      onClick={() => {
+                        details.show(o, examFor.get(o.key))
+                      }}
+                    />
+                  )}
+                </DayPart>
+                <DayPart title="Events" items={eventItems}>
+                  {(o) => (
+                    <OccurrenceRow
+                      key={o.key}
+                      occurrence={o}
+                      nowMinutes={nowMinutes}
+                      brief
+                      onClick={() => {
+                        details.show(o)
+                      }}
+                    />
+                  )}
+                </DayPart>
+              </>
             ) : (
               <EmptyState
                 size="compact"
@@ -324,8 +336,8 @@ function CalendarScreen({
                 }
               />
             )}
-            {editable && dayItems.some((o) => o.kind === 'class') && (
-              <p className="mt-3 text-xs text-faint">
+            {editable && classItems.some((o) => o.kind === 'class') && (
+              <p className="text-xs text-faint">
                 Tap a class to see it, post a change (cancelled, a new room, running late) or edit
                 it.
               </p>
@@ -346,5 +358,27 @@ function CalendarScreen({
       />
       {details.dialogs}
     </div>
+  )
+}
+
+/** One part of the day's list, with its heading; nothing when it is empty. */
+function DayPart({
+  title,
+  items,
+  count = items.length,
+  children,
+}: {
+  title: string
+  items: Occurrence[]
+  /** When the list holds more than it counts: classes, with exams shown at their time. */
+  count?: number
+  children: (o: Occurrence) => ReactNode
+}) {
+  if (items.length === 0) return null
+  return (
+    <section>
+      <SectionHeader title={title} count={count > 0 ? count : undefined} />
+      <ul className="mt-1 divide-y border-y">{items.map(children)}</ul>
+    </section>
   )
 }
