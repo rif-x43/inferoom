@@ -42,6 +42,13 @@ export const router = createBrowserRouter([
                 }),
               },
               {
+                path: 'me',
+                lazy: async () => ({
+                  Component: (await import('@/features/profile/components/ProfilePage'))
+                    .ProfilePage,
+                }),
+              },
+              {
                 path: 'c/:classroomId',
                 lazy: async () => ({
                   Component: (await import('@/features/classrooms/components/ClassroomLayout'))

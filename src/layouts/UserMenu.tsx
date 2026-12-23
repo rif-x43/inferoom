@@ -1,5 +1,6 @@
-import { Keyboard, LogOut } from 'lucide-react'
+import { Keyboard, LogOut, UserRound } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { signOut } from '@/features/auth/api/auth'
 import { useUser } from '@/features/auth/hooks/useAuth'
+import { avatarSrc, useAvatarUrls } from '@/features/profile/hooks/useAvatarUrls'
 import { useMyProfile } from '@/features/profile/hooks/useMyProfile'
 import { errorMessage } from '@/lib/errors'
 import { ShortcutsDialog } from '@/layouts/ShortcutsDialog'
@@ -36,6 +38,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
   // Never show the email as a name; onboarding asks for a display name.
   const name = profile?.full_name.trim() || 'You'
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const urls = useAvatarUrls([profile?.avatar_path])
 
   return (
     <>
@@ -49,12 +52,22 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
             )}
             aria-label="Account menu"
           >
-            <UserAvatar userId={user.id} name={name} src={profile?.avatar_url ?? null} />
+            <UserAvatar
+              userId={user.id}
+              name={name}
+              src={profile ? avatarSrc(profile, urls.data) : null}
+            />
             {showName && <span className="min-w-0 truncate text-sm font-semibold">{name}</span>}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+          <DropdownMenuItem asChild>
+            <Link to="/me">
+              <UserRound />
+              Profile
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
             Theme

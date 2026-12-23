@@ -15,7 +15,7 @@ import type { SectionFilter } from '@/features/calendar/api/calendar'
 import { SectionFilterSelect } from '@/features/routine/components/SectionFilterSelect'
 import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
-import { canModerate } from '@/lib/roles'
+import { canModerate, roleLabel } from '@/lib/roles'
 
 const TABS = ['routine', 'courses', 'sections'] as const
 type Tab = (typeof TABS)[number]
@@ -100,26 +100,31 @@ function RoutineScreen({
   const dateParam = searchParams.get('date')
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : null
 
-  const sectionLine = hasSections ? (
+  const sectionLine = (
     <>
-      {mySection ? (
+      {roleLabel[classroom.role]}
+      {hasSections && (
         <>
-          You're in <span className="text-foreground">{sectionLabel(mySection)}</span> ·{' '}
+          {' · '}
+          {mySection ? (
+            <span className="text-foreground">{sectionLabel(mySection)}</span>
+          ) : (
+            'No section picked'
+          )}
+          {' · '}
+          <button
+            type="button"
+            className="cursor-pointer font-semibold text-accent underline-offset-4 hover:underline"
+            onClick={() => {
+              setPickerOpen(true)
+            }}
+          >
+            {mySection ? 'Change section' : 'Pick section'}
+          </button>
         </>
-      ) : (
-        'Pick your section to see just your classes · '
       )}
-      <button
-        type="button"
-        className="cursor-pointer font-semibold text-accent underline-offset-4 hover:underline"
-        onClick={() => {
-          setPickerOpen(true)
-        }}
-      >
-        {mySection ? 'Change section' : 'Pick section'}
-      </button>
     </>
-  ) : undefined
+  )
 
   const filterControl = hasSections ? (
     <SectionFilterSelect
