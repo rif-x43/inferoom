@@ -1,4 +1,14 @@
-import { Bug, Info, Keyboard, LogOut, UserRound } from 'lucide-react'
+import {
+  Bug,
+  Info,
+  Keyboard,
+  LogOut,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
@@ -24,10 +34,10 @@ import { setShortcutsOpen } from '@/layouts/shellState'
 import { switchTheme, useTheme, type ThemePreference } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-const THEMES: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+const THEMES: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
+  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
 ]
 
 const isThemePreference = (v: string): v is ThemePreference => THEMES.some((t) => t.value === v)
@@ -42,7 +52,7 @@ export function UserMenu({ rail }: { rail?: boolean }) {
   const { pathname } = useLocation()
   const urls = useAvatarUrls([profile?.avatar_path])
   const avatar = (
-    <UserAvatar userId={user.id} name={name} src={profile ? avatarSrc(profile, urls.data) : null} />
+    <UserAvatar userId={user.id} name={name} src={profile && avatarSrc(profile, urls.data)} />
   )
 
   return (
@@ -83,6 +93,7 @@ export function UserMenu({ rail }: { rail?: boolean }) {
         >
           {THEMES.map((t) => (
             <DropdownMenuRadioItem key={t.value} value={t.value}>
+              <t.icon aria-hidden="true" />
               {t.label}
             </DropdownMenuRadioItem>
           ))}
