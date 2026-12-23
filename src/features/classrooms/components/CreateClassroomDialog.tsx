@@ -81,7 +81,7 @@ export function CreateClassroomDialog({ trigger, open: openProp, onOpenChange }:
             <Label htmlFor="classroom-name">Name</Label>
             <Input
               id="classroom-name"
-              placeholder="CSE 54 · Section A"
+              placeholder="Inference 54"
               value={name}
               maxLength={NAME_MAX}
               onChange={(e) => {
@@ -102,7 +102,7 @@ export function CreateClassroomDialog({ trigger, open: openProp, onOpenChange }:
               id="classroom-description"
               rows={3}
               maxLength={DESCRIPTION_MAX}
-              placeholder="Spring 2027, AUST CSE"
+              placeholder="Spring 26, AUST CSE"
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value)

@@ -5,27 +5,28 @@ import { ClassroomAvatar } from '@/components/ClassroomAvatar'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
 import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
 import { ClassroomMenu } from '@/layouts/ClassroomMenu'
+import { railCell, railLabel, railRow } from '@/layouts/rail'
+import { RailTooltip } from '@/layouts/RailTooltip'
 import { roleLabel } from '@/lib/roles'
 import { cn } from '@/lib/utils'
-
-type Mode = 'full' | 'rail' | 'phone'
 
 type SwitcherProps = {
   classrooms: MyClassroom[]
   current: MyClassroom
-  mode: Mode
+  mode: 'sidebar' | 'phone'
+  /** Sidebar only: the avatar alone, with the name as a tooltip. */
+  rail?: boolean
 }
 
 /**
  * Picks a classroom; on a classroom page it keeps you on the same page. On phones it is
  * part of the classroom menu, which also holds members, settings and leave.
  */
-export function ClassroomSwitcher({ classrooms, current, mode }: SwitcherProps) {
+export function ClassroomSwitcher({ classrooms, current, mode, rail = false }: SwitcherProps) {
   const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'create' | 'join' | null>(null)
 
@@ -96,47 +97,32 @@ export function ClassroomSwitcher({ classrooms, current, mode }: SwitcherProps) 
     )
   }
 
-  const trigger =
-    mode === 'rail' ? (
-      <button
-        type="button"
-        aria-label={`${current.name}. Switch classroom`}
-        className="grid size-control place-items-center rounded-lg transition-colors hover:bg-hover active:bg-pressed"
-      >
-        <ClassroomAvatar id={current.id} name={current.name} />
-      </button>
-    ) : (
-      <button
-        type="button"
-        className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-hover active:bg-pressed"
-      >
-        <ClassroomAvatar id={current.id} name={current.name} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{current.name}</span>
-          <span className="block text-xs text-muted-foreground">{roleLabel[current.role]}</span>
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-faint" aria-hidden="true" />
-      </button>
-    )
-
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        {mode === 'rail' ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-            </TooltipTrigger>
-            <TooltipContent side="right">{current.name}</TooltipContent>
-          </Tooltip>
-        ) : (
-          <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-        )}
-        <PopoverContent
-          side={mode === 'rail' ? 'right' : 'bottom'}
-          align="start"
-          className="w-72 p-2"
-        >
+        <RailTooltip rail={rail} label={current.name}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={rail ? `${current.name}. Switch classroom` : undefined}
+              className={cn(railRow, 'hover:bg-hover active:bg-pressed')}
+            >
+              <span className={railCell}>
+                <ClassroomAvatar id={current.id} name={current.name} />
+              </span>
+              <span className={railLabel(rail, 'flex items-center gap-2 pl-1')}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{current.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {roleLabel[current.role]}
+                  </span>
+                </span>
+                <ChevronsUpDown className="size-4 shrink-0 text-faint" aria-hidden="true" />
+              </span>
+            </button>
+          </PopoverTrigger>
+        </RailTooltip>
+        <PopoverContent side={rail ? 'right' : 'bottom'} align="start" className="w-72 p-2">
           {list}
         </PopoverContent>
       </Popover>

@@ -19,8 +19,9 @@ import { avatarSrc, useAvatarUrls } from '@/features/profile/hooks/useAvatarUrls
 import { useMyProfile } from '@/features/profile/hooks/useMyProfile'
 import { reportProblemUrl } from '@/lib/contact'
 import { errorMessage } from '@/lib/errors'
+import { railCell, railLabel, railRow } from '@/layouts/rail'
 import { setShortcutsOpen } from '@/layouts/shellState'
-import { useTheme, type ThemePreference } from '@/lib/theme'
+import { switchTheme, useTheme, type ThemePreference } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 const THEMES: { value: ThemePreference; label: string }[] = [
@@ -31,7 +32,8 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 
 const isThemePreference = (v: string): v is ThemePreference => THEMES.some((t) => t.value === v)
 
-export function UserMenu({ showName = false }: { showName?: boolean }) {
+/** In the top bar: the avatar. In the sidebar (rail set): a row with the name. */
+export function UserMenu({ rail }: { rail?: boolean }) {
   const user = useUser()
   const { data: profile } = useMyProfile()
   const theme = useTheme()
@@ -39,25 +41,27 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
   const name = profile?.full_name.trim() || 'You'
   const { pathname } = useLocation()
   const urls = useAvatarUrls([profile?.avatar_path])
+  const avatar = (
+    <UserAvatar userId={user.id} name={name} src={profile ? avatarSrc(profile, urls.data) : null} />
+  )
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto rounded-full p-1',
-            showName && 'w-full justify-start gap-3 rounded-lg p-2',
-          )}
-          aria-label={showName ? `${name}, account menu` : 'Account menu'}
-        >
-          <UserAvatar
-            userId={user.id}
-            name={name}
-            src={profile ? avatarSrc(profile, urls.data) : null}
-          />
-          {showName && <span className="min-w-0 truncate text-sm font-semibold">{name}</span>}
-        </Button>
+        {rail === undefined ? (
+          <Button variant="ghost" className="h-auto rounded-full p-1" aria-label="Account menu">
+            {avatar}
+          </Button>
+        ) : (
+          <button
+            type="button"
+            aria-label={`${name}, account menu`}
+            className={cn(railRow, 'hover:bg-hover active:bg-pressed')}
+          >
+            <span className={railCell}>{avatar}</span>
+            <span className={railLabel(rail, 'pl-1 font-semibold')}>{name}</span>
+          </button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
@@ -74,7 +78,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
         <DropdownMenuRadioGroup
           value={theme.preference}
           onValueChange={(v) => {
-            if (isThemePreference(v)) theme.setPreference(v)
+            if (isThemePreference(v)) switchTheme(v)
           }}
         >
           {THEMES.map((t) => (

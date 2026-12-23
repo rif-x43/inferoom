@@ -1,7 +1,7 @@
 import { avatarTone, classroomInitials } from '@/lib/avatar'
 import { cn } from '@/lib/utils'
 
-/** Rounded square, so a classroom never looks like a person. Same tones as avatars. */
+/** Rounded square, so a classroom never looks like a person. Brighter tones than avatars. */
 export function ClassroomAvatar({
   id,
   name,
@@ -15,10 +15,10 @@ export function ClassroomAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-lg text-xs font-semibold text-foreground',
+        'grid size-8 shrink-0 place-items-center rounded-lg text-xs font-semibold text-(--classroom-ink)',
         className,
       )}
-      style={{ backgroundColor: `var(--avatar-${avatarTone(id)})` }}
+      style={{ backgroundColor: `var(--classroom-${avatarTone(id)})` }}
     >
       {classroomInitials(name)}
     </span>

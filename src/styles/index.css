@@ -133,6 +133,20 @@
   --avatar-plum: oklch(var(--avatar-l) var(--avatar-c) 325);
   --avatar-pink: oklch(var(--avatar-l) var(--avatar-c) 350);
 
+  /* Classroom tiles: the same hues, bright and saturated in both themes, dark initials.
+     The highest lightness and chroma that keeps every hue inside sRGB. */
+  --classroom-l: 0.76;
+  --classroom-c: 0.12;
+  --classroom-ink: oklch(0.2 0.04 275);
+  --classroom-green: oklch(var(--classroom-l) var(--classroom-c) 170);
+  --classroom-teal: oklch(var(--classroom-l) var(--classroom-c) 195);
+  --classroom-cyan: oklch(var(--classroom-l) var(--classroom-c) 220);
+  --classroom-blue: oklch(var(--classroom-l) var(--classroom-c) 245);
+  --classroom-indigo: oklch(var(--classroom-l) var(--classroom-c) 270);
+  --classroom-violet: oklch(var(--classroom-l) var(--classroom-c) 300);
+  --classroom-plum: oklch(var(--classroom-l) var(--classroom-c) 325);
+  --classroom-pink: oklch(var(--classroom-l) var(--classroom-c) 350);
+
   --tint-today: color-mix(in oklab, var(--accent) 8%, transparent);
   --tint-holiday: color-mix(in oklab, var(--foreground) 7%, transparent);
 
@@ -205,6 +219,11 @@
 
   --spacing-page: var(--page-x);
   --spacing-control: var(--control-h);
+  /* Sidebar: icons keep one x in the rail and the full sidebar, so only labels move. */
+  --spacing-rail-pad: calc((4rem - var(--control-h)) / 2);
+  /* The 28 px mark centred in a control; the lockup button is that plus the wordmark. */
+  --spacing-logo-pad: calc((var(--control-h) - 1.75rem) / 2);
+  --spacing-lockup: calc(var(--control-h) + 7rem);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -293,6 +312,13 @@
   :lang(bn) {
     line-height: 1.7;
   }
+}
+
+/* Theme switch (lib/theme.ts): a circle grows from the logo; no crossfade underneath. */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

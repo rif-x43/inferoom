@@ -1,10 +1,18 @@
-import { ChevronRight, Plus, Ticket } from 'lucide-react'
+import { ArrowDownUp, ChevronRight, Plus, Ticket } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useUser } from '@/features/auth/hooks/useAuth'
@@ -21,6 +29,13 @@ import {
   type Occurrence,
 } from '@/features/calendar/model'
 import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
+import {
+  classroomsOpenedAt,
+  isClassroomSort,
+  saveClassroomSort,
+  savedClassroomSort,
+  type ClassroomSort,
+} from '@/layouts/shellState'
 import { isOnboarded } from '@/features/onboarding/onboarding'
 import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
@@ -30,6 +45,23 @@ import { cn } from '@/lib/utils'
 
 /** The list's one-line "next class" uses the device zone: one request covers every classroom. */
 const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+const SORTS: { value: ClassroomSort; label: string }[] = [
+  { value: 'joined', label: 'Recently joined' },
+  { value: 'opened', label: 'Recently opened' },
+  { value: 'name', label: 'Name' },
+]
+
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+function sortClassrooms(classrooms: MyClassroom[], sort: ClassroomSort) {
+  // The list arrives newest-joined first.
+  if (sort === 'joined') return classrooms
+  if (sort === 'name') return classrooms.toSorted((a, b) => byName.compare(a.name, b.name))
+  // Opened on this device; never-opened ones keep joined order after them.
+  const opened = classroomsOpenedAt()
+  return classrooms.toSorted((a, b) => (opened[b.id] ?? 0) - (opened[a.id] ?? 0))
+}
 
 /** Home after sign-in: every classroom I'm in, with create and join. */
 export function ClassroomsPage() {
@@ -104,6 +136,8 @@ function ListSkeleton() {
 }
 
 function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
+  const [sort, setSort] = useState(savedClassroomSort)
+  const sorted = useMemo(() => sortClassrooms(classrooms, sort), [classrooms, sort])
   const now = useZonedNow(DEVICE_TZ)
   const sections = useMySections()
   const today = useCalendarRange(
@@ -114,17 +148,43 @@ function ClassroomList({ classrooms }: { classrooms: MyClassroom[] }) {
   )
 
   return (
-    <ul className="divide-y border-y" aria-label="Your classrooms">
-      {classrooms.map((c) => (
-        <ClassroomRow
-          key={c.id}
-          classroom={c}
-          section={sections.data?.[c.id]}
-          today={today.data?.filter((o) => o.classroomId === c.id)}
-          nowMinutes={now.minutes}
-        />
-      ))}
-    </ul>
+    <div className="space-y-3">
+      {classrooms.length > 1 && (
+        <div className="flex justify-end">
+          <Select
+            value={sort}
+            onValueChange={(v) => {
+              if (!isClassroomSort(v)) return
+              setSort(v)
+              saveClassroomSort(v)
+            }}
+          >
+            <SelectTrigger aria-label="Sort classrooms">
+              <ArrowDownUp aria-hidden="true" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {SORTS.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      <ul className="divide-y border-y" aria-label="Your classrooms">
+        {sorted.map((c) => (
+          <ClassroomRow
+            key={c.id}
+            classroom={c}
+            section={sections.data?.[c.id]}
+            today={today.data?.filter((o) => o.classroomId === c.id)}
+            nowMinutes={now.minutes}
+          />
+        ))}
+      </ul>
+    </div>
   )
 }
 

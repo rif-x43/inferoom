@@ -80,7 +80,12 @@ export function AppShell() {
         onOpenPalette={openPalette}
       />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <MobileTopBar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
+        <MobileTopBar
+          classrooms={classrooms}
+          current={current}
+          inClassroom={routeClassroomId !== undefined}
+          onOpenPalette={openPalette}
+        />
         <OfflineBanner />
         <main
           id="main"
