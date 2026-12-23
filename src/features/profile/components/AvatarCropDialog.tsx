@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils'
 const VIEW = 256
 const OUT = 256
 const MAX_ZOOM = 3
+/** In px, not rem: the crop maths is in px, so a larger root font must not grow the box. */
+const BOX = { width: VIEW, height: VIEW }
 /** Aim for ~20-30 KB; the bucket refuses anything over 100 KB. */
 const TARGET_BYTES = 40_000
 
@@ -90,13 +92,23 @@ function Cropper({
     }
     img.src = url
     return () => {
+      // Detach first: revoking the URL makes a load still in flight fail, and that stale
+      // error must not mark the file as unreadable (StrictMode runs this effect twice).
+      img.onload = null
+      img.onerror = null
       URL.revokeObjectURL(url)
     }
   }, [file])
 
   if (failed)
-    return <p className="text-sm text-destructive">That file isn't an image we can open.</p>
-  if (!image) return <div className={cn('mx-auto size-64 animate-pulse bg-muted', rounded)} />
+    return (
+      <p className="text-sm text-destructive">
+        {/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
+          ? "HEIC photos can't be opened here. Pick a JPG or PNG, or change your camera to save JPG."
+          : "That file isn't an image we can open. Try a JPG or PNG."}
+      </p>
+    )
+  if (!image) return <div className={cn('mx-auto animate-pulse bg-muted', rounded)} style={BOX} />
 
   // "cover" scale fills the square; zoom multiplies it.
   const scale = Math.max(VIEW / image.naturalWidth, VIEW / image.naturalHeight) * zoom
@@ -155,13 +167,14 @@ function Cropper({
     <div className="space-y-5">
       <div
         className={cn(
-          'relative mx-auto size-64 cursor-grab touch-none overflow-hidden bg-muted select-none active:cursor-grabbing',
+          'relative mx-auto cursor-grab touch-none overflow-hidden bg-muted select-none active:cursor-grabbing',
           rounded,
         )}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        style={BOX}
       >
         <img
           src={image.src}
