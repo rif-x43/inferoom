@@ -5,6 +5,7 @@ import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
 import { lastClassroomId, rememberClassroom, toggleSidebar } from '@/layouts/shellState'
 import { Sidebar } from '@/layouts/Sidebar'
+import { cn } from '@/lib/utils'
 
 // cmdk loads on first open, not with the app.
 const CommandPalette = lazy(() => import('@/layouts/CommandPalette'))
@@ -19,13 +20,14 @@ export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [paletteLoaded, setPaletteLoaded] = useState(false)
 
-  const onRoute = classrooms?.find((c) => c.id === routeClassroomId)
-  // On Home, Routine and Calendar point at the classroom you used last.
-  const current = onRoute ?? classrooms?.find((c) => c.id === lastClassroomId()) ?? classrooms?.[0]
+  // Classroom chrome (switcher, tabs, bottom nav) only appears inside a classroom.
+  const current = classrooms?.find((c) => c.id === routeClassroomId)
+  // The palette still offers the last classroom's pages from the classroom list.
+  const recent = current ?? classrooms?.find((c) => c.id === lastClassroomId())
 
   useEffect(() => {
-    if (onRoute) rememberClassroom(onRoute.id)
-  }, [onRoute])
+    if (current) rememberClassroom(current.id)
+  }, [current])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -53,10 +55,20 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
+      <Sidebar
+        classrooms={classrooms}
+        current={current}
+        inClassroom={routeClassroomId !== undefined}
+        onOpenPalette={openPalette}
+      />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <MobileTopBar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
-        <main className="flex-1 pr-safe pb-[calc(4.5rem+env(safe-area-inset-bottom))] pl-safe md:pb-0">
+        <main
+          className={cn(
+            'flex-1 pr-safe pl-safe md:pb-0',
+            current ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'pb-safe',
+          )}
+        >
           <Outlet />
         </main>
         {current && <BottomNav classroom={current} />}
@@ -67,7 +79,7 @@ export function AppShell() {
             open={paletteOpen}
             onOpenChange={setPaletteOpen}
             classrooms={classrooms ?? []}
-            current={current}
+            current={recent}
           />
         </Suspense>
       )}

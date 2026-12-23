@@ -38,7 +38,8 @@ export const router = createBrowserRouter([
               {
                 index: true,
                 lazy: async () => ({
-                  Component: (await import('@/features/today/components/TodayPage')).TodayPage,
+                  Component: (await import('@/features/classrooms/components/ClassroomsPage'))
+                    .ClassroomsPage,
                 }),
               },
               {
@@ -57,6 +58,13 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/dashboard/components/DashboardPage'))
+                        .DashboardPage,
+                    }),
+                  },
+                  {
+                    path: 'calendar',
                     lazy: async () => ({
                       Component: (await import('@/features/calendar/components/CalendarPage'))
                         .CalendarPage,

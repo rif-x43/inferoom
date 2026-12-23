@@ -1,5 +1,5 @@
 import { Command } from 'cmdk'
-import { House, Monitor, Moon, Plus, Sun } from 'lucide-react'
+import { LayoutGrid, Monitor, Moon, Plus, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
@@ -55,13 +55,13 @@ export default function CommandPalette({ open, onOpenChange, classrooms, current
             </Command.Empty>
             <Command.Group heading="Go to" className={groupClass}>
               {item(
-                'Today',
+                'Classrooms',
                 go('/'),
                 <>
-                  <House />
-                  Today
+                  <LayoutGrid />
+                  Classrooms
                 </>,
-                ['home', 'dashboard'],
+                ['home', 'all', 'list'],
               )}
               {current &&
                 classroomItems(current).map((n) =>
@@ -95,7 +95,7 @@ export default function CommandPalette({ open, onOpenChange, classrooms, current
               <Command.Group heading="Create" className={groupClass}>
                 {item(
                   'New event',
-                  go(`/c/${current.id}?new=event`),
+                  go(`/c/${current.id}/calendar?new=event`),
                   <>
                     <Plus />
                     New event
