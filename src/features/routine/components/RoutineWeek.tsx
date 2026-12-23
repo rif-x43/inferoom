@@ -250,6 +250,15 @@ function Block({
   const detail = [o.room, o.sectionName].filter(Boolean).join(' · ')
   // Parallel lanes are narrow: only lab-length blocks have room for the room.
   const long = (o.end ?? 0) - (o.start ?? 0) >= 90
+  // The visible text names the button; screen readers also hear what didn't fit.
+  const roomShown = compact ? !status && long : !status
+  const spoken = [
+    o.change ? changeLabel(o.change) : null,
+    examTitle && o.change ? examTitle : null,
+    !roomShown ? o.room : null,
+    !compact && status ? o.sectionName : null,
+    o.start !== null && o.end !== null ? formatSpan(o.start, o.end) : null,
+  ].filter(Boolean)
 
   return (
     <button
@@ -264,16 +273,6 @@ function Block({
         struck && 'opacity-55',
       )}
       style={style}
-      aria-label={[
-        label,
-        examTitle,
-        o.room,
-        o.sectionName,
-        o.start !== null && o.end !== null ? formatSpan(o.start, o.end) : null,
-        o.change && changeLabel(o.change),
-      ]
-        .filter(Boolean)
-        .join(', ')}
     >
       <span
         className={cn(
@@ -306,6 +305,7 @@ function Block({
           )}
         </>
       )}
+      {spoken.length > 0 && <span className="sr-only">, {spoken.join(', ')}</span>}
     </button>
   )
 }

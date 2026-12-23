@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type PageHeaderProps = {
@@ -12,6 +12,14 @@ type PageHeaderProps = {
 
 /** The page's only big text. Never stack a second large heading under it. */
 export function PageHeader({ title, context, actions, className }: PageHeaderProps) {
+  // The tab and history name the page, which also tells screen readers where they landed.
+  useEffect(() => {
+    document.title = `${title} · Inferoom`
+    return () => {
+      document.title = 'Inferoom'
+    }
+  }, [title])
+
   return (
     <header
       className={cn(
