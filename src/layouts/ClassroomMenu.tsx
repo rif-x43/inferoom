@@ -1,4 +1,4 @@
-import { ChevronRight, Settings, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, Settings, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ClassroomAvatar } from '@/components/ClassroomAvatar'
@@ -7,7 +7,7 @@ import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { LeaveClassroomButton } from '@/features/classrooms/components/LeaveClassroomButton'
 import { useMySections } from '@/features/classrooms/hooks/useClassrooms'
 import { sectionLabel } from '@/features/routine/model'
-import { roleLabel } from '@/lib/roles'
+import { canModerate, roleLabel } from '@/lib/roles'
 
 type MenuProps = {
   classroom: MyClassroom
@@ -47,6 +47,11 @@ export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
         <MenuLink to={`/c/${classroom.id}/members`} icon={Users} onClick={onNavigate}>
           Members
         </MenuLink>
+        {canModerate(classroom.role) && (
+          <MenuLink to={`/c/${classroom.id}/courses`} icon={BookOpen} onClick={onNavigate}>
+            Courses & Sections
+          </MenuLink>
+        )}
         {classroom.role === 'admin' && (
           <MenuLink to={`/c/${classroom.id}/settings`} icon={Settings} onClick={onNavigate}>
             Settings and invites

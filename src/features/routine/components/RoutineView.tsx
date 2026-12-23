@@ -12,11 +12,10 @@ import type { Occurrence } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
-import { SemesterDialog } from '@/features/routine/components/SemesterDialog'
 import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
-import { periodAnchorOf, semesterOf, workingDaysOf } from '@/features/routine/model'
+import { periodAnchorOf, workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
-import { addDays, formatDate, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
+import { addDays, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
 
 export type RoutineViewMode = 'day' | 'week'
@@ -69,7 +68,6 @@ export function RoutineView({
     open: false,
     draft: null,
   })
-  const [semesterOpen, setSemesterOpen] = useState(false)
 
   // Day view steps a day at a time, week view a week; T is today in both.
   const step = view === 'day' ? 1 : 7
@@ -94,7 +92,6 @@ export function RoutineView({
     },
   })
   const allSlots = schedule.routine_slots
-  const semester = semesterOf(allSlots)
 
   if (allSlots.length === 0 && !(editable && schedule.courses.length > 0)) {
     return editable ? (
@@ -238,18 +235,9 @@ export function RoutineView({
         />
       )}
 
-      {editable && semester && (
+      {editable && view === 'week' && (
         <p className="text-sm text-muted-foreground">
-          Semester {formatDate(semester.from)} – {formatDate(semester.to)} ·{' '}
-          <Button
-            variant="link"
-            onClick={() => {
-              setSemesterOpen(true)
-            }}
-          >
-            Edit dates
-          </Button>
-          {view === 'week' && ' · Tap an empty time to add a class, or a class to edit it.'}
+          Tap an empty time to add a class, or a class to edit it.
         </p>
       )}
 
@@ -262,14 +250,6 @@ export function RoutineView({
           setSlotDialog((d) => ({ ...d, open }))
         }}
       />
-      {semester && (
-        <SemesterDialog
-          classroomId={classroomId}
-          semester={semester}
-          open={semesterOpen}
-          onOpenChange={setSemesterOpen}
-        />
-      )}
     </div>
   )
 }
