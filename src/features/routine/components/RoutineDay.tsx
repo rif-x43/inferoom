@@ -1,3 +1,4 @@
+import { DayHeading } from '@/components/DayHeading'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
@@ -151,16 +152,6 @@ export function RoutineDay({
           />
         )}
       </section>
-    </div>
-  )
-}
-
-/** The day's load as a title ('4 classes, 1 quiz') over when it runs. */
-function DayHeading({ title, subtitle }: { title: string; subtitle: string | null }) {
-  return (
-    <div>
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      {subtitle && <p className="text-sm text-muted-foreground tabular-nums">{subtitle}</p>}
     </div>
   )
 }
