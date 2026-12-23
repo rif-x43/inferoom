@@ -14,7 +14,8 @@ import { formatDate } from '@/lib/time'
 export type MemberProfile = {
   userId: string
   name: string
-  avatarUrl: string | null
+  /** null = no photo, undefined = its URL is still loading. */
+  avatarUrl: string | null | undefined
   bio: string | null
   role: ClassroomRole
   /** 'Section A' or 'Lab group A1'. */
