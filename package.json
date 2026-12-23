@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
     "check:colors": "node scripts/check-colors.mjs",
-    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts",
+    "seed:test": "supabase db query --remote -f supabase/seed/test-classroom.sql"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-bengali": "^5.3.1",
