@@ -14,3 +14,13 @@ export function initials(name: string) {
   const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : ''
   return (first + last).toUpperCase()
 }
+
+/** "Inference 54A" → "I5", "Test" → "T". */
+export function classroomInitials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words
+    .slice(0, 2)
+    .map((w) => w[0] ?? '')
+    .join('')
+    .toUpperCase()
+}
