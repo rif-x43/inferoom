@@ -198,7 +198,7 @@ const PAIRS = [
   ['destructive-foreground', 'destructive'],
 ]
 const COURSES = Object.keys(shared)
-  .filter((k) => k.startsWith('--course-') && /oklch/.test(shared[k]))
+  .filter((k) => k.startsWith('--course-') && !k.endsWith('-fill') && /oklch/.test(shared[k]))
   .map((k) => k.slice(9))
 const AVATARS = COURSES.map((c) => `avatar-${c}`)
 const CLASSROOMS = COURSES.map((c) => `classroom-${c}`)
@@ -259,6 +259,19 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     avatarWorst = Math.min(avatarWorst, ratio)
     if (ratio < AA) failures.push(`${theme}: initials on ${name} are ${fmt(ratio)}:1`)
   }
+  // Routine week blocks: dark text on a solid fill.
+  let fillWorst = Infinity
+  for (const name of [
+    ...COURSES.map((c) => `course-${c}-fill`),
+    'section-1-fill',
+    'section-2-fill',
+  ]) {
+    const c = color(name)
+    if (!c.inGamut) failures.push(`${theme}: ${name} is outside sRGB`)
+    const ratio = contrast(color('on-fill'), c)
+    fillWorst = Math.min(fillWorst, ratio)
+    if (ratio < AA) failures.push(`${theme}: text on ${name} is ${fmt(ratio)}:1`)
+  }
   let classroomWorst = Infinity
   for (const name of CLASSROOMS) {
     const c = color(name)
@@ -305,7 +318,7 @@ for (const [theme, vars] of Object.entries(THEMES)) {
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1. Classroom initials: worst ${fmt(classroomWorst)}:1.`,
+    `Markers against the page and cards (needs 3:1). Avatar initials: worst ${fmt(avatarWorst)}:1. Classroom initials: worst ${fmt(classroomWorst)}:1. Routine fills: worst ${fmt(fillWorst)}:1.`,
     '',
     '| Marker | Colour | Worst ratio | 3:1 |',
     '| --- | --- | --- | --- |',

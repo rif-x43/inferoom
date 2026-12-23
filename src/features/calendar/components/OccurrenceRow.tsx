@@ -22,12 +22,17 @@ type OccurrenceRowProps = {
   exam?: Occurrence
   /** Time, name and room only; the rest is a tap away (the dashboard's details dialog). */
   brief?: boolean
+  /** With brief: keep the course code under the name (the routine's day view). */
+  withCode?: boolean
+  /** Overrides the course-coloured rule, e.g. a compared group's tone. */
+  markerClass?: string
   onClick?: () => void
 }
 
 const kindLabel: Partial<Record<Occurrence['kind'], string>> = {
   exam: 'Exam',
   event: 'Event',
+  deadline: 'Due',
 }
 
 /** A class, exam or event on one day: time, course rule, title, room and what changed. */
@@ -37,6 +42,8 @@ export function OccurrenceRow({
   context,
   exam,
   brief = false,
+  withCode = false,
+  markerClass,
   onClick,
 }: OccurrenceRowProps) {
   const struck = isStruck(o)
@@ -46,11 +53,12 @@ export function OccurrenceRow({
   const past = nowMinutes !== null && end <= nowMinutes
 
   const marker =
-    o.kind === 'exam' || exam
+    markerClass ??
+    (o.kind === 'exam' || exam
       ? 'bg-status-exam'
       : o.course
         ? courseColorClasses[o.course.color].rule
-        : 'bg-border-strong'
+        : 'bg-border-strong')
 
   const meta = [
     current && (
@@ -58,7 +66,7 @@ export function OccurrenceRow({
         Now · {formatDuration(end - nowMinutes)} left
       </span>
     ),
-    ...(brief ? [] : [context, o.course?.code, o.sectionName, o.teacher]),
+    ...(brief ? [withCode && o.course?.code] : [context, o.course?.code, o.sectionName, o.teacher]),
   ].filter(Boolean)
   const changeNote = brief ? null : o.changeNote
   const notes = brief ? null : o.notes

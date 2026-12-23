@@ -124,6 +124,23 @@
   --course-plum: oklch(var(--course-l) var(--course-c) 325);
   --course-pink: oklch(var(--course-l) var(--course-c) 350);
 
+  /* Week-grid fills: the same hues, bright and saturated, under dark text in both
+     themes (9:1 or better). Blue, indigo and violet take the most chroma sRGB holds
+     at this lightness. Two section tones for comparing two groups side by side. */
+  --fill-l: 0.8;
+  --fill-c: 0.13;
+  --course-green-fill: oklch(var(--fill-l) var(--fill-c) 170);
+  --course-teal-fill: oklch(var(--fill-l) var(--fill-c) 195);
+  --course-cyan-fill: oklch(var(--fill-l) var(--fill-c) 220);
+  --course-blue-fill: oklch(var(--fill-l) 0.105 245);
+  --course-indigo-fill: oklch(var(--fill-l) 0.098 270);
+  --course-violet-fill: oklch(var(--fill-l) 0.115 300);
+  --course-plum-fill: oklch(var(--fill-l) var(--fill-c) 325);
+  --course-pink-fill: oklch(var(--fill-l) var(--fill-c) 350);
+  --section-1-fill: oklch(var(--fill-l) var(--fill-c) 200);
+  --section-2-fill: oklch(var(--fill-l) var(--fill-c) 330);
+  --on-fill: oklch(0.2 0.03 275);
+
   --avatar-green: oklch(var(--avatar-l) var(--avatar-c) 170);
   --avatar-teal: oklch(var(--avatar-l) var(--avatar-c) 195);
   --avatar-cyan: oklch(var(--avatar-l) var(--avatar-c) 220);
@@ -269,6 +286,17 @@
   --color-course-violet: var(--course-violet);
   --color-course-plum: var(--course-plum);
   --color-course-pink: var(--course-pink);
+  --color-course-green-fill: var(--course-green-fill);
+  --color-course-teal-fill: var(--course-teal-fill);
+  --color-course-cyan-fill: var(--course-cyan-fill);
+  --color-course-blue-fill: var(--course-blue-fill);
+  --color-course-indigo-fill: var(--course-indigo-fill);
+  --color-course-violet-fill: var(--course-violet-fill);
+  --color-course-plum-fill: var(--course-plum-fill);
+  --color-course-pink-fill: var(--course-pink-fill);
+  --color-section-1-fill: var(--section-1-fill);
+  --color-section-2-fill: var(--section-2-fill);
+  --color-on-fill: var(--on-fill);
 
   --shadow-overlay: var(--shadow-overlay);
 }

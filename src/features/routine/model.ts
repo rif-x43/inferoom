@@ -41,7 +41,7 @@ type CourseClasses = {
   block: string
   rule: string
   dot: string
-  /** A stronger tint with no border, for small blocks in the week grid. */
+  /** A bright solid fill with dark text, for small blocks in the week grid. */
   fill: string
 }
 
@@ -51,49 +51,49 @@ const slotClasses: Record<CourseSlot, CourseClasses> = {
     block: 'border-course-green/40 bg-course-green/15 text-foreground',
     rule: 'bg-course-green',
     dot: 'bg-course-green',
-    fill: 'bg-course-green/30',
+    fill: 'bg-course-green-fill text-on-fill',
   },
   teal: {
     block: 'border-course-teal/40 bg-course-teal/15 text-foreground',
     rule: 'bg-course-teal',
     dot: 'bg-course-teal',
-    fill: 'bg-course-teal/30',
+    fill: 'bg-course-teal-fill text-on-fill',
   },
   cyan: {
     block: 'border-course-cyan/40 bg-course-cyan/15 text-foreground',
     rule: 'bg-course-cyan',
     dot: 'bg-course-cyan',
-    fill: 'bg-course-cyan/30',
+    fill: 'bg-course-cyan-fill text-on-fill',
   },
   blue: {
     block: 'border-course-blue/40 bg-course-blue/15 text-foreground',
     rule: 'bg-course-blue',
     dot: 'bg-course-blue',
-    fill: 'bg-course-blue/30',
+    fill: 'bg-course-blue-fill text-on-fill',
   },
   indigo: {
     block: 'border-course-indigo/40 bg-course-indigo/15 text-foreground',
     rule: 'bg-course-indigo',
     dot: 'bg-course-indigo',
-    fill: 'bg-course-indigo/30',
+    fill: 'bg-course-indigo-fill text-on-fill',
   },
   violet: {
     block: 'border-course-violet/40 bg-course-violet/15 text-foreground',
     rule: 'bg-course-violet',
     dot: 'bg-course-violet',
-    fill: 'bg-course-violet/30',
+    fill: 'bg-course-violet-fill text-on-fill',
   },
   plum: {
     block: 'border-course-plum/40 bg-course-plum/15 text-foreground',
     rule: 'bg-course-plum',
     dot: 'bg-course-plum',
-    fill: 'bg-course-plum/30',
+    fill: 'bg-course-plum-fill text-on-fill',
   },
   pink: {
     block: 'border-course-pink/40 bg-course-pink/15 text-foreground',
     rule: 'bg-course-pink',
     dot: 'bg-course-pink',
-    fill: 'bg-course-pink/30',
+    fill: 'bg-course-pink-fill text-on-fill',
   },
 }
 
@@ -175,3 +175,11 @@ export function workingDaysOf(slots: ScheduleSlot[]) {
 export function periodAnchorOf(slots: ScheduleSlot[]) {
   return slots.length > 0 ? Math.min(...slots.map((s) => toMinutes(s.start_time))) : 8 * 60
 }
+
+/** Fills for the two groups being compared (filter with two picks), in pick order. */
+export const sectionFills = [
+  'bg-section-1-fill text-on-fill',
+  'bg-section-2-fill text-on-fill',
+] as const
+/** The same tones as a row's course rule. */
+export const sectionRules = ['bg-section-1-fill', 'bg-section-2-fill'] as const

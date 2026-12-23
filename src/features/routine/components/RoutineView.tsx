@@ -29,6 +29,8 @@ type RoutineViewProps = {
   schedule: Schedule
   /** Sections whose classes show (whole-batch classes always do); null shows everything. */
   visibleSections: ReadonlySet<string> | null
+  /** Comparing two groups: which group's tone a class takes (null = shared, neutral). */
+  groupTone?: (o: Occurrence) => number | null
   /** The section filter control, shown in the toolbar when the classroom has sections. */
   filterControl?: ReactNode
   editable: boolean
@@ -44,6 +46,7 @@ export function RoutineView({
   classroomId,
   schedule,
   visibleSections,
+  groupTone,
   filterControl,
   editable,
   view,
@@ -58,12 +61,6 @@ export function RoutineView({
   const weekEnd = addDays(weekStart, 6)
   // One fetch for every section; the filter only hides rows, so switching it is instant.
   const week = useCalendarRange([classroomId], weekStart, weekEnd, 'all')
-  const upcoming = useCalendarRange(
-    view === 'day' ? [classroomId] : [],
-    now.date,
-    addDays(now.date, 13),
-    'all',
-  )
   const shows = (o: Occurrence) =>
     visibleSections === null || o.sectionId === null || visibleSections.has(o.sectionId)
 
@@ -169,7 +166,7 @@ export function RoutineView({
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground"
+              className="text-muted-foreground max-sm:size-8"
               aria-label="Add class"
               onClick={() => {
                 setSlotDialog({
@@ -201,10 +198,9 @@ export function RoutineView({
           date={date}
           dates={dates}
           occurrences={occurrences}
-          upcoming={upcoming.data?.filter(shows)}
           today={now}
           onSelectDate={goTo}
-          onOpen={editable ? openSlot : undefined}
+          groupTone={groupTone}
         />
       ) : (
         <RoutineWeek
@@ -213,6 +209,7 @@ export function RoutineView({
           today={now}
           period={schedule.routine_period}
           anchor={periodAnchorOf(allSlots)}
+          groupTone={groupTone}
           onOpen={openSlot}
           onAdd={
             editable
