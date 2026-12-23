@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { isRouteErrorResponse, Link, useLocation, useRouteError } from 'react-router'
+import { firstAttempt, isChunkLoadError, reloadToLatest } from '@/app/staleChunk'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { reportProblemUrl } from '@/lib/contact'
@@ -7,8 +9,12 @@ import { reportProblemUrl } from '@/lib/contact'
 export function RouteError() {
   const error = useRouteError()
   const { pathname } = useLocation()
-  const chunkFailed =
-    error instanceof TypeError && /dynamically imported module/i.test(error.message)
+  const chunkFailed = isChunkLoadError(error)
+
+  // A deploy replaced the screen's file: move to the new version without asking, once.
+  useEffect(() => {
+    if (isChunkLoadError(error) && firstAttempt(error)) void reloadToLatest(error)
+  }, [error])
 
   const message = chunkFailed
     ? 'A newer version of Inferoom is available. Reload to continue.'
@@ -22,7 +28,8 @@ export function RouteError() {
         title={chunkFailed ? 'Update available' : 'Something went wrong'}
         message={message}
         onRetry={() => {
-          window.location.reload()
+          if (isChunkLoadError(error)) void reloadToLatest(error)
+          else window.location.reload()
         }}
         action={
           <>
