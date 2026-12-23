@@ -591,6 +591,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_deletion_blockers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          classroom_id: string
+          name: string
+        }[]
+      }
       calendar_range: {
         Args: {
           p_classroom_ids: string[]
@@ -738,6 +745,13 @@ export type Database = {
         Returns: undefined
       }
       shares_classroom_with: { Args: { p_user_id: string }; Returns: boolean }
+      sole_admin_classrooms: {
+        Args: { p_user: string }
+        Returns: {
+          classroom_id: string
+          name: string
+        }[]
+      }
     }
     Enums: {
       calendar_event_kind: "class" | "exam" | "deadline" | "event" | "holiday"

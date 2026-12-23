@@ -3,6 +3,7 @@ import { useRef, useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeader } from '@/components/SectionHeader'
+import { DeleteAccountDialog } from '@/features/profile/components/DeleteAccountDialog'
 import { ErrorState } from '@/components/states/ErrorState'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
@@ -165,6 +166,9 @@ function ProfileForm({
         <p className="mt-2 text-xs text-muted-foreground">
           Only you see your email. Classmates see your name, photo and bio.
         </p>
+        <div className="mt-6">
+          <DeleteAccountDialog />
+        </div>
       </section>
     </div>
   )
