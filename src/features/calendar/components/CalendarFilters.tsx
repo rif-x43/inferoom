@@ -1,20 +1,10 @@
 import { ListFilter, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { FilterMenu } from '@/components/FilterMenu'
+import { DropdownMenuRadioItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
 import type { CalendarFilter } from '@/features/calendar/model'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
 import { sectionLabel, sortSections } from '@/features/routine/model'
-import { cn } from '@/lib/utils'
 
 const KIND_OPTIONS = [
   { value: 'all', label: 'Everything' },
@@ -23,49 +13,6 @@ const KIND_OPTIONS = [
   { value: 'changes', label: 'Changes' },
   { value: 'events', label: 'Events' },
 ] as const satisfies readonly { value: CalendarFilter; label: string }[]
-
-/** An icon that opens a pick-one menu; indigo while it filters something out. */
-function FilterMenu({
-  icon,
-  label,
-  heading,
-  active,
-  value,
-  onChange,
-  children,
-}: {
-  icon: ReactNode
-  /** What the button does, with the current choice: "Show: Exams". */
-  label: string
-  heading: string
-  active: boolean
-  value: string
-  onChange: (value: string) => void
-  children: ReactNode
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(active ? 'bg-hover text-accent' : 'text-muted-foreground')}
-          aria-label={label}
-        >
-          {icon}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-          {heading}
-        </DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-          {children}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
 /** What the month grid shows: everything, or only exams, deadlines, changes or events. */
 export function KindFilter({

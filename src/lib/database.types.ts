@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          author_id: string | null
+          body: string | null
+          category: Database["public"]["Enums"]["announcement_category"]
+          classroom_id: string
+          created_at: string
+          id: string
+          pinned_at: string | null
+          section_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body?: string | null
+          category?: Database["public"]["Enums"]["announcement_category"]
+          classroom_id: string
+          created_at?: string
+          id?: string
+          pinned_at?: string | null
+          section_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string | null
+          category?: Database["public"]["Enums"]["announcement_category"]
+          classroom_id?: string
+          created_at?: string
+          id?: string
+          pinned_at?: string | null
+          section_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_classroom_id_section_id_fkey"
+            columns: ["classroom_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["classroom_id", "id"]
+          },
+        ]
+      }
       calendar_events: {
         Row: {
           all_day: boolean
@@ -721,6 +783,7 @@ export type Database = {
           role: Database["public"]["Enums"]["classroom_role"]
         }[]
       }
+      my_section_scope: { Args: { p_classroom_id: string }; Returns: string[] }
       normalize_invite_code: { Args: { p_code: string }; Returns: string }
       preview_invite: {
         Args: { p_code: string }
@@ -782,6 +845,7 @@ export type Database = {
       }
     }
     Enums: {
+      announcement_category: "general" | "class" | "exam" | "urgent"
       calendar_event_kind: "class" | "exam" | "deadline" | "event" | "holiday"
       calendar_event_status: "scheduled" | "tentative" | "cancelled"
       calendar_item_type: "routine" | "event"
@@ -935,6 +999,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      announcement_category: ["general", "class", "exam", "urgent"],
       calendar_event_kind: ["class", "exam", "deadline", "event", "holiday"],
       calendar_event_status: ["scheduled", "tentative", "cancelled"],
       calendar_item_type: ["routine", "event"],

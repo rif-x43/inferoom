@@ -208,3 +208,34 @@ export function addMonths(month: string, months: number) {
   const d = new Date(Date.UTC(y, m - 1 + months, 1))
   return d.toISOString().slice(0, 7)
 }
+
+/**
+ * When something was posted, relative to now: 'Just now', '5 min ago', '3 h ago',
+ * 'Yesterday', 'Mon', then '12 Dec' (with the year once it isn't this year).
+ */
+export function formatPosted(iso: string, now: Date = new Date()) {
+  const then = new Date(iso)
+  const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000)
+  if (minutes < 1) return 'Just now'
+  if (minutes < 60) return `${String(minutes)} min ago`
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000)
+  if (days === 0) return `${String(Math.floor(minutes / 60))} h ago`
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(then)
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: then.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  }).format(then)
+}
+
+/** '2026-12-24T09:30:00Z' -> 'December 24, 3:30 PM' in the device's time zone. */
+export function formatPostedFull(iso: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(iso))
+}
