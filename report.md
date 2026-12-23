@@ -464,3 +464,186 @@ Problems hit along the way, and what was done about each.
 - **Realtime (free tier: 200 concurrent connections, 2 million messages a month).** Each calendar change sends one message to each open calendar in that classroom. A batch of about 60 with a few hundred changes a month stays far below the limits. Concurrent connections matter more: each open calendar tab is one.
 - **`calendar_range` is capped at 62 days and 50 classrooms** per call, so one request can't get expensive.
 - Phase 0 flags still apply: custom SMTP before launch, the project pauses after about 7 days of inactivity, `VITE_SITE_URL` in Cloudflare Pages, and the Pages Functions limit of 100,000 requests a day.
+
+---
+
+# Phase B report
+
+Phase A (design system and shell) and Phase B (the screens people use every day) from the 22–23 Dec 2026 session. **This is the checkpoint: Phase C waits for your approval.**
+
+From this phase on, every branch went through a pull request. Feature PRs were squash-merged after Prettier, full ESLint, `tsc -b` and `npm run build` passed. PRs with migrations stay open for you.
+
+| PR  | Branch                 | State                     | What                                                                      |
+| --- | ---------------------- | ------------------------- | ------------------------------------------------------------------------- |
+| #1  | `chore/remove-cn`      | merged `4d3adf7`          | Removed the unused `cn` package                                           |
+| #2  | `db/week-and-semester` | **open, waiting for you** | Sunday week start, working days, stored semester dates                    |
+| #3  | `feat/design-system`   | merged `d801b04`          | Tokens, light theme, core components                                      |
+| #4  | `feat/app-shell`       | merged `95cfa43`          | Sidebar rail, bottom nav, classroom switcher, command palette             |
+| #5  | `feat/routine-views`   | merged `511c348`          | Routine Day and Week on `calendar_range`                                  |
+| #6  | `feat/calendar-month`  | merged `2437845`          | Calendar month grid, day panel, CR change dialog, event dialog            |
+| #7  | `feat/today`           | merged `b1bb3c6`          | Today home across all classrooms                                          |
+| #8  | `feat/profiles`        | **open, waiting for you** | Bio, avatar upload (crop → 256 px WebP), private student ID, member sheet |
+
+`db/calendar-realtime` is still unmerged (see Phase 1 § 6). `release` hasn't been touched.
+
+## What each screen does
+
+- **Today (`/`)**
+  - A "Now / Next" card with a progress bar, the room in large type and what comes after.
+  - Today's classes from every classroom, with status changes inline (struck room plus new room, Cancelled, +N min late) and CR notes.
+  - Exams in the next 14 days and deadlines in the next 7, with countdowns.
+  - The classroom list with Join and Create.
+- **Routine · Day:**
+  - A day strip and a one-line summary ("6 classes · 8:00–4:20 · Next 2201 in 12 min").
+  - Rows show the current class ("Now · N min left") and dim past ones.
+  - The desktop aside lists today's changes, the next exam and what's due this week.
+  - An empty day has a "next class day" button.
+- **Routine · Week:**
+  - A time grid with days as rows. It opens scrolled to now and shows a now line and pill.
+  - Today's row is tinted. Holidays show only their label. An exam inside its own course's class attaches to that class instead of taking its own lane.
+  - On phones it scrolls sideways with the day column pinned.
+- **Calendar · Month:**
+  - On desktop each cell shows up to 2 labels plus "+N more"; on phones, up to 3 dots.
+  - The header line gives the key data ("1 CT · 2 quizzes · 2 deadlines · 1 holiday").
+  - Filter chips (All, Exams, Deadlines, Changes, Events) and a section filter.
+  - The day panel is sticky beside the grid on wide screens and sits below it on narrow ones.
+  - Moderators tap a class to post Cancelled / Room change / Late (5–60 min) with a note, remove a change, or undo a move. "Add to calendar" creates exams, deadlines, events and holidays.
+- **Profiles (PR #8, not in the grid):**
+  - `/me` has avatar crop and upload, display name, a bio of up to 80 characters, an optional student ID and the email shown read-only.
+  - Tapping a member opens a profile sheet. The routine header reads "Admin · Section A · Change section".
+  - It can't be screenshotted until the migration is applied (without it, `/me` errors and the account menu shows "You").
+
+## Screenshot grid
+
+Captured from `main` at `b1bb3c6` on Wed 23 Dec around 1:35 PM, in the **Test** classroom, which holds seeded data covering:
+
+- a room change, a cancellation, a late class and a makeup;
+- two CTs and two quizzes;
+- two deadlines and a holiday.
+
+Each frame is an exact-width viewport (1440×900, 768×1024, 390×844), scaled down to fit. On Settings, the invite code, join link and the other member's name are blurred, because this repo is public.
+
+Capture artefacts, not app bugs:
+
+- **Scrollbars:** the Windows desktop scrollbar shows inside the frame and takes about 15 px from the phone width. Android uses overlay scrollbars.
+- **Digits:** some show colour fringes at 768, from ClearType under scaling.
+- **Image sizes** differ between the dark and light sets; the layout is the same.
+
+### Today (home) (`/`)
+
+| Width | Dark                                                                                                   | Light                                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 1440  | <img src="docs/screenshots/phase-b/today-1440-dark.jpg" width="440" alt="Today (home), 1440 px, dark"> | <img src="docs/screenshots/phase-b/today-1440-light.jpg" width="440" alt="Today (home), 1440 px, light"> |
+| 768   | <img src="docs/screenshots/phase-b/today-768-dark.jpg" width="300" alt="Today (home), 768 px, dark">   | <img src="docs/screenshots/phase-b/today-768-light.jpg" width="300" alt="Today (home), 768 px, light">   |
+| 390   | <img src="docs/screenshots/phase-b/today-390-dark.jpg" width="200" alt="Today (home), 390 px, dark">   | <img src="docs/screenshots/phase-b/today-390-light.jpg" width="200" alt="Today (home), 390 px, light">   |
+
+### Routine · Day (`/c/:id/routine?view=day`)
+
+| Width | Dark                                                                                                          | Light                                                                                                           |
+| ----- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1440  | <img src="docs/screenshots/phase-b/routine-day-1440-dark.jpg" width="440" alt="Routine · Day, 1440 px, dark"> | <img src="docs/screenshots/phase-b/routine-day-1440-light.jpg" width="440" alt="Routine · Day, 1440 px, light"> |
+| 768   | <img src="docs/screenshots/phase-b/routine-day-768-dark.jpg" width="300" alt="Routine · Day, 768 px, dark">   | <img src="docs/screenshots/phase-b/routine-day-768-light.jpg" width="300" alt="Routine · Day, 768 px, light">   |
+| 390   | <img src="docs/screenshots/phase-b/routine-day-390-dark.jpg" width="200" alt="Routine · Day, 390 px, dark">   | <img src="docs/screenshots/phase-b/routine-day-390-light.jpg" width="200" alt="Routine · Day, 390 px, light">   |
+
+### Routine · Week (`/c/:id/routine?view=week`)
+
+| Width | Dark                                                                                                            | Light                                                                                                             |
+| ----- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1440  | <img src="docs/screenshots/phase-b/routine-week-1440-dark.jpg" width="440" alt="Routine · Week, 1440 px, dark"> | <img src="docs/screenshots/phase-b/routine-week-1440-light.jpg" width="440" alt="Routine · Week, 1440 px, light"> |
+| 768   | <img src="docs/screenshots/phase-b/routine-week-768-dark.jpg" width="300" alt="Routine · Week, 768 px, dark">   | <img src="docs/screenshots/phase-b/routine-week-768-light.jpg" width="300" alt="Routine · Week, 768 px, light">   |
+| 390   | <img src="docs/screenshots/phase-b/routine-week-390-dark.jpg" width="200" alt="Routine · Week, 390 px, dark">   | <img src="docs/screenshots/phase-b/routine-week-390-light.jpg" width="200" alt="Routine · Week, 390 px, light">   |
+
+### Calendar · Month (`/c/:id?date=…`)
+
+| Width | Dark                                                                                                          | Light                                                                                                           |
+| ----- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1440  | <img src="docs/screenshots/phase-b/calendar-1440-dark.jpg" width="440" alt="Calendar · Month, 1440 px, dark"> | <img src="docs/screenshots/phase-b/calendar-1440-light.jpg" width="440" alt="Calendar · Month, 1440 px, light"> |
+| 768   | <img src="docs/screenshots/phase-b/calendar-768-dark.jpg" width="300" alt="Calendar · Month, 768 px, dark">   | <img src="docs/screenshots/phase-b/calendar-768-light.jpg" width="300" alt="Calendar · Month, 768 px, light">   |
+| 390   | <img src="docs/screenshots/phase-b/calendar-390-dark.jpg" width="200" alt="Calendar · Month, 390 px, dark">   | <img src="docs/screenshots/phase-b/calendar-390-light.jpg" width="200" alt="Calendar · Month, 390 px, light">   |
+
+### Classroom settings (invite + members) (`/c/:id/settings`)
+
+| Width | Dark                                                                                                                               | Light                                                                                                                                |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1440  | <img src="docs/screenshots/phase-b/settings-1440-dark.jpg" width="440" alt="Classroom settings (invite + members), 1440 px, dark"> | <img src="docs/screenshots/phase-b/settings-1440-light.jpg" width="440" alt="Classroom settings (invite + members), 1440 px, light"> |
+| 768   | <img src="docs/screenshots/phase-b/settings-768-dark.jpg" width="300" alt="Classroom settings (invite + members), 768 px, dark">   | <img src="docs/screenshots/phase-b/settings-768-light.jpg" width="300" alt="Classroom settings (invite + members), 768 px, light">   |
+| 390   | <img src="docs/screenshots/phase-b/settings-390-dark.jpg" width="200" alt="Classroom settings (invite + members), 390 px, dark">   | <img src="docs/screenshots/phase-b/settings-390-light.jpg" width="200" alt="Classroom settings (invite + members), 390 px, light">   |
+
+**Not in the grid:**
+
+- Login and `/join/:code`: capturing them means signing your session out. They're unchanged since Phase A.
+- Notices and Chat: still placeholders.
+- `/me` and the member sheet: they need the PR #8 migration.
+- The command palette and the classroom switcher: reviewed in Phase A but not captured here.
+
+## Issues the grid shows
+
+Fixes I'd make first, before Phase C features (about half a day):
+
+1. **Week view, 50-minute blocks at 1440:** the status text is clipped ("Room 7C…", "Cancelle…"). That breaks the "no truncation hiding meaning" rule.
+   - Fix: for a room change, show only the new room in the status colour; for a cancellation, show the struck course code with an ✕.
+   - Also drop the extra status line when a block is under about 64 px.
+2. **Week view at 768:**
+   - Day labels wrap onto two lines ("Sun / 20"). Fix: a narrower date format, or a wider day column on `md`.
+   - The second toolbar row sits about 16 px further right than in Day view.
+3. **Calendar on phones:**
+   - The round "+" button wraps onto its own row.
+   - The filter chips scroll sideways, and "Events" is cut off at the edge.
+   - Fix: put "+" in the title row, as on Routine, and fade the chip row's edge so it reads as scrollable.
+4. **Light theme logo:** the sidebar shows the icon tile and the phone top bar shows a nearly invisible white mark. Both are the agreed placeholders until you send the dark-ink lockup and mark.
+5. **Week starts on Saturday** in the month grid until PR #2 is merged (`week_start` is still 6).
+
+## Known gaps (built, but thinner than the spec)
+
+- **"Changes since you last opened":** Today shows this week's changes, not new-since-last-visit. That needs an `updated_at` on exceptions and events returned by `calendar_range`, which is a migration.
+- **Unread announcements on Today:** not built; announcements don't exist yet.
+- **Time zone:** Today uses the device time zone and the classroom screens use the classroom's. They're the same for everyone at AUST, but they will differ once other institutions join.
+- **Reschedule:** there's no UI to move a class to another day. Undoing an existing move works.
+- **History:** the PR #3 squash subject ("Design system: tokens, …") has no Conventional Commit prefix. Fixing it needs a force-push to `main`, so I've left it.
+
+## Later (planned, not built)
+
+- **iCal feed:**
+  - A per-user secret URL (`/ical/:token.ics`) served by a Pages Function or an Edge Function, so Google Calendar can subscribe.
+  - Needs a revocable token table. Google polls every few hours, so the cost is tiny.
+- **Routine export image:** a client-side canvas render of the week to PNG, shared through the Web Share API (and Capacitor Share later). No server.
+- **Notifications:**
+  - Web push for CR changes and urgent notices, sent by an Edge Function with VAPID keys kept as secrets.
+  - Needs a `push_subscriptions` table, per-classroom mute and a quiet-hours rule.
+  - The free tier is fine at batch scale; it's the biggest Phase 1 item left.
+
+## Cloudflare Web Analytics: worth it?
+
+It's free and cookieless, needs no consent banner, and turns on with one toggle in the Pages project settings, with no code change. Cloudflare injects a small beacon from `static.cloudflareinsights.com`.
+
+- **For:** real-user Core Web Vitals (LCP, INP, CLS) from actual Android phones on mobile data, which is exactly what the Phase C perf budgets need. It also gives page views by route and country with no personal data.
+- **Against:** one extra third-party request per page load (a few KB), and ad blockers hide some visits. It has no custom events, so it can't show which features get used.
+- **Recommendation:** turn it on when the first real batch starts using the app, and mention it on `/privacy` (Phase C). **Not added. Your call.**
+
+## Verification
+
+| Check                                              | Result                                                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Prettier, full ESLint, `tsc -b`, `npm run build`   | Pass on #3–#8                                                                                              |
+| CR change flow (insert → update → remove) as admin | Pass. The first upsert hit the `routine_exceptions` column grants (42501), so it now updates, then inserts |
+| Event create via "Add to calendar" / `?new=event`  | Pass                                                                                                       |
+| `rls_profiles.sql` (PR #8)                         | **Not run.** It needs the migration on the hosted DB                                                       |
+| Avatar crop and upload in the browser              | **Not verified.** Same reason                                                                              |
+| Bangla text                                        | Not re-checked on the new screens. The seeded data is English                                              |
+
+**Bundle (gzip):** entry 37.5 kB. Route chunks: Routine 16.3 kB, Calendar 6.3 kB, Today 3.0 kB. The Profile chunk on PR #8 is 7.3 kB before gzip. React and supabase-js are separate vendor chunks.
+
+## Free-tier flags
+
+- **Avatars:** a 256 px WebP is about 25 KB, so a 200-person batch is about 5 MB of the 1 GB Storage limit. The bucket caps uploads at 100 KB. Signed URLs are fetched in one batch per list and cached for 50 minutes, so egress is about one image per viewer per hour at most.
+- **`calendar_range`:** Today sends one call for every classroom (max 50, 62 days). The week and month views send one call per range, with `keepPreviousData` and a 60 s stale time.
+- Phase 0 and Phase 1 flags still apply.
+
+## Waiting on you
+
+1. **Approve Phase B,** so I start Phase C: onboarding, account deletion, legal pages, a11y and shortcuts, offline and persistence, "Report a problem", perf budgets. Say whether I should do the five fixes above first.
+2. **PR #2:** push the migration and merge. That fixes the Saturday week start.
+3. **PR #8:** push the migration, run `supabase/tests/rls_profiles.sql`, then `npm run db:types`. I'll verify the crop and upload in the browser after that.
+4. **`db/calendar-realtime`:** the Realtime partitions check (Phase 1 § 6).
+5. **Brand:** the dark-ink lockup and mark for the light theme, and `pwa-maskable-512.png` at 512.
+6. **Cloudflare Web Analytics:** yes or no.
