@@ -1,5 +1,6 @@
-import { Keyboard, LogOut } from 'lucide-react'
+import { Info, Keyboard, LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
@@ -79,6 +80,12 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
           >
             <Keyboard />
             Shortcuts
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/about">
+              <Info />
+              About Inferoom
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
