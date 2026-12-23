@@ -369,7 +369,7 @@ export function monthLabel(o: Occurrence): { lead: string; tone: string; rest: s
 }
 
 /** "3 CTs · 2 quizzes · 4 deadlines · 2 holidays" for the dates given. */
-export function keyDataLine(occurrences: Occurrence[]) {
+export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
   const seen = new Set<string>()
   const counts = { ct: 0, quiz: 0, exam: 0, deadline: 0, holiday: 0 }
   for (const o of occurrences) {
@@ -394,5 +394,5 @@ export function keyDataLine(occurrences: Occurrence[]) {
     counts.holiday && plural(counts.holiday, 'holiday', 'holidays'),
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(separator)
 }
