@@ -10,7 +10,7 @@
 --
 -- Users: A = admin, D = moderator, M = member in lab group A1, N = member in B,
 --        O = outsider (admin of an unrelated classroom).
--- Dates: semester 2027-01-01 .. 2027-04-30. 2027-01-03 is a Sunday. Asia/Dhaka is UTC+6.
+-- Dates: semester 2027-01-01 .. 2027-04-30 (moved in section 10). 2027-01-03 is a Sunday. Asia/Dhaka is UTC+6.
 
 begin;
 
@@ -80,9 +80,12 @@ declare
   v_room uuid := current_setting('cal.room')::uuid;
   r record;
 begin
-  select timezone, week_start into r from public.classrooms where id = v_room;
-  if r.timezone <> 'Asia/Dhaka' or r.week_start <> 6 then
-    raise exception 'FAIL 1a: defaults are not Asia/Dhaka / Saturday';
+  select timezone, week_start, working_days, semester_start, semester_end into r
+  from public.classrooms where id = v_room;
+  if r.timezone <> 'Asia/Dhaka' or r.week_start <> 0 or r.working_days <> '{0,1,2,3,4}'::smallint[]
+    or r.semester_start is not null or r.semester_end is not null
+  then
+    raise exception 'FAIL 1a: defaults are not Asia/Dhaka / Sunday / Sun-Thu / no semester';
   end if;
 
   begin
@@ -96,6 +99,51 @@ begin
     raise exception using errcode = 'TF000', message = 'FAIL 1c: week_start 7 was accepted';
   exception when check_violation then null;
   end;
+
+  begin
+    update public.classrooms set working_days = '{}' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1e: empty working days were accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    update public.classrooms set working_days = '{0,7}' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1f: working day 7 was accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    update public.classrooms set working_days = '{1,1}' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1g: a repeated working day was accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    update public.classrooms set semester_start = '2027-01-01' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1h: a semester start without an end was accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    update public.classrooms set semester_start = '2027-04-30', semester_end = '2027-01-01' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1i: a semester ending before it starts was accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    update public.classrooms set semester_start = '2027-01-01', semester_end = '2028-03-01' where id = v_room;
+    raise exception using errcode = 'TF000', message = 'FAIL 1j: a semester over 400 days was accepted';
+  exception when check_violation then null;
+  end;
+
+  update public.classrooms
+  set working_days = '{0,1,2,3,4,6}', semester_start = '2027-01-01', semester_end = '2027-04-30'
+  where id = v_room;
+  select working_days, semester_start into r from public.classrooms where id = v_room;
+  if r.working_days <> '{0,1,2,3,4,6}'::smallint[] or r.semester_start <> '2027-01-01' then
+    raise exception 'FAIL 1k: admin could not set working days and semester dates';
+  end if;
+  update public.classrooms set working_days = '{0,1,2,3,4}' where id = v_room;
 end $$;
 
 set local request.jwt.claims to '{"sub": "e1000000-0000-4000-8000-00000000000e", "role": "authenticated"}';
@@ -106,6 +154,27 @@ begin
   update public.classrooms set timezone = 'UTC' where id = current_setting('cal.room')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL 1d: a member changed the classroom time zone'; end if;
+end $$;
+
+-- Only admins change the semester and working days: not a moderator, member or outsider.
+do $$
+declare
+  v_user text;
+  n integer;
+begin
+  foreach v_user in array array[
+    'd1000000-0000-4000-8000-00000000000d', 'e1000000-0000-4000-8000-00000000000e',
+    'c1000000-0000-4000-8000-00000000000c'
+  ] loop
+    perform set_config('request.jwt.claims', json_build_object('sub', v_user, 'role', 'authenticated')::text, true);
+    update public.classrooms set semester_start = '2027-02-01', semester_end = '2027-05-30'
+    where id = current_setting('cal.room')::uuid;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FAIL 1l: % changed the semester dates', v_user; end if;
+    update public.classrooms set working_days = '{5,6}' where id = current_setting('cal.room')::uuid;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FAIL 1m: % changed the working days', v_user; end if;
+  end loop;
 end $$;
 
 -- 2. Sections, courses and slots (admin) ------------------------------------
@@ -688,7 +757,99 @@ begin
   end;
 end $$;
 
--- 10. Deletes: sections in use, member sections, whole classroom -----------
+-- 10. Semester dates move the classes that use them ---------------------------
+-- Full-semester slots run 2027-01-01 .. 2027-04-30 (section 2). This adds one slot with
+-- its own dates, then moves the semester.
+set local request.jwt.claims to '{"sub": "d1000000-0000-4000-8000-00000000000d", "role": "authenticated"}';
+do $$
+declare
+  v_id uuid;
+begin
+  insert into public.routine_slots (classroom_id, course_id, weekday, start_time, end_time, effective_from, effective_to)
+  values (current_setting('cal.room')::uuid, current_setting('cal.course_db')::uuid, 2, '14:00', '15:00',
+          '2027-02-01', '2027-03-15') returning id into v_id;
+  perform set_config('cal.s_custom', v_id::text, true);
+
+  begin
+    perform public.set_semester(current_setting('cal.room')::uuid, '2027-01-10', '2027-05-15');
+    raise exception using errcode = 'TF000', message = 'FAIL 10a: a moderator moved the semester';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+set local request.jwt.claims to '{"sub": "e1000000-0000-4000-8000-00000000000e", "role": "authenticated"}';
+do $$
+begin
+  perform public.set_semester(current_setting('cal.room')::uuid, '2027-01-10', '2027-05-15');
+  raise exception using errcode = 'TF000', message = 'FAIL 10b: a member moved the semester';
+exception when insufficient_privilege then null;
+end $$;
+
+set local request.jwt.claims to '{"sub": "c1000000-0000-4000-8000-00000000000c", "role": "authenticated"}';
+do $$
+begin
+  perform public.set_semester(current_setting('cal.room')::uuid, '2027-01-10', '2027-05-15');
+  raise exception using errcode = 'TF000', message = 'FAIL 10c: an outsider moved the semester';
+exception when insufficient_privilege then null;
+end $$;
+
+set local role anon;
+set local request.jwt.claims to '{"role": "anon"}';
+do $$
+begin
+  perform public.set_semester(current_setting('cal.room')::uuid, '2027-01-10', '2027-05-15');
+  raise exception using errcode = 'TF000', message = 'FAIL 10d: an anonymous caller moved the semester';
+exception when insufficient_privilege then null;
+end $$;
+set local role authenticated;
+
+set local request.jwt.claims to '{"sub": "a1000000-0000-4000-8000-00000000000a", "role": "authenticated"}';
+do $$
+declare
+  v_room uuid := current_setting('cal.room')::uuid;
+  r record;
+begin
+  perform public.set_semester(v_room, '2027-01-10', '2027-05-15');
+
+  select semester_start, semester_end into r from public.classrooms where id = v_room;
+  if r.semester_start <> '2027-01-10' or r.semester_end <> '2027-05-15' then
+    raise exception 'FAIL 10e: set_semester did not store the new dates';
+  end if;
+
+  select effective_from, effective_to into r from public.routine_slots where id = current_setting('cal.s_batch')::uuid;
+  if r.effective_from <> '2027-01-10' or r.effective_to <> '2027-05-15' then
+    raise exception 'FAIL 10f: a full-semester class did not move with the semester';
+  end if;
+
+  select effective_from, effective_to into r from public.routine_slots where id = current_setting('cal.s_custom')::uuid;
+  if r.effective_from <> '2027-02-01' or r.effective_to <> '2027-03-15' then
+    raise exception 'FAIL 10g: a class with its own dates was moved';
+  end if;
+
+  if exists (select 1 from public.routine_slots
+             where classroom_id = v_room and id <> current_setting('cal.s_custom')::uuid
+               and (effective_from <> '2027-01-10' or effective_to <> '2027-05-15')) then
+    raise exception 'FAIL 10h: some full-semester classes were left behind';
+  end if;
+
+  begin
+    perform public.set_semester(v_room, '2027-05-20', '2027-04-01');
+    raise exception using errcode = 'TF000', message = 'FAIL 10i: set_semester accepted an end before the start';
+  exception when check_violation then null;
+  end;
+
+  if exists (select 1 from public.routine_slots
+             where id = current_setting('cal.s_batch')::uuid and effective_from <> '2027-01-10') then
+    raise exception 'FAIL 10j: a failed set_semester still moved classes';
+  end if;
+
+  -- The outsider is admin of their own classroom, but that doesn't reach this one.
+  if (select count(*) from public.classrooms where id = current_setting('cal.other_room')::uuid) <> 0 then
+    raise exception 'FAIL 10k: admin of this classroom can see the unrelated classroom';
+  end if;
+end $$;
+
+-- 11. Deletes: sections in use, member sections, whole classroom -----------
 set local request.jwt.claims to '{"sub": "a1000000-0000-4000-8000-00000000000a", "role": "authenticated"}';
 do $$
 declare
@@ -698,7 +859,7 @@ declare
 begin
   begin
     delete from public.sections where id = v_a1;
-    raise exception using errcode = 'TF000', message = 'FAIL 10a: deleted a section that slots still use';
+    raise exception using errcode = 'TF000', message = 'FAIL 11a: deleted a section that slots still use';
   exception when foreign_key_violation then null;
   end;
 
@@ -706,16 +867,16 @@ begin
   delete from public.calendar_events where section_id = v_a1;
   delete from public.sections where id = v_a1;
   get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL 10b: could not delete an unused section'; end if;
+  if n <> 1 then raise exception 'FAIL 11b: could not delete an unused section'; end if;
 
   if (select section_id from public.classroom_members
       where classroom_id = v_room and user_id = 'e1000000-0000-4000-8000-00000000000e') is not null then
-    raise exception 'FAIL 10c: deleting a section did not clear it from its members';
+    raise exception 'FAIL 11c: deleting a section did not clear it from its members';
   end if;
 
   delete from public.classrooms where id = v_room;
   get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL 10d: admin could not delete the classroom'; end if;
+  if n <> 1 then raise exception 'FAIL 11d: admin could not delete the classroom'; end if;
 end $$;
 
 reset role;
@@ -727,7 +888,7 @@ begin
     or exists (select 1 from public.routine_exceptions where classroom_id = current_setting('cal.room')::uuid)
     or exists (select 1 from public.calendar_events where classroom_id = current_setting('cal.room')::uuid)
   then
-    raise exception 'FAIL 10e: deleting the classroom left calendar rows behind';
+    raise exception 'FAIL 11e: deleting the classroom left calendar rows behind';
   end if;
 end $$;
 

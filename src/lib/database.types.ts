@@ -192,9 +192,12 @@ export type Database = {
           id: string
           institution_id: string | null
           name: string
+          semester_end: string | null
+          semester_start: string | null
           timezone: string
           updated_at: string
           week_start: number
+          working_days: number[]
         }
         ComputedFields: never
         Insert: {
@@ -205,9 +208,12 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name: string
+          semester_end?: string | null
+          semester_start?: string | null
           timezone?: string
           updated_at?: string
           week_start?: number
+          working_days?: number[]
         }
         Update: {
           created_at?: string
@@ -217,9 +223,12 @@ export type Database = {
           id?: string
           institution_id?: string | null
           name?: string
+          semester_end?: string | null
+          semester_start?: string | null
           timezone?: string
           updated_at?: string
           week_start?: number
+          working_days?: number[]
         }
         Relationships: [
           {
@@ -624,6 +633,10 @@ export type Database = {
           title: string
         }[]
       }
+      can_receive_calendar_topic: {
+        Args: { p_topic: string }
+        Returns: boolean
+      }
       create_classroom: {
         Args: { p_description?: string; p_name: string }
         Returns: string
@@ -669,7 +682,9 @@ export type Database = {
       }
       is_member: { Args: { p_classroom_id: string }; Returns: boolean }
       is_valid_timezone: { Args: { p_timezone: string }; Returns: boolean }
+      is_weekday_set: { Args: { p_days: number[] }; Returns: boolean }
       join_classroom: { Args: { p_code: string }; Returns: string }
+      moderates_member: { Args: { p_user_id: string }; Returns: boolean }
       my_classrooms: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -718,7 +733,10 @@ export type Database = {
         Args: { p_classroom_id: string; p_section_id: string }
         Returns: undefined
       }
-      moderates_member: { Args: { p_user_id: string }; Returns: boolean }
+      set_semester: {
+        Args: { p_classroom_id: string; p_end: string; p_start: string }
+        Returns: undefined
+      }
       shares_classroom_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {

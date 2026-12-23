@@ -1,18 +1,23 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useMatch } from 'react-router'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
 import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
-import { lastClassroomId, rememberClassroom, toggleSidebar } from '@/layouts/shellState'
+import { ShortcutsDialog } from '@/layouts/ShortcutsDialog'
+import {
+  lastClassroomId,
+  rememberClassroom,
+  setShortcutsOpen,
+  toggleSidebar,
+  useShortcutsOpen,
+} from '@/layouts/shellState'
 import { Sidebar } from '@/layouts/Sidebar'
+import { isTyping, useKeyShortcuts } from '@/lib/shortcuts'
 import { cn } from '@/lib/utils'
 
 // cmdk loads on first open, not with the app.
 const CommandPalette = lazy(() => import('@/layouts/CommandPalette'))
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 export function AppShell() {
   const routeClassroomId = useMatch('/c/:classroomId/*')?.params.classroomId
@@ -48,6 +53,13 @@ export function AppShell() {
     }
   }, [])
 
+  const shortcutsOpen = useShortcutsOpen()
+  useKeyShortcuts({
+    '?': () => {
+      setShortcutsOpen(true)
+    },
+  })
+
   const openPalette = () => {
     setPaletteLoaded(true)
     setPaletteOpen(true)
@@ -55,6 +67,12 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-primary text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <Sidebar
         classrooms={classrooms}
         current={current}
@@ -63,9 +81,12 @@ export function AppShell() {
       />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <MobileTopBar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
+        <OfflineBanner />
         <main
+          id="main"
+          tabIndex={-1}
           className={cn(
-            'flex-1 pr-safe pl-safe md:pb-0',
+            'flex-1 pr-safe pl-safe outline-none md:pb-0',
             current ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'pb-safe',
           )}
         >
@@ -83,6 +104,7 @@ export function AppShell() {
           />
         </Suspense>
       )}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   )
 }

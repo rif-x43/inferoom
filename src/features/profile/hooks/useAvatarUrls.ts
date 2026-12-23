@@ -10,13 +10,15 @@ export function useAvatarUrls(paths: readonly (string | null | undefined)[]) {
     queryFn: () => fetchAvatarUrls(wanted),
     enabled: wanted.length > 0,
     staleTime: (AVATAR_URL_SECONDS - 10 * 60) * 1000,
+    // Signed URLs expire; a saved copy would be dead by the next visit.
+    meta: { persist: false },
   })
 }
 
 /** An uploaded avatar wins; else the Google photo; else null (initials). */
 export function avatarSrc(
   profile: { avatar_path: string | null; avatar_url: string | null },
-  urls: Map<string, string> | undefined,
+  urls: Partial<Record<string, string>> | undefined,
 ) {
-  return (profile.avatar_path && urls?.get(profile.avatar_path)) ?? profile.avatar_url
+  return (profile.avatar_path && urls?.[profile.avatar_path]) ?? profile.avatar_url
 }

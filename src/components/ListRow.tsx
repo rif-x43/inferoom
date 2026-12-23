@@ -51,7 +51,7 @@ export function ListRow({
             className={cn(
               'absolute inset-y-1 left-0 w-rule rounded-full',
               state === 'current' ? 'bg-accent' : marker,
-              struck && 'opacity-40',
+              (struck || state === 'past') && 'opacity-40',
             )}
             aria-hidden="true"
           />
@@ -59,6 +59,7 @@ export function ListRow({
         <span
           className={cn(
             'block text-base text-pretty',
+            state === 'past' && 'text-muted-foreground',
             struck && 'text-muted-foreground line-through decoration-1',
           )}
         >
@@ -70,7 +71,11 @@ export function ListRow({
       </span>
       {(trailing !== undefined || trailingMeta !== undefined) && (
         <span className="shrink-0 text-right">
-          {trailing !== undefined && <span className="block text-base">{trailing}</span>}
+          {trailing !== undefined && (
+            <span className={cn('block text-base', state === 'past' && 'text-muted-foreground')}>
+              {trailing}
+            </span>
+          )}
           {trailingMeta !== undefined && (
             <span className="block text-sm text-muted-foreground">{trailingMeta}</span>
           )}
@@ -79,11 +84,7 @@ export function ListRow({
     </>
   )
 
-  const rowClass = cn(
-    'flex min-h-row w-full items-start gap-3 py-3 text-left sm:gap-4',
-    state === 'past' && 'opacity-60',
-    className,
-  )
+  const rowClass = cn('flex min-h-row w-full items-start gap-3 py-3 text-left sm:gap-4', className)
 
   return (
     <li>

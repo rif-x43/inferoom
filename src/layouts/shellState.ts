@@ -55,3 +55,24 @@ export function lastClassroomId() {
 export function rememberClassroom(id: string) {
   write(LAST_CLASSROOM_KEY, id)
 }
+
+let shortcutsOpen = false
+const shortcutsListeners = new Set<() => void>()
+
+/** One shortcuts dialog for the whole shell: the account menu and "?" both open it. */
+export function setShortcutsOpen(next: boolean) {
+  shortcutsOpen = next
+  for (const l of shortcutsListeners) l()
+}
+
+export function useShortcutsOpen() {
+  return useSyncExternalStore(
+    (listener) => {
+      shortcutsListeners.add(listener)
+      return () => {
+        shortcutsListeners.delete(listener)
+      }
+    },
+    () => shortcutsOpen,
+  )
+}

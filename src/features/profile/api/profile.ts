@@ -88,16 +88,18 @@ export async function removeAvatar(userId: string) {
   if (error) throw error
 }
 
-/** One request for many avatars: path -> signed URL. */
-export async function fetchAvatarUrls(paths: readonly string[]) {
-  if (paths.length === 0) return new Map<string, string>()
+/** One request for many avatars: path -> signed URL. A plain object, so it stays JSON. */
+export async function fetchAvatarUrls(
+  paths: readonly string[],
+): Promise<Partial<Record<string, string>>> {
+  if (paths.length === 0) return {}
   const { data, error } = await supabase.storage
     .from(AVATARS)
     .createSignedUrls([...paths], AVATAR_URL_SECONDS)
   if (error) throw error
-  const urls = new Map<string, string>()
+  const urls: Partial<Record<string, string>> = {}
   for (const item of data) {
-    if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl)
+    if (item.path && item.signedUrl) urls[item.path] = item.signedUrl
   }
   return urls
 }
