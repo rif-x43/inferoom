@@ -45,7 +45,7 @@ export function JoinByCodeDialog({ trigger }: { trigger: ReactNode }) {
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="rounded-3xl sm:max-w-sm">
+      <DialogContent className="rounded-2xl sm:max-w-sm">
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle className="text-xl">Join with a code</DialogTitle>
@@ -66,7 +66,7 @@ export function JoinByCodeDialog({ trigger }: { trigger: ReactNode }) {
               maxLength={12}
               autoFocus
               aria-invalid={join.isError}
-              className="h-12 text-center font-mono text-lg tracking-[0.3em]"
+              className="h-12 text-center font-mono text-xl tracking-[0.3em]"
             />
           </div>
           {join.isError && (

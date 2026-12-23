@@ -45,7 +45,7 @@ export function RoutineGrid({
   const columns = { gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))` }
 
   return (
-    <div className="rounded-3xl border bg-card p-3 sm:p-4">
+    <div className="rounded-2xl border bg-card p-3 sm:p-4">
       <div className="mb-2 flex pl-11">
         <div className="grid flex-1 gap-1" style={columns}>
           {days.map((day) => (
@@ -68,7 +68,7 @@ export function RoutineGrid({
             <span
               key={hour}
               className={cn(
-                'absolute right-2 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums',
+                'absolute right-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums',
                 i > 0 && '-translate-y-1/2',
               )}
               style={{ top: i * HOUR_PX }}
@@ -179,7 +179,7 @@ function DayColumn({
             <span className="flex flex-wrap items-center gap-x-1">
               <span className="truncate font-semibold">{course?.code ?? 'Class'}</span>
               {section && (
-                <span className="shrink-0 rounded-full bg-background/50 px-1.5 text-[10px] font-semibold">
+                <span className="shrink-0 rounded-full bg-background/50 px-2 text-xs font-semibold">
                   {section.name}
                 </span>
               )}
@@ -193,7 +193,7 @@ function DayColumn({
           </>
         )
         const className = cn(
-          '@container absolute z-10 overflow-hidden rounded-lg border px-1.5 py-1 text-left text-[11px] leading-snug',
+          '@container absolute z-10 overflow-hidden rounded-lg border px-2 py-1 text-left text-xs leading-snug',
           course ? courseColorClasses[course.color].block : 'border-border bg-muted',
         )
         return onEdit ? (

@@ -26,7 +26,7 @@ export function ErrorState({
       <div className="grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
         <AlertTriangle className="size-5" />
       </div>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-xl font-semibold">{title}</h2>
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       <div className="mt-2 flex gap-2">
         {onRetry && (

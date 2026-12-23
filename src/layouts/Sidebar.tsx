@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors',
+    'flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold transition-colors',
     isActive
       ? 'bg-primary/15 text-foreground'
       : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
@@ -73,7 +73,7 @@ export function Sidebar({ classroomId }: { classroomId: string | undefined }) {
                 itemClass({ isActive: c.id === classroomId && current?.id === c.id })
               }
             >
-              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-secondary text-[11px] font-bold text-accent">
+              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-secondary text-xs font-semibold text-accent">
                 {c.name.slice(0, 1).toUpperCase()}
               </span>
               <span className="truncate">{c.name}</span>

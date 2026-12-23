@@ -37,7 +37,7 @@ export function ConfirmDeleteButton({
           {label}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="rounded-3xl">
+      <AlertDialogContent className="rounded-2xl">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

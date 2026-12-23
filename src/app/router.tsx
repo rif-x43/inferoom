@@ -89,6 +89,17 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Design-system review page; dropped from production builds.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/system',
+              lazy: async () => ({
+                Component: (await import('@/dev/DesignSystemPage')).DesignSystemPage,
+              }),
+            },
+          ]
+        : []),
       {
         path: '*',
         lazy: async () => ({ Component: (await import('@/app/NotFoundPage')).NotFoundPage }),

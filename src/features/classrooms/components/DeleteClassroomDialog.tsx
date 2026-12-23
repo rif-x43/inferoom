@@ -36,7 +36,7 @@ export function DeleteClassroomDialog({ classroom }: { classroom: MyClassroom })
           Delete classroom
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="rounded-3xl">
+      <AlertDialogContent className="rounded-2xl">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {classroom.name}?</AlertDialogTitle>
           <AlertDialogDescription>

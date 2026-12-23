@@ -6,12 +6,13 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
+import { useTheme } from '@/lib/theme'
 
-// Inferoom is dark-only for now, so no next-themes dependency.
 function Toaster(props: ToasterProps) {
+  const { resolved } = useTheme()
   return (
     <Sonner
-      theme="dark"
+      theme={resolved}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -24,7 +25,7 @@ function Toaster(props: ToasterProps) {
         '--normal-bg': 'var(--popover)',
         '--normal-text': 'var(--popover-foreground)',
         '--normal-border': 'var(--border)',
-        '--border-radius': 'var(--radius)',
+        '--border-radius': 'var(--radius-lg)',
       }}
       {...props}
     />

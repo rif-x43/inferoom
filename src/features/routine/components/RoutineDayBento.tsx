@@ -55,7 +55,7 @@ export function RoutineDayBento({
       <HeroTile weekday={weekday} sorted={day.sorted} courses={courses} nowMinutes={nowMinutes} />
 
       {day.first !== null && (
-        <div className="col-span-2 grid grid-cols-3 divide-x divide-border rounded-3xl border bg-card py-4 md:col-span-4">
+        <div className="col-span-2 grid grid-cols-3 divide-x divide-border rounded-2xl border bg-card py-4 md:col-span-4">
           <Stat label="Classes" value={String(day.sorted.length)} />
           <Stat
             label="On campus"
@@ -80,11 +80,11 @@ export function RoutineDayBento({
         const tile = (
           <>
             <span className="flex items-start justify-between gap-2">
-              <span className="text-lg leading-tight font-bold tracking-tight">
+              <span className="text-xl leading-tight font-semibold tracking-tight">
                 {course?.code ?? 'Class'}
               </span>
               {when === 'now' && (
-                <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold tracking-wide text-background uppercase">
+                <span className="rounded-full bg-foreground px-2 py-1 text-xs font-semibold tracking-wide text-background uppercase">
                   Now
                 </span>
               )}
@@ -94,7 +94,7 @@ export function RoutineDayBento({
             </span>
             <span className="line-clamp-2 text-sm opacity-90">{course?.title}</span>
             <span className="mt-auto space-y-1 pt-3 text-xs opacity-85">
-              <span className="block font-medium tabular-nums">
+              <span className="block font-semibold tabular-nums">
                 {formatTimeRange(slot.start_time, slot.end_time)}
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -111,7 +111,7 @@ export function RoutineDayBento({
                   </span>
                 )}
                 {section && (
-                  <span className="rounded-full bg-background/50 px-1.5 font-semibold">
+                  <span className="rounded-full bg-background/50 px-2 font-semibold">
                     {section.name}
                   </span>
                 )}
@@ -120,7 +120,7 @@ export function RoutineDayBento({
           </>
         )
         const className = cn(
-          'flex min-h-36 flex-col rounded-3xl border p-4 text-left transition-[opacity,filter]',
+          'flex min-h-36 flex-col rounded-2xl border p-4 text-left transition-[opacity,filter]',
           course ? courseColorClasses[course.color].block : 'bg-muted',
           spanClass(i),
           when === 'done' && 'opacity-50',
@@ -154,7 +154,7 @@ export function RoutineDayBento({
             onAdd(weekday, day.last ?? 8 * 60)
           }}
           className={cn(
-            'flex min-h-36 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
             spanClass(day.sorted.length),
           )}
         >
@@ -175,11 +175,9 @@ export function RoutineDayBento({
 function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
     <div className="min-w-0 px-3 text-center">
-      <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-        {label}
-      </p>
-      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">{value}</p>
-      {detail && <p className="text-[11px] text-balance text-muted-foreground">{detail}</p>}
+      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</p>
+      <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
+      {detail && <p className="text-xs text-balance text-muted-foreground">{detail}</p>}
     </div>
   )
 }
@@ -204,13 +202,13 @@ function HeroTile({
   courses: Map<string, ScheduleCourse>
   nowMinutes: number | null
 }) {
-  const shell = 'col-span-2 rounded-3xl p-5 md:col-span-4 md:p-6'
+  const shell = 'col-span-2 rounded-2xl p-5 md:col-span-4 md:p-6'
 
   if (nowMinutes === null) {
     return (
       <div className={cn(shell, 'border bg-card')}>
-        <p className="text-sm font-medium text-muted-foreground">{WEEKDAY_LONG[weekday]}</p>
-        <p className="mt-1 text-2xl font-bold tracking-tight">
+        <p className="text-sm font-semibold text-muted-foreground">{WEEKDAY_LONG[weekday]}</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight">
           {sorted.length === 0
             ? 'No classes'
             : `${String(sorted.length)} ${sorted.length === 1 ? 'class' : 'classes'}`}
@@ -233,8 +231,8 @@ function HeroTile({
           <Coffee className="size-5" />
         </div>
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Today</p>
-          <p className="text-xl font-bold tracking-tight">
+          <p className="text-sm font-semibold text-muted-foreground">Today</p>
+          <p className="text-xl font-semibold tracking-tight">
             {sorted.length === 0 ? 'No classes today' : "That's a wrap for today"}
           </p>
         </div>
@@ -252,23 +250,23 @@ function HeroTile({
       : `Next up · at ${formatMinutes(start)}`
 
   return (
-    <div className={cn(shell, 'relative overflow-hidden bg-brand-gradient text-white')}>
-      <p className="text-sm font-semibold text-white/80">{eyebrow}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+    <div className={cn(shell, 'relative overflow-hidden bg-primary text-primary-foreground')}>
+      <p className="text-sm font-semibold text-primary-foreground/80">{eyebrow}</p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight md:text-3xl">
         {course?.code ?? 'Class'}
       </p>
-      <p className="mt-0.5 line-clamp-1 text-white/90">{course?.title}</p>
-      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/85">
+      <p className="mt-1 line-clamp-1 text-primary-foreground/90">{course?.title}</p>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary-foreground/85">
         <span className="tabular-nums">{formatTimeRange(focus.start_time, focus.end_time)}</span>
         {focus.room && (
           <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5" />
+            <MapPin className="size-4" />
             {focus.room}
           </span>
         )}
         {(focus.teacher ?? course?.teacher) && (
           <span className="inline-flex items-center gap-1">
-            <User className="size-3.5" />
+            <User className="size-4" />
             {focus.teacher ?? course?.teacher}
           </span>
         )}

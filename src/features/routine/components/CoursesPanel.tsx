@@ -1,10 +1,10 @@
-import { BookOpen, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import type { Schedule, ScheduleCourse } from '@/features/routine/api/schedule'
 import { CourseDialog } from '@/features/routine/components/CourseDialog'
-import { courseColorClasses, courseColors } from '@/features/routine/model'
+import { courseColorClasses, courseSlot, pickableCourseColors } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
 
 export function CoursesPanel({
@@ -19,8 +19,8 @@ export function CoursesPanel({
   const courses = [...schedule.courses].sort((a, b) =>
     a.code.localeCompare(b.code, undefined, { numeric: true }),
   )
-  const used = new Set(courses.map((c) => c.color))
-  const suggestedColor = courseColors.find((c) => !used.has(c)) ?? 'indigo'
+  const usedHues = new Set(courses.map((c) => courseSlot[c.color]))
+  const suggestedColor = pickableCourseColors.find((c) => !usedHues.has(courseSlot[c])) ?? 'indigo'
   const weeklyCount = (courseId: string) =>
     schedule.routine_slots.filter((s) => s.course_id === courseId).length
 
@@ -40,11 +40,9 @@ export function CoursesPanel({
     <section className="space-y-4">
       {courses.length === 0 ? (
         <EmptyState
-          icon={BookOpen}
           title="No courses yet"
           message="Add each course once with its code and colour. Then place its classes on the routine."
           action={addButton}
-          className="rounded-3xl border border-dashed bg-card/40"
         />
       ) : (
         <>
@@ -64,7 +62,7 @@ export function CoursesPanel({
                     onClick={() => {
                       setDialog({ open: true, course })
                     }}
-                    className="flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span
                       className={cn(

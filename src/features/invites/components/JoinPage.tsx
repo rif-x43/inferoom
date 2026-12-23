@@ -1,4 +1,4 @@
-import { Loader2, TicketX, Users } from 'lucide-react'
+import { Loader2, Users } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { EmptyState } from '@/components/states/EmptyState'
@@ -37,7 +37,7 @@ export function JoinPage() {
       </Link>
 
       <main className="my-auto w-full max-w-sm py-10">
-        {preview.isPending && <Skeleton className="h-64 rounded-3xl" aria-busy="true" />}
+        {preview.isPending && <Skeleton className="h-64 rounded-2xl" aria-busy="true" />}
 
         {preview.isError && (
           <ErrorState
@@ -48,7 +48,6 @@ export function JoinPage() {
 
         {preview.isSuccess && !preview.data && (
           <EmptyState
-            icon={TicketX}
             title="This invite doesn't work"
             message="It may have expired, been used up or been replaced. Ask your CR for a fresh link."
             action={
@@ -60,13 +59,13 @@ export function JoinPage() {
         )}
 
         {preview.data && (
-          <div className="space-y-6 rounded-3xl border bg-card p-6 text-center">
+          <div className="space-y-6 rounded-2xl border bg-card p-6 text-center">
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">You're invited to join</p>
-              <h1 className="text-3xl font-bold tracking-tight text-balance">
+              <h1 className="text-3xl font-semibold tracking-tight text-balance">
                 {preview.data.name}
               </h1>
-              <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Users className="size-4" />
                 {preview.data.member_count} {preview.data.member_count === 1 ? 'member' : 'members'}
               </p>
