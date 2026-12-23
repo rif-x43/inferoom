@@ -28,6 +28,7 @@ import {
   type OccurrenceDetails,
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import type { Schedule } from '@/features/routine/api/schedule'
+import { SectionBadge } from '@/features/routine/components/SectionBadge'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
@@ -99,24 +100,12 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
             <span>{formatDayLong(now.date)}</span>
             <span className="flex items-center gap-2">
               <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
-              {section ? (
-                <Badge variant="outline" aria-label={`Section ${section.name}`}>
-                  {section.name}
-                </Badge>
-              ) : (
-                hasSections && (
-                  <Badge variant="outline" asChild>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        picker.onOpenChange(true)
-                      }}
-                      className="cursor-pointer text-accent"
-                    >
-                      Pick your section
-                    </button>
-                  </Badge>
-                )
+              {hasSections && (
+                <SectionBadge
+                  classroomId={classroom.id}
+                  sections={schedule.sections}
+                  mySection={section}
+                />
               )}
             </span>
           </div>

@@ -176,12 +176,14 @@ export function RoutineView({
           >
             Today
           </Button>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1">
             {filterControl}
             {editable && (
               <Button
-                variant="outline"
-                className="max-sm:w-control max-sm:px-0"
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground"
+                aria-label="Add class"
                 onClick={() => {
                   setSlotDialog({
                     open: true,
@@ -190,7 +192,6 @@ export function RoutineView({
                 }}
               >
                 <Plus />
-                <span className="max-sm:sr-only">Add class</span>
               </Button>
             )}
           </div>
