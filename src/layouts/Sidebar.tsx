@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useHasUnreadAnnouncements } from '@/features/announcements/hooks/useUnreadAnnouncements'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ClassroomSwitcher } from '@/layouts/ClassroomSwitcher'
@@ -31,6 +32,7 @@ export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: Sid
   const isWide = useMediaQuery('(min-width: 68.75rem)')
   const collapsed = useSidebarCollapsed()
   const rail = !isWide || collapsed
+  const unread = useHasUnreadAnnouncements(current?.id)
   const logo = <Logo variant="lockup" decorative data-theme-origin className="h-7" />
 
   return (
@@ -81,7 +83,12 @@ export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: Sid
                 />
                 <div className="mt-1 flex flex-col gap-1">
                   {classroomItems(current).map((item) => (
-                    <NavItem key={item.to} {...item} rail={rail} />
+                    <NavItem
+                      key={item.to}
+                      {...item}
+                      rail={rail}
+                      dot={item.badge === 'announcements' && unread}
+                    />
                   ))}
                 </div>
               </>

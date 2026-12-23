@@ -21,6 +21,7 @@ import {
   useAnnouncementPages,
   usePinnedAnnouncements,
 } from '@/features/announcements/hooks/useAnnouncements'
+import { useMarkAnnouncementsSeen } from '@/features/announcements/hooks/useUnreadAnnouncements'
 import { categoryLabel } from '@/features/announcements/model'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
@@ -38,9 +39,10 @@ export function AnnouncementsPage() {
   const showParam = params.get('show')
   const filter: AnnouncementFilter = isFilter(showParam) ? showParam : 'all'
 
+  useMarkAnnouncementsSeen(classroom.id)
   const pinned = usePinnedAnnouncements(classroom.id, filter)
   const pages = useAnnouncementPages(classroom.id, filter)
-  // Only for "For Section A" labels and the audience picker; notices still show without it.
+  // Only for "For Section A" labels and the audience picker; announcements still show without it.
   const schedule = useSchedule(classroom.id)
   const sections = schedule.data?.sections ?? []
 
@@ -68,18 +70,17 @@ export function AnnouncementsPage() {
     )
   }
 
-  // A failed "Show older" keeps the loaded notices; only a first load with nothing shows the error.
+  // A failed "Show older" keeps the loaded announcements; only a first load with nothing shows the error.
   const pinnedItems = pinned.data ?? []
   const recentItems = pages.data?.pages.flat() ?? []
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Notices"
+        title="Announcements"
         context={classroom.name}
         actions={
           <>
-            <CategoryFilter value={filter} onChange={setFilter} />
             {editable && (
               <Button
                 onClick={() => {
@@ -87,9 +88,13 @@ export function AnnouncementsPage() {
                 }}
               >
                 <Plus />
-                New notice
+                New announcement
               </Button>
             )}
+            {/* Rightmost: across from the button on phones, at the row's end on desktop. */}
+            <div className="ml-auto">
+              <CategoryFilter value={filter} onChange={setFilter} />
+            </div>
           </>
         }
       />
@@ -107,7 +112,7 @@ export function AnnouncementsPage() {
       ) : pinnedItems.length === 0 && recentItems.length === 0 ? (
         filter === 'all' ? (
           <EmptyState
-            title="No notices yet"
+            title="No announcements yet"
             message={
               editable
                 ? 'Post class updates, exam news and links here. Pin the ones people keep asking about.'
@@ -121,14 +126,14 @@ export function AnnouncementsPage() {
                   }}
                 >
                   <Plus />
-                  New notice
+                  New announcement
                 </Button>
               )
             }
           />
         ) : (
           <EmptyState
-            title={`No ${categoryLabel[filter].toLowerCase()} notices`}
+            title={`No ${categoryLabel[filter].toLowerCase()} announcements`}
             action={
               <Button
                 variant="outline"
@@ -136,7 +141,7 @@ export function AnnouncementsPage() {
                   setFilter('all')
                 }}
               >
-                Show all notices
+                Show all announcements
               </Button>
             }
           />
@@ -144,7 +149,7 @@ export function AnnouncementsPage() {
       ) : (
         <>
           {pinnedItems.length > 0 && (
-            <NoticeList
+            <AnnouncementList
               title="Pinned"
               items={pinnedItems}
               sections={sections}
@@ -154,13 +159,13 @@ export function AnnouncementsPage() {
             />
           )}
           {recentItems.length > 0 && (
-            <NoticeList
+            <AnnouncementList
               title={
                 filter !== 'all'
-                  ? `${categoryLabel[filter]} notices`
+                  ? `${categoryLabel[filter]} announcements`
                   : pinnedItems.length > 0
                     ? 'Recent'
-                    : 'All notices'
+                    : 'All announcements'
               }
               items={recentItems}
               sections={sections}
@@ -219,7 +224,7 @@ export function AnnouncementsPage() {
   )
 }
 
-function NoticeList({
+function AnnouncementList({
   title,
   items,
   sections,
@@ -251,7 +256,7 @@ function NoticeList({
 
 // Most pressing first.
 const FILTER_OPTIONS = [
-  { value: 'all', label: 'All notices' },
+  { value: 'all', label: 'All announcements' },
   { value: 'urgent', label: categoryLabel.urgent },
   { value: 'exam', label: categoryLabel.exam },
   { value: 'class', label: categoryLabel.class },
@@ -270,7 +275,7 @@ function CategoryFilter({
     <FilterMenu
       icon={<ListFilter />}
       label={`Show: ${current.label}`}
-      heading="Show notices"
+      heading="Show announcements"
       active={value !== 'all'}
       value={value}
       onChange={(next) => {
@@ -288,7 +293,7 @@ function CategoryFilter({
 
 function ListSkeleton() {
   return (
-    <ul className="divide-y border-y" aria-busy="true" aria-label="Loading notices">
+    <ul className="divide-y border-y" aria-busy="true" aria-label="Loading announcements">
       {[0, 1, 2].map((i) => (
         <li key={i} className="space-y-2 py-4">
           <Skeleton className="h-4 w-56" />

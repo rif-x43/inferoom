@@ -112,7 +112,9 @@ function AnnouncementForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       <DialogHeader>
-        <DialogTitle className="text-xl">{existing ? 'Edit notice' : 'New notice'}</DialogTitle>
+        <DialogTitle className="text-xl">
+          {existing ? 'Edit announcement' : 'New announcement'}
+        </DialogTitle>
         <DialogDescription>
           {audienceNote(sections.find((s) => s.id === sectionId))}
         </DialogDescription>
@@ -127,9 +129,9 @@ function AnnouncementForm({
       />
 
       <div className="space-y-2">
-        <Label htmlFor="notice-title">Title</Label>
+        <Label htmlFor="announcement-title">Title</Label>
         <Input
-          id="notice-title"
+          id="announcement-title"
           placeholder={category === 'exam' ? 'CT 2 syllabus' : 'No class on Sunday'}
           value={title}
           maxLength={TITLE_MAX}
@@ -141,11 +143,11 @@ function AnnouncementForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="notice-body">
+        <Label htmlFor="announcement-body">
           Details <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <textarea
-          id="notice-body"
+          id="announcement-body"
           rows={6}
           maxLength={BODY_MAX}
           value={body}
@@ -159,9 +161,9 @@ function AnnouncementForm({
 
       {sections.length > 0 && (
         <div className="space-y-2">
-          <Label htmlFor="notice-audience">Send to</Label>
+          <Label htmlFor="announcement-audience">Send to</Label>
           <Select value={sectionId} onValueChange={setSectionId}>
-            <SelectTrigger id="notice-audience" className="w-full">
+            <SelectTrigger id="announcement-audience" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -193,7 +195,7 @@ function AnnouncementForm({
           {dbErrorMessage(save.error, {
             '23503': 'That section was just removed. Pick another and try again.',
             '23514': `Keep the title under ${String(TITLE_MAX)} characters and the details under ${String(BODY_MAX)}.`,
-            '42501': 'Only moderators and admins can post notices.',
+            '42501': 'Only moderators and admins can post announcements.',
           })}
         </p>
       )}

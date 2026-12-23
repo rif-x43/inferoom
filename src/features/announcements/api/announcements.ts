@@ -49,6 +49,19 @@ export async function fetchPage(
   return data
 }
 
+/** When the newest post I can see was made, or null when there are none. */
+export async function fetchLatestAt(classroomId: string) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('created_at')
+    .eq('classroom_id', classroomId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data?.created_at ?? null
+}
+
 export type AnnouncementInput = {
   category: AnnouncementCategory
   title: string
@@ -84,7 +97,7 @@ export async function updateAnnouncement(
     .eq('id', id)
     .select('id')
   if (error) throw error
-  expectAffected(data, 'Only moderators and admins can edit notices.')
+  expectAffected(data, 'Only moderators and admins can edit announcements.')
 }
 
 export async function setPinned(id: string, pinned: boolean) {
@@ -94,11 +107,11 @@ export async function setPinned(id: string, pinned: boolean) {
     .eq('id', id)
     .select('id')
   if (error) throw error
-  expectAffected(data, 'Only moderators and admins can pin notices.')
+  expectAffected(data, 'Only moderators and admins can pin announcements.')
 }
 
 export async function deleteAnnouncement(id: string) {
   const { data, error } = await supabase.from('announcements').delete().eq('id', id).select('id')
   if (error) throw error
-  expectAffected(data, 'Only moderators and admins can delete notices.')
+  expectAffected(data, 'Only moderators and admins can delete announcements.')
 }

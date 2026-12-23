@@ -19,7 +19,7 @@ type ListRowProps = {
 
 /**
  * The one list row: hairline-separated, 56 px minimum, used for classes, agenda items,
- * members, classrooms and notices. Wrap rows in <ul className="divide-y border-y">.
+ * members, classrooms and announcements. Wrap rows in <ul className="divide-y border-y">.
  */
 export function ListRow({
   leading,

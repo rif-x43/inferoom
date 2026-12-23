@@ -30,6 +30,7 @@ export const queryKeys = {
   announcements: {
     all: ['announcements'] as const,
     classroom: (classroomId: string) => ['announcements', classroomId] as const,
+    latest: (classroomId: string) => ['announcements', classroomId, 'latest'] as const,
     /** Pinned posts, all of them; filter is a category or 'all'. */
     pinned: (classroomId: string, filter: string) =>
       ['announcements', classroomId, 'pinned', filter] as const,

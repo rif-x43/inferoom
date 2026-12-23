@@ -16,6 +16,8 @@ export type NavTarget = {
   label: string
   icon: LucideIcon
   end?: boolean
+  /** Shows a red dot while this feature has something new. */
+  badge?: 'announcements'
 }
 
 /** Home: the list of my classrooms. */
@@ -33,7 +35,12 @@ export function classroomTabs(classroom: MyClassroom): NavTarget[] {
     { to: base, label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: `${base}/routine`, label: 'Routine', icon: Clock },
     { to: `${base}/calendar`, label: 'Calendar', icon: CalendarDays },
-    { to: `${base}/announcements`, label: 'Notices', icon: Megaphone },
+    {
+      to: `${base}/announcements`,
+      label: 'Announcements',
+      icon: Megaphone,
+      badge: 'announcements',
+    },
     { to: `${base}/chat`, label: 'Chat', icon: MessagesSquare },
     { to: `${base}/more`, label: 'More', icon: Ellipsis },
   ]
