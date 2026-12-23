@@ -149,14 +149,12 @@ export function formatDayShort(date: string) {
   return `${WEEKDAY_SHORT[weekdayOf(date)]} ${String(Number(date.slice(8, 10)))}`
 }
 
-/** '2026-12-23' -> 'Wednesday, 23 December' */
+/** '2026-12-24' -> 'December 24, Thursday' */
 export function formatDayLong(date: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`))
+  const month = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  )
+  return `${month} ${String(Number(date.slice(8, 10)))}, ${WEEKDAY_LONG[weekdayOf(date)]}`
 }
 
 /** '8:00–3:20': a day's span, for summaries where AM/PM is clear from context. */

@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
 import { Dialog as SheetPrimitive } from 'radix-ui'
+import { focusPanelOnOpen } from '@/lib/focus'
 import { cn } from '@/lib/utils'
 
 const Sheet = SheetPrimitive.Root
@@ -15,6 +16,7 @@ function SheetContent({
   className,
   children,
   hideClose = false,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & { hideClose?: boolean }) {
   return (
@@ -38,6 +40,9 @@ function SheetContent({
           'duration-200 ease-standard',
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          focusPanelOnOpen(event, onOpenAutoFocus)
+        }}
         {...props}
       >
         {/* Grab handle: tells phone users the sheet can be dismissed. */}
