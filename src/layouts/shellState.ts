@@ -47,7 +47,7 @@ export function useSidebarCollapsed() {
   )
 }
 
-/** The classroom Routine and Calendar point to when you're on Home. */
+/** The classroom the command palette offers pages for when you're on the classroom list. */
 export function lastClassroomId() {
   return read(LAST_CLASSROOM_KEY)
 }

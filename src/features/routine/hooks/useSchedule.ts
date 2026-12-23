@@ -42,6 +42,7 @@ export function useSetMySection(classroomId: string) {
     mutationFn: (sectionId: string) => setMySection(classroomId, sectionId),
     onSuccess: (_data, sectionId) => {
       queryClient.setQueryData(queryKeys.classrooms.mySection(classroomId), sectionId)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.classrooms.mySections() })
     },
   })
 }
