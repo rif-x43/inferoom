@@ -99,7 +99,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={reportProblemUrl(pathname)} target="_blank" rel="noopener noreferrer">
+          <a href={reportProblemUrl(pathname)}>
             <Bug />
             Report a problem
           </a>

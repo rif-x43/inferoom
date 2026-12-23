@@ -36,8 +36,6 @@ export function RouteError() {
                     pathname,
                     error instanceof Error ? error.message : message,
                   )}
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
                   Report it
                 </a>

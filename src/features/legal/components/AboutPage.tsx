@@ -64,9 +64,7 @@ export function AboutPage() {
             <Link to="/terms">Terms of use</Link>
           </li>
           <li>
-            <a href={reportProblemUrl('/about')} target="_blank" rel="noopener noreferrer">
-              Report a problem
-            </a>
+            <a href={reportProblemUrl('/about')}>Report a problem</a>
           </li>
           <li>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
