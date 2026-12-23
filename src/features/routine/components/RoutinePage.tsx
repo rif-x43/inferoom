@@ -3,13 +3,6 @@ import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { Schedule } from '@/features/routine/api/schedule'
@@ -19,7 +12,8 @@ import { SectionPickerDialog } from '@/features/routine/components/SectionPicker
 import { SectionsPanel } from '@/features/routine/components/SectionsPanel'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import type { SectionFilter } from '@/features/calendar/api/calendar'
-import { sectionLabel, sortSections } from '@/features/routine/model'
+import { SectionFilterSelect } from '@/features/routine/components/SectionFilterSelect'
+import { sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
 
@@ -128,22 +122,12 @@ function RoutineScreen({
   ) : undefined
 
   const filterControl = hasSections ? (
-    <Select value={filter} onValueChange={setFilter}>
-      <SelectTrigger className="w-44 rounded-full sm:w-48" aria-label="Show classes for">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="mine">
-          {mySection ? `My classes (${mySection.name})` : 'My classes (whole batch)'}
-        </SelectItem>
-        <SelectItem value="all">All sections</SelectItem>
-        {sortSections(schedule.sections).map((s) => (
-          <SelectItem key={s.id} value={s.id}>
-            {sectionLabel(s)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <SectionFilterSelect
+      sections={schedule.sections}
+      mySection={mySection}
+      value={filter}
+      onChange={setFilter}
+    />
   ) : undefined
 
   const routine = (

@@ -107,3 +107,11 @@ export function semesterOf(slots: ScheduleSlot[]) {
   }
   return { from, to }
 }
+
+/** AUST runs Sunday to Thursday; used until a classroom's routine says otherwise. */
+const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4]
+
+/** Weekdays that have classes on the routine. */
+export function workingDaysOf(slots: ScheduleSlot[]) {
+  return new Set(slots.length > 0 ? slots.map((s) => s.weekday) : DEFAULT_WORKING_DAYS)
+}

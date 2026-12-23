@@ -14,7 +14,7 @@ import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
 import { SemesterDialog } from '@/features/routine/components/SemesterDialog'
 import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
-import { semesterOf } from '@/features/routine/model'
+import { semesterOf, workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDate, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 
@@ -24,9 +24,6 @@ const VIEW_OPTIONS = [
   { value: 'day', label: 'Day' },
   { value: 'week', label: 'Week' },
 ] as const
-
-/** AUST runs Sunday to Thursday; used until a classroom's routine says otherwise. */
-const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4]
 
 type RoutineViewProps = {
   classroomId: string
@@ -91,9 +88,7 @@ export function RoutineView({
   }
 
   const occurrences = week.data ?? []
-  const workingDays = new Set(
-    allSlots.length > 0 ? allSlots.map((s) => s.weekday) : DEFAULT_WORKING_DAYS,
-  )
+  const workingDays = workingDaysOf(allSlots)
   const busyDates = new Set(occurrences.map((o) => o.date))
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter(
     (d) => workingDays.has(weekdayOf(d)) || busyDates.has(d) || d === date,
