@@ -24,8 +24,8 @@ type OccurrenceRowProps = {
   brief?: boolean
   /** With brief: keep the course code under the name (the routine's day view). */
   withCode?: boolean
-  /** Overrides the course-coloured rule, e.g. a compared group's tone. */
-  markerClass?: string
+  /** Overrides the course-coloured rule: one class, or a stripe per group. */
+  markerClass?: string | string[]
   onClick?: () => void
 }
 

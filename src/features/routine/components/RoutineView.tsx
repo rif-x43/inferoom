@@ -12,7 +12,7 @@ import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
 import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
-import { periodAnchorOf, workingDaysOf } from '@/features/routine/model'
+import { periodAnchorOf, workingDaysOf, type Tone } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
@@ -29,8 +29,8 @@ type RoutineViewProps = {
   schedule: Schedule
   /** Sections whose classes show (whole-batch classes always do); null shows everything. */
   visibleSections: ReadonlySet<string> | null
-  /** Comparing two groups: which group's tone a class takes (null = shared, neutral). */
-  groupTone?: (o: Occurrence) => number | null
+  /** The shown groups each class is for: one colour per group. */
+  toneOf: (o: Occurrence) => Tone[]
   /** The section filter control, shown in the toolbar when the classroom has sections. */
   filterControl?: ReactNode
   editable: boolean
@@ -46,7 +46,7 @@ export function RoutineView({
   classroomId,
   schedule,
   visibleSections,
-  groupTone,
+  toneOf,
   filterControl,
   editable,
   view,
@@ -200,7 +200,7 @@ export function RoutineView({
           occurrences={occurrences}
           today={now}
           onSelectDate={goTo}
-          groupTone={groupTone}
+          toneOf={toneOf}
         />
       ) : (
         <RoutineWeek
@@ -209,7 +209,7 @@ export function RoutineView({
           today={now}
           period={schedule.routine_period}
           anchor={periodAnchorOf(allSlots)}
-          groupTone={groupTone}
+          toneOf={toneOf}
           onOpen={openSlot}
           onAdd={
             editable

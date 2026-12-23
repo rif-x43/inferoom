@@ -13,7 +13,8 @@ import {
   type OccurrenceDetails,
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import { DayLabel } from '@/features/routine/components/DayLabel'
-import { sectionRules } from '@/features/routine/model'
+import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
+import { cn } from '@/lib/utils'
 import { formatClock, formatDayLong, formatTime, WEEKDAY_LONG, weekdayOf } from '@/lib/time'
 
 type RoutineDayProps = {
@@ -24,8 +25,8 @@ type RoutineDayProps = {
   occurrences: Occurrence[]
   today: { date: string; minutes: number }
   onSelectDate: (date: string) => void
-  /** Comparing two groups: which group's tone a class takes (null = shared, neutral). */
-  groupTone?: (o: Occurrence) => number | null
+  /** The shown groups each class is for: one colour per group. */
+  toneOf: (o: Occurrence) => Tone[]
 }
 
 /**
@@ -38,7 +39,7 @@ export function RoutineDay({
   occurrences,
   today,
   onSelectDate,
-  groupTone,
+  toneOf,
 }: RoutineDayProps) {
   const [details, setDetails] = useState<OccurrenceDetails | null>(null)
   const [open, setOpen] = useState(false)
@@ -59,10 +60,13 @@ export function RoutineDay({
     nowMinutes,
   )
 
+  // Classes carry their groups' colours, a stripe each, as in the week; exams and
+  // deadlines keep theirs.
   const marker = (o: Occurrence) => {
-    const tone = groupTone?.(o)
-    if (tone === undefined || o.kind !== 'class') return undefined
-    return tone === null ? 'bg-border-strong' : sectionRules[tone]
+    const tones = o.kind === 'class' && !examFor.has(o.key) ? toneOf(o) : []
+    return tones.length > 0
+      ? tones.map((t) => toneClasses('mark', t, courseShade(o.course?.code)))
+      : undefined
   }
 
   return (
@@ -82,9 +86,12 @@ export function RoutineDay({
             onClick={() => {
               onSelectDate(d)
             }}
-            className="cursor-pointer rounded-lg py-1 text-center transition-colors hover:bg-hover"
+            className={cn(
+              'cursor-pointer rounded-xl py-2 text-center transition-colors',
+              d === date ? 'bg-selected' : 'hover:bg-hover',
+            )}
           >
-            <DayLabel date={d} isToday={d === today.date} marked={d === date} />
+            <DayLabel date={d} today={today.date} />
           </button>
         ))}
       </div>

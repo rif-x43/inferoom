@@ -9,7 +9,7 @@ import {
   type Occurrence,
 } from '@/features/calendar/model'
 import { DayLabel } from '@/features/routine/components/DayLabel'
-import { courseColorClasses, sectionFills } from '@/features/routine/model'
+import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
 import { formatClock, formatSpan } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
@@ -24,8 +24,8 @@ type RoutineWeekProps = {
   period: number
   /** A time the lines pass through, so they fall on real period boundaries. */
   anchor: number
-  /** Comparing two groups: which group's tone a class takes (null = shared, neutral). */
-  groupTone?: (o: Occurrence) => number | null
+  /** The shown groups each class is for: one colour per group. */
+  toneOf: (o: Occurrence) => Tone[]
   /** Editors tap empty time to add a class. */
   onAdd?: (date: string, startMinutes: number) => void
   onOpen: (o: Occurrence) => void
@@ -60,7 +60,7 @@ export function RoutineWeek({
   today,
   period,
   anchor,
-  groupTone,
+  toneOf,
   onAdd,
   onOpen,
 }: RoutineWeekProps) {
@@ -79,13 +79,23 @@ export function RoutineWeek({
         (o) => o.start !== null && !(o.change?.kind === 'cancelled' && o.change.holiday !== null),
       ),
     )
-    return { date, onDate, placed: placeInLanes(blocks), examFor }
+    // A class several shown groups attend shows once per group, side by side, each in
+    // its own colour.
+    const copies = new Map<string, { o: Occurrence; tone: Tone }>()
+    const split = blocks.flatMap((o) =>
+      toneOf(o).map((tone) => {
+        const key = `${o.key}~${String(tone.group)}`
+        copies.set(key, { o, tone })
+        return { ...o, key }
+      }),
+    )
+    return { date, onDate, placed: placeInLanes(split), copies, examFor }
   })
 
   const gridlines = {
-    // Hairlines at half the usual border strength: the blocks carry the colour.
+    // Faint period hairlines only: the blocks carry the colour.
     backgroundImage:
-      'linear-gradient(to bottom, color-mix(in oklab, var(--border) 50%, transparent) 1px, transparent 1px)',
+      'linear-gradient(to bottom, color-mix(in oklab, var(--border) 35%, transparent) 1px, transparent 1px)',
     backgroundSize: `100% ${String(period * MINUTE_PX)}px`,
   }
 
@@ -108,7 +118,7 @@ export function RoutineWeek({
         <div />
         {days.map(({ date }) => (
           <p key={date} className="min-w-0 pb-3 text-center">
-            <DayLabel date={date} isToday={date === today.date} marked={date === today.date} />
+            <DayLabel date={date} today={today.date} />
           </p>
         ))}
 
@@ -142,16 +152,15 @@ export function RoutineWeek({
           </div>
         </div>
 
-        {days.map(({ date, onDate, placed, examFor }) => {
+        {days.map(({ date, onDate, placed, copies, examFor }) => {
           const isToday = date === today.date
           const holiday = onDate.find((o) => o.kind === 'holiday')
           return (
             <div
               key={date}
               className={cn(
-                'relative min-w-0 border-t border-l border-border/50',
-                isToday && 'bg-tint-today',
-                holiday && 'bg-tint-holiday',
+                'relative min-w-0',
+                holiday && 'rounded-md bg-tint-holiday',
                 onAdd && 'cursor-copy',
               )}
               style={{ height, ...gridlines }}
@@ -163,22 +172,27 @@ export function RoutineWeek({
                   <span className="text-muted-foreground">{holiday.title}</span>
                 </span>
               )}
-              {placed.map(({ item, lane, lanes }) => (
-                <Block
-                  key={item.key}
-                  fill={fillOf(item, groupTone)}
-                  o={item}
-                  exam={examFor.get(item.key)}
-                  style={{
-                    top: y(item.start ?? 0) + 1,
-                    height: ((item.end ?? 0) - (item.start ?? 0)) * MINUTE_PX - 2,
-                    left: `calc(${String((lane / lanes) * 100)}% + 1px)`,
-                    width: `calc(${String(100 / lanes)}% - 2px)`,
-                  }}
-                  narrow={lanes > 1}
-                  onOpen={onOpen}
-                />
-              ))}
+              {placed.map(({ item, lane, lanes }) => {
+                const copy = copies.get(item.key)
+                if (!copy) return null
+                return (
+                  <Block
+                    key={item.key}
+                    tone={copy.tone}
+                    past={date < today.date}
+                    o={copy.o}
+                    exam={examFor.get(copy.o.key)}
+                    style={{
+                      top: y(item.start ?? 0) + 1,
+                      height: ((item.end ?? 0) - (item.start ?? 0)) * MINUTE_PX - 2,
+                      left: `calc(${String((lane / lanes) * 100)}% + 2px)`,
+                      width: `calc(${String(100 / lanes)}% - 4px)`,
+                    }}
+                    narrow={lanes > 1}
+                    onOpen={onOpen}
+                  />
+                )
+              })}
               {showNow && (
                 <span
                   className={cn(
@@ -197,22 +211,17 @@ export function RoutineWeek({
   )
 }
 
-/** A block's fill: its course colour, or while comparing two groups, its group's tone. */
-function fillOf(o: Occurrence, groupTone: ((o: Occurrence) => number | null) | undefined) {
-  const tone = groupTone?.(o)
-  if (tone === undefined) return o.course ? courseColorClasses[o.course.color].fill : 'bg-muted'
-  return tone === null ? 'bg-muted text-foreground' : (sectionFills[tone] ?? 'bg-muted')
-}
-
 /**
- * A class in the grid: only its course code, split onto two lines ('CSE' over '2201'), on
- * a flat course tint. Room, group and any change are read out and shown in the class
- * dialog; the block marks a change with a dot and an exam with an outline.
+ * A class in the grid: its course number ('2201'), in its group's colour and its course's
+ * shade. Days already over sit back in a dark tint; when three or more groups show, the
+ * block names its group too. Room, teacher and any change open in the class dialog; the
+ * block marks a change with a dot and an exam with an outline.
  */
 function Block({
   o,
   exam,
-  fill,
+  tone,
+  past,
   style,
   narrow,
   onOpen,
@@ -220,21 +229,22 @@ function Block({
   o: Occurrence
   /** A CT or quiz held in this class period. */
   exam: Occurrence | undefined
-  /** Course colour, or the compared group's tone. */
-  fill: string
+  tone: Tone
+  /** On a day that is already over. */
+  past: boolean
   style: CSSProperties
-  /** Shares its time with parallel classes: the code runs down the block instead. */
+  /** Shares its time with parallel classes: the number runs down the block instead. */
   narrow: boolean
   onOpen: (o: Occurrence) => void
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
-  const tone = o.change ? changeTone(o.change) : null
-  const label = o.course?.code ?? o.title
-  const words = o.course ? label.split(/\s+/) : [label]
-  // Narrow lanes run the code down the block; a short class only has room for its number.
-  const short = (o.end ?? 0) - (o.start ?? 0) < 75
-  const lines = !narrow ? words : [short && words.length > 1 ? (words.at(-1) ?? label) : label]
+  const change = o.change ? changeTone(o.change) : null
+  const code = o.course?.code ?? o.title
+  // 'CSE 2201' reads as '2201': the department is the same all week.
+  const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
+  // A narrow lane has room for the group's name too only when the class runs long.
+  const short = (o.end ?? 0) - (o.start ?? 0) < 100
   const spoken = [
     o.change ? changeLabel(o.change) : null,
     o.kind === 'exam' ? o.title : exam?.title,
@@ -249,36 +259,48 @@ function Block({
       onClick={() => {
         onOpen(o)
       }}
-      title={[label, o.sectionName, o.room].filter(Boolean).join(' · ')}
+      title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
-        'absolute z-0 flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm px-1 text-center text-xs leading-tight font-semibold transition-[filter] hover:brightness-110',
-        fill,
+        'absolute z-0 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center text-xs leading-none transition-[filter] hover:brightness-110',
+        // Vertical text reads bottom to top: stack the name under the number that way.
+        narrow && 'flex-col-reverse',
+        toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
         isExam && 'ring-2 ring-status-exam ring-inset',
         struck && 'line-through opacity-40',
       )}
       style={style}
     >
-      {lines.map((line, i) => (
+      <span
+        className={cn(
+          'truncate font-semibold tabular-nums',
+          narrow ? 'max-h-full rotate-180 [writing-mode:vertical-rl]' : 'max-w-full',
+        )}
+      >
+        {o.course ? label : code}
+      </span>
+      {tone.label && (!narrow || !short) && (
         <span
-          key={i}
           className={cn(
-            'truncate',
+            'truncate opacity-75',
             narrow ? 'max-h-full rotate-180 [writing-mode:vertical-rl]' : 'max-w-full',
           )}
         >
-          {line}
+          {tone.label}
         </span>
-      ))}
-      {tone && !struck && (
+      )}
+      {change && !struck && (
         <span
           className={cn(
             'absolute top-1 right-1 size-dot rounded-full bg-current',
-            changeToneClass[tone],
+            changeToneClass[change],
           )}
           aria-hidden="true"
         />
       )}
-      {spoken.length > 0 && <span className="sr-only">, {spoken.join(', ')}</span>}
+      <span className="sr-only">
+        {o.course && label !== code ? `, ${code}` : ''}
+        {spoken.length > 0 ? `, ${spoken.join(', ')}` : ''}
+      </span>
     </button>
   )
 }

@@ -57,6 +57,17 @@
   /* Course palette: 8 cool hues, one lightness and chroma per theme. */
   --course-l: 0.55;
   --course-c: 0.09;
+
+  /* Routine tones (.tone): shade 0 is the lightest; each shade steps by -step. */
+  --live-l: 0.78;
+  --live-l-step: 0.05;
+  --live-c: 0.1;
+  --live-c-step: 0.01;
+  --past-l: 0.95;
+  --past-l-step: 0.012;
+  --past-c: 0.02;
+  --past-ink-l: 0.47;
+  --past-ink-c: 0.09;
   /* Avatar tones: the same hues, soft enough for initials in the foreground colour. */
   --avatar-l: 0.89;
   --avatar-c: 0.05;
@@ -98,6 +109,16 @@
 
   --course-l: 0.78;
   --course-c: 0.1;
+
+  --live-l: 0.86;
+  --live-l-step: 0.06;
+  --live-c: 0.066;
+  --live-c-step: 0.02;
+  --past-l: 0.29;
+  --past-l-step: -0.015;
+  --past-c: 0.055;
+  --past-ink-l: 0.8;
+  --past-ink-c: 0.08;
   --avatar-l: 0.38;
   --avatar-c: 0.07;
 
@@ -124,21 +145,14 @@
   --course-plum: oklch(var(--course-l) var(--course-c) 325);
   --course-pink: oklch(var(--course-l) var(--course-c) 350);
 
-  /* Week-grid fills: the same hues, bright and saturated, under dark text in both
-     themes (9:1 or better). Blue, indigo and violet take the most chroma sRGB holds
-     at this lightness. Two section tones for comparing two groups side by side. */
-  --fill-l: 0.8;
-  --fill-c: 0.13;
-  --course-green-fill: oklch(var(--fill-l) var(--fill-c) 170);
-  --course-teal-fill: oklch(var(--fill-l) var(--fill-c) 195);
-  --course-cyan-fill: oklch(var(--fill-l) var(--fill-c) 220);
-  --course-blue-fill: oklch(var(--fill-l) 0.105 245);
-  --course-indigo-fill: oklch(var(--fill-l) 0.098 270);
-  --course-violet-fill: oklch(var(--fill-l) 0.115 300);
-  --course-plum-fill: oklch(var(--fill-l) var(--fill-c) 325);
-  --course-pink-fill: oklch(var(--fill-l) var(--fill-c) 350);
-  --section-1-fill: oklch(var(--fill-l) var(--fill-c) 200);
-  --section-2-fill: oklch(var(--fill-l) var(--fill-c) 330);
+  /* Routine groups: one hue each (A1, A2, B1, B2, ...), in section order. Courses
+     within a group differ by shade; days already over take a dark tint of the hue. */
+  --group-1-h: 280;
+  --group-2-h: 235;
+  --group-3-h: 165;
+  --group-4-h: 355;
+  --group-5-h: 125;
+  --group-6-h: 25;
   --on-fill: oklch(0.2 0.03 275);
 
   --avatar-green: oklch(var(--avatar-l) var(--avatar-c) 170);
@@ -286,17 +300,6 @@
   --color-course-violet: var(--course-violet);
   --color-course-plum: var(--course-plum);
   --color-course-pink: var(--course-pink);
-  --color-course-green-fill: var(--course-green-fill);
-  --color-course-teal-fill: var(--course-teal-fill);
-  --color-course-cyan-fill: var(--course-cyan-fill);
-  --color-course-blue-fill: var(--course-blue-fill);
-  --color-course-indigo-fill: var(--course-indigo-fill);
-  --color-course-violet-fill: var(--course-violet-fill);
-  --color-course-plum-fill: var(--course-plum-fill);
-  --color-course-pink-fill: var(--course-pink-fill);
-  --color-section-1-fill: var(--section-1-fill);
-  --color-section-2-fill: var(--section-2-fill);
-  --color-on-fill: var(--on-fill);
 
   --shadow-overlay: var(--shadow-overlay);
 }
@@ -386,5 +389,61 @@ html.theme-reveal::view-transition-new(root) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Routine tones: a class block, swatch or marker in its group's hue.
+ *   tone-live   today and later: a bright fill under dark text
+ *   tone-past   days already over: a dark tint (pale in light mode) with tinted text
+ *   tone-mark   a thin marker that holds 3:1 against the page, like a course rule
+ * tone-g1..g6 picks the group, tone-s0..s3 the course shade.
+ */
+@layer components {
+  .tone-live,
+  .tone-past,
+  .tone-mark {
+    --tone-h: var(--group-1-h);
+    --shade: 0;
+  }
+  .tone-live {
+    background-color: oklch(
+      calc(var(--live-l) - var(--shade) * var(--live-l-step))
+        calc(var(--live-c) + var(--shade) * var(--live-c-step)) var(--tone-h)
+    );
+    color: var(--on-fill);
+  }
+  .tone-past {
+    background-color: oklch(
+      calc(var(--past-l) - var(--shade) * var(--past-l-step)) var(--past-c) var(--tone-h)
+    );
+    color: oklch(var(--past-ink-l) var(--past-ink-c) var(--tone-h));
+  }
+  .tone-mark {
+    background-color: oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h));
+  }
+  .tone-g2 {
+    --tone-h: var(--group-2-h);
+  }
+  .tone-g3 {
+    --tone-h: var(--group-3-h);
+  }
+  .tone-g4 {
+    --tone-h: var(--group-4-h);
+  }
+  .tone-g5 {
+    --tone-h: var(--group-5-h);
+  }
+  .tone-g6 {
+    --tone-h: var(--group-6-h);
+  }
+  .tone-s1 {
+    --shade: 1;
+  }
+  .tone-s2 {
+    --shade: 2;
+  }
+  .tone-s3 {
+    --shade: 3;
   }
 }
