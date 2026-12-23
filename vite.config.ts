@@ -73,6 +73,8 @@ export default defineConfig(({ mode }) => {
           // App shell only. Fonts are cached on first use (Bengali is only fetched when needed),
           // and share/install images never need to be offline.
           globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+          // Cloudflare's answer for a missing asset; the app never loads it.
+          globIgnores: ['assets/404.html'],
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
           runtimeCaching: [
