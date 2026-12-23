@@ -20,6 +20,10 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    define: {
+      // Short commit on Cloudflare Pages builds; "dev" locally. Shown in About and bug reports.
+      __BUILD_ID__: JSON.stringify(process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7) ?? 'dev'),
+    },
     plugins: [
       react(),
       tailwindcss(),

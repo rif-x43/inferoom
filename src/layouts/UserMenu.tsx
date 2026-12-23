@@ -1,6 +1,6 @@
-import { Info, Keyboard, LogOut } from 'lucide-react'
+import { Bug, Info, Keyboard, LogOut } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import {
 import { signOut } from '@/features/auth/api/auth'
 import { useUser } from '@/features/auth/hooks/useAuth'
 import { useMyProfile } from '@/features/profile/hooks/useMyProfile'
+import { reportProblemUrl } from '@/lib/contact'
 import { errorMessage } from '@/lib/errors'
 import { ShortcutsDialog } from '@/layouts/ShortcutsDialog'
 import { useTheme, type ThemePreference } from '@/lib/theme'
@@ -37,6 +38,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
   // Never show the email as a name; onboarding asks for a display name.
   const name = profile?.full_name.trim() || 'You'
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const { pathname } = useLocation()
 
   return (
     <>
@@ -86,6 +88,12 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
               <Info />
               About Inferoom
             </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={reportProblemUrl(pathname)} target="_blank" rel="noopener noreferrer">
+              <Bug />
+              Report a problem
+            </a>
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {

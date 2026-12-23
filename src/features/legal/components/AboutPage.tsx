@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { BUILD_ID, CONTACT_EMAIL, reportProblemUrl } from '@/lib/contact'
 
 const POINTS = [
   {
@@ -64,9 +64,15 @@ export function AboutPage() {
             <Link to="/terms">Terms of use</Link>
           </li>
           <li>
+            <a href={reportProblemUrl('/about')} target="_blank" rel="noopener noreferrer">
+              Report a problem
+            </a>
+          </li>
+          <li>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </li>
         </ul>
+        <p className="text-sm text-muted-foreground tabular-nums">Build {BUILD_ID}</p>
       </section>
     </div>
   )
