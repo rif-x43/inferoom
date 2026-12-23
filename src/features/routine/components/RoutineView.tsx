@@ -14,7 +14,7 @@ import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
 import { SemesterDialog } from '@/features/routine/components/SemesterDialog'
 import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
-import { semesterOf, workingDaysOf } from '@/features/routine/model'
+import { periodAnchorOf, semesterOf, workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDate, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
@@ -224,6 +224,8 @@ export function RoutineView({
           dates={dates}
           occurrences={occurrences}
           today={now}
+          period={60}
+          anchor={periodAnchorOf(allSlots)}
           onOpen={openSlot}
           onAdd={
             editable

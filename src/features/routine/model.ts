@@ -1,6 +1,6 @@
 import { Constants, type Enums } from '@/lib/database.types'
 import type { ScheduleSection, ScheduleSlot } from '@/features/routine/api/schedule'
-import { addDays, startOfWeek } from '@/lib/time'
+import { addDays, startOfWeek, toMinutes } from '@/lib/time'
 
 export type CourseColor = Enums<'course_color'>
 export const courseColors = Constants.public.Enums.course_color
@@ -131,4 +131,9 @@ const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4]
 /** Weekdays that have classes on the routine. */
 export function workingDaysOf(slots: ScheduleSlot[]) {
   return new Set(slots.length > 0 ? slots.map((s) => s.weekday) : DEFAULT_WORKING_DAYS)
+}
+
+/** Where the week view's time lines start counting: the routine's earliest class, else 8 AM. */
+export function periodAnchorOf(slots: ScheduleSlot[]) {
+  return slots.length > 0 ? Math.min(...slots.map((s) => toMinutes(s.start_time))) : 8 * 60
 }
