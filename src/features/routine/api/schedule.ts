@@ -13,7 +13,7 @@ export async function fetchSchedule(classroomId: string) {
       `timezone, week_start,
       courses (id, code, title, teacher, color),
       sections (id, name, parent_id),
-      routine_slots (id, course_id, section_id, weekday, start_time, end_time, room, teacher, effective_from, effective_to)`,
+      routine_slots (id, course_id, section_id, weekday, start_time, end_time, room, teacher, effective_from, effective_to, repeat_weeks, week_offset)`,
     )
     .eq('id', classroomId)
     .single()
@@ -104,6 +104,10 @@ export type SlotInput = {
   teacher: string | null
   effective_from: string
   effective_to: string
+  /** 1 = every week, 2 = every other week. */
+  repeat_weeks: number
+  /** Week of the cycle it runs in, counted from the week holding effective_from (0 = that week). */
+  week_offset: number
 }
 
 export async function createSlot(classroomId: string, input: SlotInput) {

@@ -482,11 +482,13 @@ export type Database = {
           effective_to: string
           end_time: string
           id: string
+          repeat_weeks: number
           room: string | null
           section_id: string | null
           start_time: string
           teacher: string | null
           updated_at: string
+          week_offset: number
           weekday: number
         }
         ComputedFields: never
@@ -499,11 +501,13 @@ export type Database = {
           effective_to: string
           end_time: string
           id?: string
+          repeat_weeks?: number
           room?: string | null
           section_id?: string | null
           start_time: string
           teacher?: string | null
           updated_at?: string
+          week_offset?: number
           weekday: number
         }
         Update: {
@@ -515,11 +519,13 @@ export type Database = {
           effective_to?: string
           end_time?: string
           id?: string
+          repeat_weeks?: number
           room?: string | null
           section_id?: string | null
           start_time?: string
           teacher?: string | null
           updated_at?: string
+          week_offset?: number
           weekday?: number
         }
         Relationships: [
@@ -734,6 +740,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      routine_runs_on: {
+        Args: {
+          p_day: string
+          p_from: string
+          p_offset: number
+          p_repeat: number
+          p_week_start: number
+        }
+        Returns: boolean
       }
       section_scope: { Args: { p_section_id: string }; Returns: string[] }
       set_my_section: {

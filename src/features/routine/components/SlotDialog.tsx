@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteButton } from '@/components/ConfirmDeleteButton'
+import { SegmentedControl } from '@/components/SegmentedControl'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -24,6 +25,7 @@ import type { Schedule, ScheduleSlot } from '@/features/routine/api/schedule'
 import { useDeleteSlot, useSaveSlot } from '@/features/routine/hooks/useSchedule'
 import {
   courseColorClasses,
+  firstClassDate,
   sectionLabel,
   semesterOf,
   sortSections,
@@ -42,6 +44,14 @@ import {
 import { cn } from '@/lib/utils'
 
 const WHOLE_BATCH = 'batch'
+const REPEATS = [
+  { value: 'weekly', label: 'Every week' },
+  { value: 'alternate', label: 'Every other week' },
+] as const
+const CYCLE_WEEKS = [
+  { value: '0', label: 'Week 1' },
+  { value: '1', label: 'Week 2' },
+] as const
 const MAX_SPAN_DAYS = 400
 
 /** What to open the dialog with: an existing slot, or a tapped empty cell. */
@@ -123,6 +133,13 @@ function SlotForm({
   const [teacher, setTeacher] = useState(existing?.teacher ?? '')
   const [from, setFrom] = useState(existing?.effective_from ?? semester?.from ?? fallbackFrom)
   const [to, setTo] = useState(existing?.effective_to ?? semester?.to ?? addDays(fallbackFrom, 120))
+  const [repeat, setRepeat] = useState<(typeof REPEATS)[number]['value']>(
+    existing?.repeat_weeks === 2 ? 'alternate' : 'weekly',
+  )
+  const [cycleWeek, setCycleWeek] = useState<(typeof CYCLE_WEEKS)[number]['value']>(
+    existing?.week_offset === 1 ? '1' : '0',
+  )
+  const alternate = repeat === 'alternate'
   const customDates = semester !== null && (from !== semester.from || to !== semester.to)
   const [showDates, setShowDates] = useState(semester === null || customDates)
 
@@ -165,6 +182,8 @@ function SlotForm({
           teacher: teacher.trim() || null,
           effective_from: from,
           effective_to: to,
+          repeat_weeks: alternate ? 2 : 1,
+          week_offset: alternate ? Number(cycleWeek) : 0,
         },
       },
       {
@@ -180,7 +199,9 @@ function SlotForm({
     <form onSubmit={submit} className="space-y-5">
       <DialogHeader>
         <DialogTitle className="text-xl">{existing ? 'Edit class' : 'Add a class'}</DialogTitle>
-        <DialogDescription>Repeats every week for the semester.</DialogDescription>
+        <DialogDescription>
+          Repeats every {alternate ? 'other week' : 'week'} for the semester.
+        </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-2">
@@ -300,6 +321,29 @@ function SlotForm({
           />
         </div>
       </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold">Repeats</legend>
+        <div className="flex flex-wrap gap-2">
+          <SegmentedControl label="Repeats" options={REPEATS} value={repeat} onChange={setRepeat} />
+          {alternate && (
+            <SegmentedControl
+              label="Runs in"
+              options={CYCLE_WEEKS}
+              value={cycleWeek}
+              onChange={setCycleWeek}
+            />
+          )}
+        </div>
+        {alternate && from && (
+          <p className="text-sm text-muted-foreground">
+            First class {WEEKDAY_LONG[weekday]},{' '}
+            {formatDate(firstClassDate(from, weekday, schedule.week_start, 2, Number(cycleWeek)))},
+            then every other week. For lab groups that take turns, give the other group Week{' '}
+            {cycleWeek === '0' ? '2' : '1'}.
+          </p>
+        )}
+      </fieldset>
 
       {showDates ? (
         <fieldset className="space-y-2">
