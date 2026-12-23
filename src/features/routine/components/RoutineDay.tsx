@@ -278,7 +278,6 @@ function DayAside({
       {changes.length > 0 && (
         <div>
           <SectionHeader
-            as="h3"
             title={date === today ? "Today's changes" : 'Changes'}
             count={changes.length}
           />
@@ -298,7 +297,7 @@ function DayAside({
       )}
 
       <div>
-        <SectionHeader as="h3" title="Next exam" />
+        <SectionHeader title="Next exam" />
         {upcoming === undefined ? (
           <p className="text-sm text-faint">Loading…</p>
         ) : nextExam ? (
@@ -318,11 +317,7 @@ function DayAside({
       </div>
 
       <div>
-        <SectionHeader
-          as="h3"
-          title="Due this week"
-          count={due.length > 0 ? due.length : undefined}
-        />
+        <SectionHeader title="Due this week" count={due.length > 0 ? due.length : undefined} />
         {upcoming === undefined ? (
           <p className="text-sm text-faint">Loading…</p>
         ) : due.length > 0 ? (

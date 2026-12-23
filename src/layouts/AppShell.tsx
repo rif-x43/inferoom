@@ -67,6 +67,12 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-primary text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <Sidebar
         classrooms={classrooms}
         current={current}
@@ -77,8 +83,10 @@ export function AppShell() {
         <MobileTopBar classrooms={classrooms} current={current} onOpenPalette={openPalette} />
         <OfflineBanner />
         <main
+          id="main"
+          tabIndex={-1}
           className={cn(
-            'flex-1 pr-safe pl-safe md:pb-0',
+            'flex-1 pr-safe pl-safe outline-none md:pb-0',
             current ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'pb-safe',
           )}
         >

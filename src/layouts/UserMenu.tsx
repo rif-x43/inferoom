@@ -47,7 +47,7 @@ export function UserMenu({ showName = false }: { showName?: boolean }) {
             'h-auto rounded-full p-1',
             showName && 'w-full justify-start gap-3 rounded-lg p-2',
           )}
-          aria-label="Account menu"
+          aria-label={showName ? `${name}, account menu` : 'Account menu'}
         >
           <UserAvatar userId={user.id} name={name} src={profile?.avatar_url ?? null} />
           {showName && <span className="min-w-0 truncate text-sm font-semibold">{name}</span>}
