@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
+import { useOccurrenceDetails } from '@/features/calendar/hooks/useOccurrenceDetails'
 import type { Occurrence } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
-import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
 import { periodAnchorOf, workingDaysOf, type Tone } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
@@ -31,6 +31,8 @@ type RoutineViewProps = {
   visibleSections: ReadonlySet<string> | null
   /** The shown groups each class is for: one colour per group. */
   toneOf: (o: Occurrence) => Tone[]
+  /** One group shows: week blocks have room for the full code ('CSE 2201'). */
+  fullCodes: boolean
   /** The section filter control, shown in the toolbar when the classroom has sections. */
   filterControl?: ReactNode
   editable: boolean
@@ -47,6 +49,7 @@ export function RoutineView({
   schedule,
   visibleSections,
   toneOf,
+  fullCodes,
   filterControl,
   editable,
   view,
@@ -64,10 +67,8 @@ export function RoutineView({
   const shows = (o: Occurrence) =>
     visibleSections === null || o.sectionId === null || visibleSections.has(o.sectionId)
 
-  const [slotDialog, setSlotDialog] = useState<{ open: boolean; draft: SlotDraft | null }>({
-    open: false,
-    draft: null,
-  })
+  // Tapping a class shows its details, in both views; editors edit from there.
+  const details = useOccurrenceDetails({ classroomId, schedule, editable })
 
   // Day view steps a day at a time, week view a week; T is today in both.
   const step = view === 'day' ? 1 : 7
@@ -114,14 +115,6 @@ export function RoutineView({
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter(
     (d) => workingDays.has(weekdayOf(d)) || busyDates.has(d) || d === date,
   )
-  const openSlot = (o: Occurrence) => {
-    const slot = o.slotId ? allSlots.find((s) => s.id === o.slotId) : undefined
-    if (editable && slot) setSlotDialog({ open: true, draft: { slot } })
-    else {
-      goTo(o.date)
-      onViewChange('day')
-    }
-  }
 
   return (
     <div className="space-y-5">
@@ -169,10 +162,7 @@ export function RoutineView({
               className="text-muted-foreground max-sm:size-8"
               aria-label="Add class"
               onClick={() => {
-                setSlotDialog({
-                  open: true,
-                  draft: { weekday: weekdayOf(date), startMinutes: 8 * 60 },
-                })
+                details.editSlot({ weekday: weekdayOf(date), startMinutes: 8 * 60 })
               }}
             >
               <Plus />
@@ -201,6 +191,7 @@ export function RoutineView({
           today={now}
           onSelectDate={goTo}
           toneOf={toneOf}
+          onOpen={details.show}
         />
       ) : (
         <RoutineWeek
@@ -210,11 +201,12 @@ export function RoutineView({
           period={schedule.routine_period}
           anchor={periodAnchorOf(allSlots)}
           toneOf={toneOf}
-          onOpen={openSlot}
+          fullCodes={fullCodes}
+          onOpen={details.show}
           onAdd={
             editable
               ? (d, startMinutes) => {
-                  setSlotDialog({ open: true, draft: { weekday: weekdayOf(d), startMinutes } })
+                  details.editSlot({ weekday: weekdayOf(d), startMinutes })
                 }
               : undefined
           }
@@ -223,19 +215,11 @@ export function RoutineView({
 
       {editable && view === 'week' && (
         <p className="text-sm text-muted-foreground">
-          Tap an empty time to add a class, or a class to edit it.
+          Tap an empty time to add a class, or a class to see and edit it.
         </p>
       )}
 
-      <SlotDialog
-        classroomId={classroomId}
-        schedule={schedule}
-        draft={slotDialog.draft}
-        open={slotDialog.open}
-        onOpenChange={(open) => {
-          setSlotDialog((d) => ({ ...d, open }))
-        }}
-      />
+      {details.dialogs}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -30,19 +31,28 @@ export type OccurrenceDetails = {
   exam?: Occurrence
 }
 
-/** Everything about one class, exam or deadline, read-only, without leaving the dashboard. */
+/**
+ * Everything about one class, exam or deadline, without leaving the page. Read-only, with
+ * room for an editor's actions in the footer.
+ */
 export function OccurrenceDetailsDialog({
   details,
   open,
   onOpenChange,
+  actions,
 }: {
   details: OccurrenceDetails | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Buttons for editors: post a change, edit the class. */
+  actions?: ReactNode
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>{details && <Details {...details} />}</DialogContent>
+      <DialogContent>
+        {details && <Details {...details} />}
+        {details && actions && <DialogFooter className="gap-2">{actions}</DialogFooter>}
+      </DialogContent>
     </Dialog>
   )
 }

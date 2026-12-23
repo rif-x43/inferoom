@@ -1,17 +1,13 @@
-import { useState } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
 import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
 import {
   attachExamsToClasses,
   byTime,
+  keyDataLine,
   summarizeDay,
   type Occurrence,
 } from '@/features/calendar/model'
-import {
-  OccurrenceDetailsDialog,
-  type OccurrenceDetails,
-} from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import { DayLabel } from '@/features/routine/components/DayLabel'
 import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
@@ -27,6 +23,8 @@ type RoutineDayProps = {
   onSelectDate: (date: string) => void
   /** The shown groups each class is for: one colour per group. */
   toneOf: (o: Occurrence) => Tone[]
+  /** Opens a class's details (with the CT or quiz held in it). */
+  onOpen: (o: Occurrence, exam?: Occurrence) => void
 }
 
 /**
@@ -40,9 +38,8 @@ export function RoutineDay({
   today,
   onSelectDate,
   toneOf,
+  onOpen,
 }: RoutineDayProps) {
-  const [details, setDetails] = useState<OccurrenceDetails | null>(null)
-  const [open, setOpen] = useState(false)
   const isToday = date === today.date
   const nowMinutes = isToday ? today.minutes : null
   const onDate = occurrences.filter((o) => o.date === date)
@@ -55,10 +52,30 @@ export function RoutineDay({
       .sort(byTime),
   )
   const items = [...timed, ...onDate.filter((o) => o.kind === 'deadline').sort(byTime)]
+  // "4 classes, 1 quiz": the day's load, then when it runs.
+  const examLine = keyDataLine(
+    onDate.filter((o) => o.kind === 'exam'),
+    ', ',
+  )
   const summary = summarizeDay(
     timed.filter((o) => o.kind === 'class'),
     nowMinutes,
   )
+
+  // From the first class or exam to the last one's end.
+  const exams = timed.filter((o) => o.kind === 'exam' && o.start !== null)
+  const starts = [summary.first, ...exams.map((o) => o.start)].filter((m) => m !== null)
+  const ends = [summary.last, ...exams.map((o) => o.end ?? o.start)].filter((m) => m !== null)
+  const span =
+    starts.length > 0 && ends.length > 0
+      ? { first: Math.min(...starts), last: Math.max(...ends) }
+      : null
+  const heading = [
+    summary.count > 0 && `${String(summary.count)} ${summary.count === 1 ? 'class' : 'classes'}`,
+    examLine,
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   // Classes carry their groups' colours, a stripe each, as in the week; exams and
   // deadlines keep theirs.
@@ -98,23 +115,13 @@ export function RoutineDay({
 
       <section aria-label={formatDayLong(date)} className="space-y-3">
         {holiday ? (
-          <p className="text-base">
-            <span className="font-semibold">Holiday</span>
-            <span className="text-muted-foreground"> · {holiday.title}</span>
-          </p>
+          <DayHeading title="Holiday" subtitle={holiday.title} />
         ) : (
-          summary.count > 0 &&
-          summary.first !== null &&
-          summary.last !== null && (
-            <p className="text-base tabular-nums">
-              <span className="font-semibold">
-                {summary.count} {summary.count === 1 ? 'class' : 'classes'}
-              </span>
-              <span className="text-muted-foreground">
-                {' · '}
-                {formatTime(summary.first)} – {formatTime(summary.last)}
-              </span>
-            </p>
+          heading && (
+            <DayHeading
+              title={heading}
+              subtitle={span ? `${formatTime(span.first)} – ${formatTime(span.last)}` : null}
+            />
           )
         )}
 
@@ -130,8 +137,7 @@ export function RoutineDay({
                 withCode
                 markerClass={marker(o)}
                 onClick={() => {
-                  setDetails({ occurrence: o, exam: examFor.get(o.key) })
-                  setOpen(true)
+                  onOpen(o, examFor.get(o.key))
                 }}
               />
             ))}
@@ -145,8 +151,16 @@ export function RoutineDay({
           />
         )}
       </section>
+    </div>
+  )
+}
 
-      <OccurrenceDetailsDialog details={details} open={open} onOpenChange={setOpen} />
+/** The day's load as a title ('4 classes, 1 quiz') over when it runs. */
+function DayHeading({ title, subtitle }: { title: string; subtitle: string | null }) {
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold">{title}</h2>
+      {subtitle && <p className="text-sm text-muted-foreground tabular-nums">{subtitle}</p>}
     </div>
   )
 }

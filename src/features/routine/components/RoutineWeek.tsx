@@ -26,9 +26,12 @@ type RoutineWeekProps = {
   anchor: number
   /** The shown groups each class is for: one colour per group. */
   toneOf: (o: Occurrence) => Tone[]
+  /** One group shows: blocks have room for the full code ('CSE 2201'). */
+  fullCodes: boolean
   /** Editors tap empty time to add a class. */
   onAdd?: (date: string, startMinutes: number) => void
-  onOpen: (o: Occurrence) => void
+  /** Opens a class's details (with the CT or quiz held in it). */
+  onOpen: (o: Occurrence, exam?: Occurrence) => void
 }
 
 /** The period lines that cover the week's classes; 8 AM–5 PM worth when it is empty. */
@@ -61,6 +64,7 @@ export function RoutineWeek({
   period,
   anchor,
   toneOf,
+  fullCodes,
   onAdd,
   onOpen,
 }: RoutineWeekProps) {
@@ -189,6 +193,7 @@ export function RoutineWeek({
                       width: `calc(${String(100 / lanes)}% - 4px)`,
                     }}
                     narrow={lanes > 1}
+                    named={fullCodes}
                     onOpen={onOpen}
                   />
                 )
@@ -224,6 +229,7 @@ function Block({
   past,
   style,
   narrow,
+  named,
   onOpen,
 }: {
   o: Occurrence
@@ -235,7 +241,9 @@ function Block({
   style: CSSProperties
   /** Shares its time with parallel classes: the number runs down the block instead. */
   narrow: boolean
-  onOpen: (o: Occurrence) => void
+  /** Show the full code, 'CSE' over '2201', when one group shows. */
+  named: boolean
+  onOpen: (o: Occurrence, exam?: Occurrence) => void
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
@@ -257,7 +265,7 @@ function Block({
     <button
       type="button"
       onClick={() => {
-        onOpen(o)
+        onOpen(o, exam)
       }}
       title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
@@ -270,14 +278,23 @@ function Block({
       )}
       style={style}
     >
-      <span
-        className={cn(
-          'truncate font-semibold tabular-nums',
-          narrow ? 'max-h-full rotate-180 [writing-mode:vertical-rl]' : 'max-w-full',
-        )}
-      >
-        {o.course ? label : code}
-      </span>
+      {named && !narrow && o.course ? (
+        // 'CSE' over '2201': the full code fits a phone column on two short lines.
+        code.split(/\s+/).map((word, i) => (
+          <span key={i} className="max-w-full truncate font-semibold tabular-nums">
+            {word}
+          </span>
+        ))
+      ) : (
+        <span
+          className={cn(
+            'truncate font-semibold tabular-nums',
+            narrow ? 'max-h-full rotate-180 [writing-mode:vertical-rl]' : 'max-w-full',
+          )}
+        >
+          {o.course ? label : code}
+        </span>
+      )}
       {tone.label && (!narrow || !short) && (
         <span
           className={cn(
