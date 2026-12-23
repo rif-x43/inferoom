@@ -27,5 +27,15 @@ export const queryKeys = {
     range: (classroomIds: readonly string[], from: string, to: string, filter: string) =>
       ['calendar', [...classroomIds].sort().join(','), from, to, filter] as const,
   },
+  announcements: {
+    all: ['announcements'] as const,
+    classroom: (classroomId: string) => ['announcements', classroomId] as const,
+    /** Pinned posts, all of them; filter is a category or 'all'. */
+    pinned: (classroomId: string, filter: string) =>
+      ['announcements', classroomId, 'pinned', filter] as const,
+    /** The rest, newest first, a page at a time. */
+    list: (classroomId: string, filter: string) =>
+      ['announcements', classroomId, 'list', filter] as const,
+  },
   invitePreview: (code: string) => ['invite-preview', code] as const,
 } as const

@@ -14,15 +14,6 @@ function SectionPlaceholder({ title, message }: { title: string; message: string
   )
 }
 
-export function AnnouncementsSection() {
-  return (
-    <SectionPlaceholder
-      title="Announcements"
-      message="Pinned and urgent notices from your CRs will appear here."
-    />
-  )
-}
-
 export function ChatSection() {
   return (
     <SectionPlaceholder

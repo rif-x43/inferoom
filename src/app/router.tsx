@@ -115,7 +115,11 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: 'announcements',
-                    lazy: async () => ({ Component: (await sections()).AnnouncementsSection }),
+                    lazy: async () => ({
+                      Component: (
+                        await import('@/features/announcements/components/AnnouncementsPage')
+                      ).AnnouncementsPage,
+                    }),
                   },
                   {
                     path: 'chat',
