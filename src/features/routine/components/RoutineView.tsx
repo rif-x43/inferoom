@@ -6,7 +6,6 @@ import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
-import type { SectionFilter } from '@/features/calendar/api/calendar'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
 import type { Occurrence } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
@@ -28,7 +27,8 @@ const VIEW_OPTIONS = [
 type RoutineViewProps = {
   classroomId: string
   schedule: Schedule
-  filter: SectionFilter
+  /** Sections whose classes show (whole-batch classes always do); null shows everything. */
+  visibleSections: ReadonlySet<string> | null
   /** The section filter control, shown in the toolbar when the classroom has sections. */
   filterControl?: ReactNode
   editable: boolean
@@ -43,7 +43,7 @@ type RoutineViewProps = {
 export function RoutineView({
   classroomId,
   schedule,
-  filter,
+  visibleSections,
   filterControl,
   editable,
   view,
@@ -56,13 +56,16 @@ export function RoutineView({
   const date = dateParam ?? now.date
   const weekStart = startOfWeek(date, schedule.week_start)
   const weekEnd = addDays(weekStart, 6)
-  const week = useCalendarRange([classroomId], weekStart, weekEnd, filter)
+  // One fetch for every section; the filter only hides rows, so switching it is instant.
+  const week = useCalendarRange([classroomId], weekStart, weekEnd, 'all')
   const upcoming = useCalendarRange(
     view === 'day' ? [classroomId] : [],
     now.date,
     addDays(now.date, 13),
-    filter,
+    'all',
   )
+  const shows = (o: Occurrence) =>
+    visibleSections === null || o.sectionId === null || visibleSections.has(o.sectionId)
 
   const [slotDialog, setSlotDialog] = useState<{ open: boolean; draft: SlotDraft | null }>({
     open: false,
@@ -108,13 +111,12 @@ export function RoutineView({
     )
   }
 
-  const occurrences = week.data ?? []
+  const occurrences = (week.data ?? []).filter(shows)
   const workingDays = workingDaysOf(allSlots)
   const busyDates = new Set(occurrences.map((o) => o.date))
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter(
     (d) => workingDays.has(weekdayOf(d)) || busyDates.has(d) || d === date,
   )
-  const thisWeek = startOfWeek(now.date, schedule.week_start) === weekStart
   const openSlot = (o: Occurrence) => {
     const slot = o.slotId ? allSlots.find((s) => s.id === o.slotId) : undefined
     if (editable && slot) setSlotDialog({ open: true, draft: { slot } })
@@ -133,7 +135,8 @@ export function RoutineView({
           value={view}
           onChange={onViewChange}
         />
-        <div className="flex items-center">
+        {/* Phones: the week nav takes its own row under the view switch and icons. */}
+        <div className="flex items-center max-sm:order-last max-sm:w-full max-sm:justify-center">
           <Button
             variant="ghost"
             size="icon"
@@ -160,38 +163,24 @@ export function RoutineView({
             <ChevronRight />
           </Button>
         </div>
-        {/* Phones: Today, filter and Add share the second row. */}
-        <div className="flex w-full items-center gap-2 sm:contents">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={view === 'day' ? date === now.date : thisWeek}
-            aria-keyshortcuts="T"
-            onClick={() => {
-              onDateChange(null)
-            }}
-          >
-            Today
-          </Button>
-          <div className="ml-auto flex items-center gap-1">
-            {filterControl}
-            {editable && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground"
-                aria-label="Add class"
-                onClick={() => {
-                  setSlotDialog({
-                    open: true,
-                    draft: { weekday: weekdayOf(date), startMinutes: 8 * 60 },
-                  })
-                }}
-              >
-                <Plus />
-              </Button>
-            )}
-          </div>
+        <div className="ml-auto flex items-center gap-1">
+          {filterControl}
+          {editable && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground"
+              aria-label="Add class"
+              onClick={() => {
+                setSlotDialog({
+                  open: true,
+                  draft: { weekday: weekdayOf(date), startMinutes: 8 * 60 },
+                })
+              }}
+            >
+              <Plus />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -212,7 +201,7 @@ export function RoutineView({
           date={date}
           dates={dates}
           occurrences={occurrences}
-          upcoming={upcoming.data}
+          upcoming={upcoming.data?.filter(shows)}
           today={now}
           onSelectDate={goTo}
           onOpen={editable ? openSlot : undefined}

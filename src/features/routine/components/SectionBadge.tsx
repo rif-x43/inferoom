@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
 import { useSetMySection } from '@/features/routine/hooks/useSchedule'
-import { sectionLabel, sortSections } from '@/features/routine/model'
+import { leafSections, sectionLabel } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
@@ -27,9 +27,7 @@ type SectionBadgeProps = {
  */
 export function SectionBadge({ classroomId, sections, mySection }: SectionBadgeProps) {
   const pick = useSetMySection(classroomId)
-  const choices = sortSections(sections).filter(
-    (s) => !sections.some((child) => child.parent_id === s.id),
-  )
+  const choices = leafSections(sections)
 
   return (
     <DropdownMenu>

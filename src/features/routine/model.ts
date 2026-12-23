@@ -36,53 +36,70 @@ export const pickableCourseColors: readonly CourseColor[] = [
   'fuchsia',
 ]
 
+type CourseClasses = {
+  /** Tinted block with a border: cards and the day list. */
+  block: string
+  rule: string
+  dot: string
+  /** A stronger tint with no border, for small blocks in the week grid. */
+  fill: string
+}
+
 /** Literal class names so Tailwind keeps them. */
-const slotClasses: Record<CourseSlot, { block: string; rule: string; dot: string }> = {
+const slotClasses: Record<CourseSlot, CourseClasses> = {
   green: {
     block: 'border-course-green/40 bg-course-green/15 text-foreground',
     rule: 'bg-course-green',
     dot: 'bg-course-green',
+    fill: 'bg-course-green/30',
   },
   teal: {
     block: 'border-course-teal/40 bg-course-teal/15 text-foreground',
     rule: 'bg-course-teal',
     dot: 'bg-course-teal',
+    fill: 'bg-course-teal/30',
   },
   cyan: {
     block: 'border-course-cyan/40 bg-course-cyan/15 text-foreground',
     rule: 'bg-course-cyan',
     dot: 'bg-course-cyan',
+    fill: 'bg-course-cyan/30',
   },
   blue: {
     block: 'border-course-blue/40 bg-course-blue/15 text-foreground',
     rule: 'bg-course-blue',
     dot: 'bg-course-blue',
+    fill: 'bg-course-blue/30',
   },
   indigo: {
     block: 'border-course-indigo/40 bg-course-indigo/15 text-foreground',
     rule: 'bg-course-indigo',
     dot: 'bg-course-indigo',
+    fill: 'bg-course-indigo/30',
   },
   violet: {
     block: 'border-course-violet/40 bg-course-violet/15 text-foreground',
     rule: 'bg-course-violet',
     dot: 'bg-course-violet',
+    fill: 'bg-course-violet/30',
   },
   plum: {
     block: 'border-course-plum/40 bg-course-plum/15 text-foreground',
     rule: 'bg-course-plum',
     dot: 'bg-course-plum',
+    fill: 'bg-course-plum/30',
   },
   pink: {
     block: 'border-course-pink/40 bg-course-pink/15 text-foreground',
     rule: 'bg-course-pink',
     dot: 'bg-course-pink',
+    fill: 'bg-course-pink/30',
   },
 }
 
 export const courseColorClasses = Object.fromEntries(
   courseColors.map((c) => [c, slotClasses[courseSlot[c]]]),
-) as Record<CourseColor, { block: string; rule: string; dot: string }>
+) as Record<CourseColor, CourseClasses>
 
 export function sectionLabel(section: Pick<ScheduleSection, 'name' | 'parent_id'>) {
   return section.parent_id ? `Lab group ${section.name}` : `Section ${section.name}`
@@ -94,6 +111,27 @@ export function sortSections(sections: ScheduleSection[]) {
     a.name.localeCompare(b.name, undefined, { numeric: true })
   const parents = sections.filter((s) => !s.parent_id).sort(byName)
   return parents.flatMap((p) => [p, ...sections.filter((s) => s.parent_id === p.id).sort(byName)])
+}
+
+/**
+ * What a member can be in: lab groups stand in for the section they split (A1 and A2,
+ * not A); a section without lab groups is itself a choice.
+ */
+export function leafSections(sections: ScheduleSection[]) {
+  return sortSections(sections).filter((s) => !sections.some((c) => c.parent_id === s.id))
+}
+
+/**
+ * Sections whose classes a set of picks sees: each pick plus the section it belongs to.
+ * Whole-batch classes (no section) are always seen.
+ */
+export function visibleSections(sections: ScheduleSection[], picked: readonly string[]) {
+  const visible = new Set(picked)
+  for (const id of picked) {
+    const parent = sections.find((s) => s.id === id)?.parent_id
+    if (parent) visible.add(parent)
+  }
+  return visible
 }
 
 /** The semester the routine runs for: earliest start and latest end of its slots. */
