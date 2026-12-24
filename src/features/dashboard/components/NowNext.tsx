@@ -1,4 +1,4 @@
-import { BookOpen, Clock, UserRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarClock, Clock, UserRound, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import {
   actualStart,
@@ -11,7 +11,7 @@ import { courseColorClasses, teacherNames } from '@/features/routine/model'
 import { daysBetween, formatDayShort, formatDuration, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
-/** The class happening now (with progress) or the next one; otherwise a one-line fallback. */
+/** The class happening now (with progress) or the next one; otherwise a status and the next class on a later day. */
 export function NowNext({
   current,
   next,
@@ -24,25 +24,50 @@ export function NowNext({
   next: Occurrence | null
   nowMinutes: number
   fallback: string
-  /** The first class on a later day, for "Next: … tomorrow". */
+  /** The first class on a later day, shown under the status when today has none left. */
   upcoming: Occurrence | undefined
   today: string
 }) {
   const o = current ?? next
   if (!o) {
+    if (!upcoming) {
+      return (
+        <section className="rounded-lg border bg-card p-5">
+          <p className="text-xl font-semibold">{fallback}</p>
+        </section>
+      )
+    }
+    const days = daysBetween(today, upcoming.date)
     return (
       <section className="rounded-lg border bg-card p-5">
-        <p className="text-xl font-semibold">{fallback}</p>
-        {upcoming && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Next: {upcoming.course?.code ?? upcoming.title}{' '}
-            {daysBetween(today, upcoming.date) === 1
-              ? 'tomorrow'
-              : `on ${formatDayShort(upcoming.date)}`}{' '}
-            at {formatTime(actualStart(upcoming))}
-            {upcoming.room && `, room ${upcoming.room}`}.
-          </p>
-        )}
+        <div className="flex items-start justify-between gap-8">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">
+              <span className="text-accent">{fallback}</span>
+              <span className="text-muted-foreground"> · Next class</span>
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-pretty">
+              {upcoming.title}
+            </p>
+            <div className="mt-3 space-y-1 text-sm text-muted-foreground">
+              {upcoming.course && (
+                <Detail icon={BookOpen} className="font-semibold text-foreground">
+                  {upcoming.course.code}
+                </Detail>
+              )}
+              <Detail icon={CalendarClock} className="tabular-nums">
+                {days === 1 ? 'Tomorrow' : formatDayShort(upcoming.date)},{' '}
+                {formatTime(actualStart(upcoming))}
+              </Detail>
+            </div>
+          </div>
+          {upcoming.room && (
+            <div className="shrink-0 text-right">
+              <p className="text-xs text-muted-foreground">Room</p>
+              <p className="text-3xl font-semibold tracking-tight tabular-nums">{upcoming.room}</p>
+            </div>
+          )}
+        </div>
       </section>
     )
   }
