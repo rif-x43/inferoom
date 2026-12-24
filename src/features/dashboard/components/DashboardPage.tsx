@@ -325,7 +325,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                       openDetails(o)
                     }}
                     title={<span className="font-semibold">{o.course?.code ?? o.title}</span>}
-                    subtitle={o.course && o.title}
+                    subtitle={o.course && <span className="text-status-exam">{o.title}</span>}
                     meta={when(o)}
                   />
                 ))}

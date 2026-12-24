@@ -98,20 +98,30 @@ function EventForm({
   const [allDay, setAllDay] = useState(existing ? existing.start === null : false)
   const [start, setStart] = useState(toTimeValue(existing?.start ?? 8 * 60))
   const [end, setEnd] = useState(toTimeValue(existing?.end ?? 8 * 60 + 50))
+  // Deadlines fall due at a time on their day; an older all-day one starts at 11:59 PM.
+  const [due, setDue] = useState(
+    toTimeValue(
+      existing?.kind === 'deadline' && existing.start !== null ? existing.start : 23 * 60 + 59,
+    ),
+  )
   const [location, setLocation] = useState(existing?.room ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
 
   const save = useSaveEvent(classroomId)
   const remove = useDeleteEvent()
-  // Deadlines and holidays are whole days.
-  const wholeDay = kind === 'holiday' || kind === 'deadline' || allDay
+  // Holidays are whole days; deadlines have one due time instead of a start and an end.
+  const isDeadline = kind === 'deadline'
+  const wholeDay = kind === 'holiday' || (!isDeadline && allDay)
 
   const timeError =
-    !wholeDay && start && end && toMinutes(end) < toMinutes(start) ? 'Ends before it starts.' : null
+    !wholeDay && !isDeadline && start && end && toMinutes(end) < toMinutes(start)
+      ? 'Ends before it starts.'
+      : null
   const span = wholeDay && date && endDate ? daysBetween(date, endDate) : 0
   const dateError =
     span < 0 ? 'The last day is before the first.' : span > 61 ? 'At most 62 days.' : null
-  const valid = title.trim() !== '' && date !== '' && !timeError && !dateError
+  const valid =
+    title.trim() !== '' && date !== '' && (!isDeadline || due !== '') && !timeError && !dateError
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -125,10 +135,16 @@ function EventForm({
       section_id: sectionId === NONE ? null : sectionId,
       all_day: wholeDay,
       // All-day items store local midnight of the first and last day.
-      starts_at: zonedToIso(date, wholeDay ? 0 : toMinutes(start), tz),
-      ends_at: wholeDay
-        ? zonedToIso(kind === 'deadline' ? date : endDate, 0, tz)
-        : zonedToIso(date, toMinutes(end), tz),
+      starts_at: zonedToIso(
+        date,
+        isDeadline ? toMinutes(due) : wholeDay ? 0 : toMinutes(start),
+        tz,
+      ),
+      ends_at: isDeadline
+        ? null
+        : wholeDay
+          ? zonedToIso(endDate, 0, tz)
+          : zonedToIso(date, toMinutes(end), tz),
       location: location.trim() || null,
     }
     save.mutate(
@@ -190,7 +206,7 @@ function EventForm({
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="event-date">{wholeDay && kind !== 'deadline' ? 'From' : 'Date'}</Label>
+            <Label htmlFor="event-date">{wholeDay ? 'From' : 'Date'}</Label>
             <Input
               id="event-date"
               type="date"
@@ -202,7 +218,21 @@ function EventForm({
               required
             />
           </div>
-          {wholeDay && kind !== 'deadline' && (
+          {isDeadline && (
+            <div className="space-y-2">
+              <Label htmlFor="event-due">Due at</Label>
+              <Input
+                id="event-due"
+                type="time"
+                value={due}
+                onChange={(e) => {
+                  setDue(e.target.value)
+                }}
+                required
+              />
+            </div>
+          )}
+          {wholeDay && (
             <div className="space-y-2">
               <Label htmlFor="event-end-date">To</Label>
               <Input
@@ -235,7 +265,7 @@ function EventForm({
         )}
       </div>
 
-      {!wholeDay && (
+      {!wholeDay && !isDeadline && (
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <Label htmlFor="event-start">Starts</Label>

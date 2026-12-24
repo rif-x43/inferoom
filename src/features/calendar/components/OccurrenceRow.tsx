@@ -55,7 +55,7 @@ export function OccurrenceRow({
 
   const marker =
     markerClass ??
-    (o.kind === 'exam' || exam
+    (o.kind === 'exam' || o.kind === 'deadline' || exam
       ? 'bg-status-exam'
       : o.course
         ? courseColorClasses[o.course.color].rule
@@ -91,7 +91,8 @@ export function OccurrenceRow({
         ) : (
           <span className="tabular-nums">
             <span className={cn('block', !current && 'text-foreground')}>{formatClock(start)}</span>
-            <span className="block text-faint">{formatClock(end)}</span>
+            {/* A deadline is one moment: just its due time. */}
+            {end !== start && <span className="block text-faint">{formatClock(end)}</span>}
           </span>
         )
       }

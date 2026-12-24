@@ -362,7 +362,7 @@ export function monthLabel(o: Occurrence): { lead: string; tone: string; rest: s
     case 'exam':
       return { lead: o.title, tone: 'text-status-exam', rest: code }
     case 'deadline':
-      return { lead: 'Due', tone: 'text-foreground', rest: o.title }
+      return { lead: 'Due', tone: 'text-status-exam', rest: o.title }
     default:
       return { lead: o.title, tone: 'text-foreground', rest: null }
   }
