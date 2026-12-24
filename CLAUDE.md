@@ -73,16 +73,26 @@ In this order: SQL migration + RLS policies → Edge Functions (if any) → TanS
 - Feature folders: `src/features/<feature>/{api,components,hooks}`
 - Commit in small, working steps with clear messages
 
+## Environments
+- **Production:** the `release` branch, deployed by Cloudflare Pages to https://inferoom.pages.dev.
+- **Staging:** the `main` branch, deployed as a preview to https://main.inferoom.pages.dev.
+- **One shared Supabase database.** Staging and production use the same project, so a migration goes live for the released app the moment it is pushed. Migrations must stay backward-compatible with the app currently on `release`:
+  - only add tables, columns, functions and policies
+  - renames and drops take two steps: first release the code that stops using the old thing, then drop it in a later migration
+  - flag any migration that would break the live app (a dropped or renamed column, a tightened constraint, a changed RPC signature or return shape, a stricter RLS policy) before writing it
+- Test data on staging is real data in that shared database. Use the test classroom (`npm run seed:test`), not real classrooms.
+
 ## Git workflow
 - **Branches:**
-  - `main`: the integration branch. It must always build and pass lint. Never commit directly to it.
-  - `release`: production only. Cloudflare Pages deploys this branch to the live site. It only ever receives merges from `main`.
+  - `main`: the integration branch and staging. It must always build and pass lint. Never commit directly to it.
+  - `release`: production only. It only ever moves by fast-forward to `main`. Never commit directly to it.
   - Work branches start from `main`: `feat/<name>`, `fix/<name>`, `chore/<name>`, `db/<name>` (migration-only changes).
 - **Flow:**
   - One feature, fix or migration per branch. Keep branches short-lived and rebase on `main` before merging.
   - Merge into `main` with a squash merge after `npm run build` and lint pass. Delete the branch after merging.
-  - Releases: when I say "release", merge `main` into `release` (no squash, so history stays traceable), tag it `vMAJOR.MINOR.PATCH`, and write short release notes in `CHANGELOG.md`.
-  - Hotfixes: branch `fix/<name>` from `release`, merge into `release`, tag a patch version, then merge `release` back into `main`.
+  - I check the change on staging (https://main.inferoom.pages.dev).
+  - Release: when I say "release", pull `main` and run `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run check:colors` and `npm run build` (which also checks the bundle budgets). If all pass: `git checkout release && git merge --ff-only main && git push && git checkout main`. If the fast-forward fails, stop and tell me.
+  - Hotfixes go through `main` like everything else: `fix/<name>` → `main` → staging → release.
 - **Commit messages** use Conventional Commits: `feat:`, `fix:`, `chore:`, `db:`, `refactor:`, `docs:`, `style:`, `test:`
 - **Migrations:** a migration is pushed to the remote database only from a branch I've approved. Before a release, confirm that every migration on `main` has been pushed.
-- **Never** merge into `release`, tag, push to `release`, force-push, or delete a remote branch without asking me first.
+- **Never** force-push `main` or `release`. Never push to `release` other than through the release steps above, and never delete a remote branch without asking me first.
