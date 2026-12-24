@@ -396,3 +396,55 @@ export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
     .filter(Boolean)
     .join(separator)
 }
+
+type SectionRef = { id: string; name: string; parent_id: string | null }
+
+/**
+ * The all-sections view says who each item is for. A lab group's item shows the group
+ * ("A1"); when every lab group of a section has the same item at the same time and place,
+ * the copies become one row for the section ("A"). Section items show the section;
+ * whole-batch items carry no label.
+ */
+export function labelBySection(items: Occurrence[], sections: SectionRef[]) {
+  const byId = new Map(sections.map((s) => [s.id, s]))
+  const groupsOf = (parentId: string) => sections.filter((s) => s.parent_id === parentId)
+  const sameItem = (o: Occurrence) =>
+    [
+      o.kind,
+      o.date,
+      o.start,
+      o.end,
+      o.course?.id ?? '',
+      o.title,
+      o.room ?? '',
+      o.change?.kind ?? '',
+    ].join('|')
+
+  // Lab-group items that look identical, keyed by item and section.
+  const twins = new Map<string, Occurrence[]>()
+  for (const o of items) {
+    const parentId = o.sectionId ? byId.get(o.sectionId)?.parent_id : null
+    if (!parentId) continue
+    const key = `${sameItem(o)}|${parentId}`
+    twins.set(key, [...(twins.get(key) ?? []), o])
+  }
+
+  const labelFor = new Map<string, string>()
+  const merged = new Set<string>()
+  for (const [key, copies] of twins) {
+    const parentId = key.slice(key.lastIndexOf('|') + 1)
+    const groups = groupsOf(parentId)
+    const covered = new Set(copies.map((o) => o.sectionId))
+    const first = copies[0]
+    if (first && groups.length > 1 && groups.every((g) => covered.has(g.id))) {
+      labelFor.set(first.key, byId.get(parentId)?.name ?? '')
+      for (const o of copies.slice(1)) merged.add(o.key)
+    }
+  }
+  for (const o of items) {
+    if (labelFor.has(o.key) || !o.sectionId) continue
+    const name = byId.get(o.sectionId)?.name
+    if (name) labelFor.set(o.key, name)
+  }
+  return { items: items.filter((o) => !merged.has(o.key)), labelFor }
+}

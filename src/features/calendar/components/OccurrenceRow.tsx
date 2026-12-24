@@ -25,6 +25,8 @@ type OccurrenceRowProps = {
   brief?: boolean
   /** With brief: keep the course code under the name (the routine's day view). */
   withCode?: boolean
+  /** Who it's for, as a badge (the all-sections view); by default only exams and deadlines say. */
+  sectionLabel?: string | null
   /** Overrides the course-coloured rule: one class, or a stripe per group. */
   markerClass?: string | string[]
   onClick?: () => void
@@ -44,6 +46,7 @@ export function OccurrenceRow({
   exam,
   brief = false,
   withCode = false,
+  sectionLabel,
   markerClass,
   onClick,
 }: OccurrenceRowProps) {
@@ -63,7 +66,11 @@ export function OccurrenceRow({
 
   // Exams and deadlines often apply to one section or lab group: say which, up front.
   const sectionBadge =
-    o.kind === 'exam' || o.kind === 'deadline' ? o.sectionName : (exam?.sectionName ?? null)
+    sectionLabel !== undefined
+      ? sectionLabel
+      : o.kind === 'exam' || o.kind === 'deadline'
+        ? o.sectionName
+        : (exam?.sectionName ?? null)
 
   const meta = [
     current && (
