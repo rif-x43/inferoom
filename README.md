@@ -279,7 +279,7 @@ Then link the project and push the migrations with the Supabase CLI. The full wa
 - [x] Four roles enforced by RLS, installable PWA, dark and light themes
 - [ ] Polls with live results and anonymous voting
 - [ ] Chat threads and a resource channel for Drive links
-- [ ] Web push notifications, then an Android app with Capacitor
+
 
 
 <br>
