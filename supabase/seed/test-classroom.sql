@@ -46,8 +46,8 @@ begin
 
   select user_id into v_admin
   from public.classroom_members
-  where classroom_id = c_classroom and role = 'admin'
-  order by joined_at
+  where classroom_id = c_classroom and role in ('creator', 'admin')
+  order by role, joined_at
   limit 1;
 
   -- Demo members ---------------------------------------------------------------------------

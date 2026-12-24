@@ -5,7 +5,7 @@
 -- "FAIL n: ..." error, and rolls everything back (nothing is saved).
 -- If every check passes, the last result row says so.
 --
--- Users: A = admin (creator), M = member, O = outsider.
+-- Users: A = creator, B = member (later admin), O = outsider.
 
 begin;
 
@@ -45,7 +45,7 @@ begin
   where classroom_id = v_id and not revoked;
 
   if not public.has_role(v_id, '{admin}') then
-    raise exception 'FAIL 1: creator is not admin';
+    raise exception 'FAIL 1: the creator does not pass admin checks';
   end if;
 
   perform set_config('rls.classroom_id', v_id::text, true);
@@ -179,7 +179,8 @@ begin
   end;
 end $$;
 
--- 5. Admin manages roles; last-admin rule -----------------------------------
+-- 5. The creator manages roles but can't change their own -----------------
+-- (The last-admin rule was replaced by the creator role: see rls_creator.sql.)
 set local request.jwt.claims to '{"sub": "a0000000-0000-4000-8000-00000000000a", "role": "authenticated"}';
 
 do $$
@@ -193,62 +194,45 @@ begin
   update public.classroom_members set role = 'moderator'
   where classroom_id = v_id and user_id = 'b0000000-0000-4000-8000-00000000000b';
   get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL 5b: admin cannot promote a member to moderator'; end if;
+  if n <> 1 then raise exception 'FAIL 5b: the creator cannot promote a member to moderator'; end if;
 
-  begin
-    update public.classroom_members set role = 'member'
-    where classroom_id = v_id and user_id = 'a0000000-0000-4000-8000-00000000000a';
-    raise exception 'FAIL 5c: the last admin was demoted';
-  exception when raise_exception then
-    if sqlerrm not like '%at least one admin%' then raise; end if;
-  end;
-
-  begin
-    delete from public.classroom_members
-    where classroom_id = v_id and user_id = 'a0000000-0000-4000-8000-00000000000a';
-    raise exception 'FAIL 5d: the last admin left';
-  exception when raise_exception then
-    if sqlerrm not like '%at least one admin%' then raise; end if;
-  end;
-
-  -- Hand over: make B admin, then A can step down.
-  update public.classroom_members set role = 'admin'
-  where classroom_id = v_id and user_id = 'b0000000-0000-4000-8000-00000000000b';
   update public.classroom_members set role = 'member'
   where classroom_id = v_id and user_id = 'a0000000-0000-4000-8000-00000000000a';
   get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL 5e: admin could not step down once another admin existed'; end if;
+  if n <> 0 then raise exception 'FAIL 5c: the creator demoted themselves'; end if;
+
+  update public.classroom_members set role = 'admin'
+  where classroom_id = v_id and user_id = 'b0000000-0000-4000-8000-00000000000b';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FAIL 5d: the creator cannot make an admin'; end if;
 end $$;
 
--- 6. Former admin (now member) can't remove the last admin -----------------
+-- 6. An admin (B) can't demote or remove the creator ------------------------
+set local request.jwt.claims to '{"sub": "b0000000-0000-4000-8000-00000000000b", "role": "authenticated"}';
+
 do $$
 declare
   v_id uuid := current_setting('rls.classroom_id')::uuid;
   n integer;
 begin
-  delete from public.classroom_members
-  where classroom_id = v_id and user_id = 'b0000000-0000-4000-8000-00000000000b';
+  update public.classroom_members set role = 'member'
+  where classroom_id = v_id and user_id = 'a0000000-0000-4000-8000-00000000000a';
   get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAIL 6a: a member removed the last admin'; end if;
+  if n <> 0 then raise exception 'FAIL 6a: an admin demoted the creator'; end if;
+
+  delete from public.classroom_members
+  where classroom_id = v_id and user_id = 'a0000000-0000-4000-8000-00000000000a';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL 6b: an admin removed the creator'; end if;
 end $$;
 
--- 7. New admin (B): can't leave as last admin; revoking invalidates the old code
-set local request.jwt.claims to '{"sub": "b0000000-0000-4000-8000-00000000000b", "role": "authenticated"}';
-
+-- 7. Admin (B): revoking invalidates the old code ---------------------------
 do $$
 declare
   v_id uuid := current_setting('rls.classroom_id')::uuid;
   v_new public.classroom_invites;
   n integer;
 begin
-  begin
-    delete from public.classroom_members
-    where classroom_id = v_id and user_id = 'b0000000-0000-4000-8000-00000000000b';
-    raise exception 'FAIL 7a: the last admin left';
-  exception when raise_exception then
-    if sqlerrm not like '%at least one admin%' then raise; end if;
-  end;
-
   v_new := public.regenerate_invite(v_id, now() + interval '7 days', 1);
   perform set_config('rls.new_code', v_new.code, true);
 

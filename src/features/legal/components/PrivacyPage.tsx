@@ -108,8 +108,9 @@ export function PrivacyPage() {
       <ul>
         <li>Edit your name and profile at any time.</li>
         <li>
-          Delete your account from your profile. If you are the only admin of a classroom that has
-          other members, make someone else admin or delete the classroom first.
+          Delete your account from your profile. If you created a classroom that has other members,
+          the creator role passes to its earliest admin; classrooms where you are the only member
+          are deleted with your account.
         </li>
         <li>
           To ask for a copy of your data, a correction, or anything else about your privacy, email{' '}

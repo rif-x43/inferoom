@@ -59,7 +59,7 @@ export async function deleteClassroom(id: string) {
   if (photoError) throw photoError
   const { data, error } = await supabase.from('classrooms').delete().eq('id', id).select('id')
   if (error) throw error
-  expectAffected(data, 'Only admins can delete a classroom.')
+  expectAffected(data, 'Only the creator can delete a classroom.')
 }
 
 const AVATARS = 'classroom-avatars'

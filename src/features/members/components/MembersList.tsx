@@ -35,7 +35,15 @@ import { sectionLabel } from '@/features/routine/model'
 import type { Member } from '@/features/members/api/members'
 import { useMembers, useRemoveMember, useSetMemberRole } from '@/features/members/hooks/useMembers'
 import { errorMessage } from '@/lib/errors'
-import { canModerate, classroomRoles, roleLabel, roleRank, type ClassroomRole } from '@/lib/roles'
+import {
+  assignableRoles,
+  canManageMember,
+  canModerate,
+  isAdmin,
+  roleLabel,
+  roleRank,
+  type ClassroomRole,
+} from '@/lib/roles'
 
 type MembersListProps = { classroomId: string; canManage: boolean }
 
@@ -177,7 +185,10 @@ type MemberRowProps = {
 
 function MemberRow({ classroomId, member, src, canManage, onOpen }: MemberRowProps) {
   const user = useUser()
+  const classroom = useCurrentClassroom()
   const isSelf = member.user_id === user.id
+  // Only roles below your own: admins manage moderators and members, the creator also admins.
+  const manageable = canManage && !isSelf && canManageMember(classroom.role, member.role)
   const setRole = useSetMemberRole(classroomId)
   const remove = useRemoveMember(classroomId)
   const [confirmRemove, setConfirmRemove] = useState(false)
@@ -193,7 +204,7 @@ function MemberRow({ classroomId, member, src, canManage, onOpen }: MemberRowPro
     )
   }
 
-  const otherRoles = classroomRoles.filter((r) => r !== member.role)
+  const otherRoles = assignableRoles(classroom.role, member.role)
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
@@ -217,12 +228,12 @@ function MemberRow({ classroomId, member, src, canManage, onOpen }: MemberRowPro
         </span>
       </button>
       {member.role !== 'member' && (
-        <Badge variant={member.role === 'admin' ? 'default' : 'secondary'} className="rounded-full">
+        <Badge variant={isAdmin(member.role) ? 'default' : 'secondary'} className="rounded-full">
           {roleLabel[member.role]}
         </Badge>
       )}
 
-      {canManage && !isSelf && (
+      {manageable && (
         <>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
