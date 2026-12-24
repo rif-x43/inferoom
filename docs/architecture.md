@@ -47,7 +47,7 @@ The result is a static single-page app on Cloudflare's edge, talking straight to
 ## The system at a glance
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Device["📱 Phone or laptop"]
     direction TB
     UI["React 19 app<br/>lazy routes"]
@@ -149,30 +149,25 @@ The month grid, the day agenda, the dashboard and the routine all read the same 
 
 ```mermaid
 flowchart TB
-  subgraph DB["Postgres · calendar_range(classrooms, from, to, section filter) · security invoker"]
-    direction LR
-    S["routine_slots<br/>weekly rules"] --> D["slot days in range<br/>weekday · date range · week cycle"]
-    X["routine_exceptions"] --> M
-    D --> M["apply exceptions<br/>cancelled · room · late · moved"]
-    H["holidays"] --> M
-    E["calendar_events"] --> U
-    M --> U["one row shape<br/>occurrence_key, local date, minutes, status"]
+  subgraph DB["Postgres · security invoker, so RLS applies inside"]
+    S["routine_slots<br/>weekly rules"] --> R
+    X["routine_exceptions<br/>one date changed"] --> R
+    H["holidays"] --> R
+    E["calendar_events<br/>exams · deadlines · events"] --> R
+    R["calendar_range(classrooms, from, to, sections)<br/>expand rules over the dates · apply changes and holidays<br/>→ one row shape: key, local date, minutes, status"]
   end
 
-  U -->|JSON over HTTPS| C1
+  R -->|JSON over HTTPS| C1
 
   subgraph Client["Client · src/features/calendar/model.ts"]
-    direction LR
-    C1["expandAllDay<br/>multi-day items on each day"] --> C2["attachExamsToClasses<br/>an exam in a class period"]
-    C2 --> C3["labelBySection<br/>A1 · A2 copies merge into A"]
-    C3 --> C4["matchesFilter<br/>exams · deadlines · changes"]
-    C4 --> V1["Month grid dots"]
-    C4 --> V2["Day agenda"]
-    C4 --> V3["4 quizzes, 1 online, 1 deadline"]
+    C1["expandAllDay → attachExamsToClasses<br/>multi-day items on each day · exams inside their class period"] --> C2["labelBySection → matchesFilter<br/>A1 and A2 copies merge into A · exams, deadlines or changes"]
+    C2 --> V1["Month grid dots"]
+    C2 --> V2["Day agenda"]
+    C2 --> V3["4 quizzes, 1 online, 1 deadline"]
   end
 
   classDef brand fill:#1E1B4B,stroke:#6366F1,color:#FFFFFF
-  class S,X,H,E,D,M,U,C1,C2,C3,C4,V1,V2,V3 brand
+  class S,X,H,E,R,C1,C2,V1,V2,V3 brand
 ```
 
 Because the function runs as the caller (`security invoker`), row-level security applies inside it: a member asking for another classroom's range simply gets nothing. Every occurrence has a stable key such as `<slot>:<date>`, so a change to one date updates exactly one row on screen, and a moved class shows both where it was and where it went.
@@ -214,7 +209,6 @@ The interface hides buttons; the database refuses requests. Every table has RLS,
 
 ```mermaid
 stateDiagram-v2
-  direction LR
   [*] --> Member: join with a code
   Member --> Moderator: an admin promotes
   Moderator --> Member: an admin demotes
@@ -283,7 +277,7 @@ Codes are eight characters from an alphabet without look-alikes (no I, O, 0 or 1
 ## Opening the app on a bad connection
 
 ```mermaid
-flowchart LR
+flowchart TB
   A["Tap the icon"] --> B{"Service worker<br/>has the shell?"}
   B -- yes --> C["Shell from disk<br/>no network"]
   B -- no --> N["Download the shell<br/>228 kB gzipped"]

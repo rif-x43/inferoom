@@ -155,7 +155,7 @@ Every policy is tested. The SQL suites in [`supabase/tests/`](supabase/tests) ru
 There is no application server. A static app on Cloudflare's edge talks straight to Postgres, and the database is the backend: its row-level security, constraints, triggers and functions do the work an API would.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Device["📱 Phone or laptop"]
     direction TB
     UI["React app<br/>lazy routes"]
