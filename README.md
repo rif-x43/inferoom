@@ -26,7 +26,6 @@ deadlines and announcements, built for phones on mobile data.
 <img src="https://img.shields.io/badge/Supabase-Postgres_+_RLS-7C7CF8?style=flat-square&logo=supabase&logoColor=white&labelColor=0F0F26" alt="Supabase">
 <img src="https://img.shields.io/badge/Cloudflare-Pages-7C7CF8?style=flat-square&logo=cloudflarepages&logoColor=white&labelColor=0F0F26" alt="Cloudflare Pages">
 <img src="https://img.shields.io/badge/PWA-installable-7C7CF8?style=flat-square&logo=pwa&logoColor=white&labelColor=0F0F26" alt="Installable PWA">
-<img src="https://img.shields.io/github/last-commit/rif-x43/inferoom?style=flat-square&color=7C7CF8&labelColor=0F0F26&label=last%20commit" alt="Last commit">
 
 <br>
 
@@ -70,10 +69,10 @@ Inferoom gives every classroom one place for all of it. The routine knows your l
       <img src="docs/readme/screens/routine-week.jpg" alt="Weekly routine grid coloured by lab group">
       <h3>A routine that knows your group</h3>
       Daily and weekly views per section and lab group, coloured so groups never blur together. Alternate-week classes, semester dates and period markers are built in.
-    </td>
-    <td width="50%" valign="top">
       <h3>Changes in one tap</h3>
       A CR taps a class and marks it <b>cancelled</b>, <b>moved to a new room</b> or <b>running late</b>. The change shows on everyone's routine, calendar and dashboard.
+    </td>
+    <td width="50%" valign="top">
       <h3>Announcements</h3>
       Pinned and normal posts with categories (general, class, exam, urgent) and an audience: the whole class or one section.
       <h3>Exams and deadlines</h3>
