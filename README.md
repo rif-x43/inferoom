@@ -210,7 +210,7 @@ The files in `supabase/tests/` are SQL scripts you paste into the Supabase SQL e
 
 ## Deploy
 
-Cloudflare Pages builds with `npm run build` and serves `dist`. `release` is the production branch; `main` is for integration, and pull requests get preview URLs.
+Cloudflare Pages builds with `npm run build` and serves `dist`. Production deploys from `main` for now (a separate `release` branch is planned), and pull requests get preview URLs.
 
 - Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SITE_URL` in the Pages project.
 - `public/_redirects` provides the SPA fallback; `public/_headers` makes hashed assets immutable.
