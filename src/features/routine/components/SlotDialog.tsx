@@ -2,7 +2,9 @@ import { Loader2 } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteButton } from '@/components/ConfirmDeleteButton'
+import { DatePicker } from '@/components/DatePicker'
 import { SegmentedControl } from '@/components/SegmentedControl'
+import { TimePicker } from '@/components/TimePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -263,29 +265,15 @@ function SlotForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="slot-start">Starts</Label>
-          <Input
-            id="slot-start"
-            type="time"
-            value={start}
-            step={300}
-            onChange={(e) => {
-              setStart(e.target.value)
-            }}
-            required
-          />
+          <TimePicker id="slot-start" value={start} onChange={setStart} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="slot-end">Ends</Label>
-          <Input
+          <TimePicker
             id="slot-end"
-            type="time"
             value={end}
-            step={300}
-            onChange={(e) => {
-              setEnd(e.target.value)
-            }}
+            onChange={setEnd}
             aria-invalid={timeError !== null}
-            required
           />
         </div>
         {timeError && <p className="col-span-2 -mt-1 text-sm text-destructive">{timeError}</p>}
@@ -356,24 +344,19 @@ function SlotForm({
             </p>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Input
-              type="date"
+            <DatePicker
               aria-label="First day"
               value={from}
-              onChange={(e) => {
-                setFrom(e.target.value)
-              }}
-              required
+              weekStart={schedule.week_start}
+              onChange={setFrom}
             />
-            <Input
-              type="date"
+            <DatePicker
               aria-label="Last day"
               value={to}
-              onChange={(e) => {
-                setTo(e.target.value)
-              }}
+              min={from}
+              weekStart={schedule.week_start}
+              onChange={setTo}
               aria-invalid={dateError !== null}
-              required
             />
           </div>
           {dateError && <p className="text-sm text-destructive">{dateError}</p>}

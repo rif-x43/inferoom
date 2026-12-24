@@ -73,9 +73,7 @@ export function ClassroomSettingsPage() {
 
       {classroom.role === 'creator' && (
         <Section title="Danger zone" description="Deleting removes the classroom for everyone.">
-          <div className="rounded-2xl border border-destructive/30 p-3">
-            <DeleteClassroomDialog classroom={classroom} />
-          </div>
+          <DeleteClassroomDialog classroom={classroom} />
         </Section>
       )}
     </div>

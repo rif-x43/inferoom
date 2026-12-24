@@ -101,8 +101,12 @@ function DropdownMenuRadioGroup({
 function DropdownMenuRadioItem({
   className,
   children,
+  indicator = true,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+  /** Off for items that show their own checked state, such as pills. */
+  indicator?: boolean
+}) {
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -114,9 +118,11 @@ function DropdownMenuRadioItem({
     >
       {children}
       {/* At the end, so an item's own icon lines up with the icons of plain items. */}
-      <DropdownMenuPrimitive.ItemIndicator className="ml-auto flex">
-        <CheckIcon className="text-foreground" />
-      </DropdownMenuPrimitive.ItemIndicator>
+      {indicator && (
+        <DropdownMenuPrimitive.ItemIndicator className="ml-auto flex">
+          <CheckIcon className="text-foreground" />
+        </DropdownMenuPrimitive.ItemIndicator>
+      )}
     </DropdownMenuPrimitive.RadioItem>
   )
 }

@@ -1,16 +1,15 @@
-import {
-  changeTone,
-  isStruck,
-  monthGridDates,
-  monthLabel,
-  type Occurrence,
-} from '@/features/calendar/model'
+import { changeTone, isStruck, type Occurrence } from '@/features/calendar/model'
 import { courseColorClasses } from '@/features/routine/model'
-import { formatDayLong, orderedWeekdays, WEEKDAY_SHORT, weekdayOf } from '@/lib/time'
+import {
+  formatDayLong,
+  monthGridDates,
+  orderedWeekdays,
+  WEEKDAY_SHORT,
+  weekdayOf,
+} from '@/lib/time'
 import { cn } from '@/lib/utils'
 
-const MAX_LABELS = 2
-const MAX_DOTS = 3
+const MAX_DOTS = 4
 
 type MonthGridProps = {
   /** 'YYYY-MM' */
@@ -26,7 +25,7 @@ type MonthGridProps = {
   onSelect: (date: string) => void
 }
 
-/** Labels on wider screens, dots on phones, where the agenda below carries the detail. */
+/** A dot per item, in its course or status colour; the agenda below carries the detail. */
 export function MonthGrid({
   month,
   weekStart,
@@ -43,7 +42,7 @@ export function MonthGrid({
     <div>
       <div className="grid grid-cols-7 border-b" aria-hidden="true">
         {orderedWeekdays(weekStart).map((d) => (
-          <div key={d} className="pb-2 text-center text-xs text-faint md:px-2 md:text-left">
+          <div key={d} className="pb-2 text-center text-xs text-faint">
             {WEEKDAY_SHORT[d]}
           </div>
         ))}
@@ -55,7 +54,7 @@ export function MonthGrid({
           const isToday = date === today
           const active = date === selected
           const off = !workingDays.has(weekdayOf(date))
-          const extra = items.length - MAX_LABELS
+          const extra = items.length - MAX_DOTS
           return (
             <button
               key={date}
@@ -67,7 +66,7 @@ export function MonthGrid({
                 onSelect(date)
               }}
               className={cn(
-                'relative flex min-h-16 cursor-pointer flex-col items-center gap-1 border-b px-1 py-2 text-left transition-colors not-nth-[7n]:border-r hover:bg-hover md:min-h-24 md:items-stretch md:px-2',
+                'relative flex min-h-16 cursor-pointer flex-col items-center gap-1 border-b px-1 py-2 transition-colors not-nth-[7n]:border-r hover:bg-hover md:min-h-20',
                 // Weekend days (outside the classroom's working days) fade back, unless picked.
                 off && !active && '*:opacity-60',
                 holidays.has(date) && 'bg-tint-holiday',
@@ -89,34 +88,21 @@ export function MonthGrid({
                 {Number(date.slice(8))}
               </span>
 
-              {/* Phone: dots */}
               {items.length > 0 && (
-                <span className="flex gap-1 md:hidden" aria-hidden="true">
+                <span className="flex items-center gap-1" aria-hidden="true">
                   {items.slice(0, MAX_DOTS).map((o) => (
-                    <span key={o.key} className={cn('size-dot rounded-full', dotClass(o))} />
-                  ))}
-                </span>
-              )}
-
-              {/* Wider: up to two labels and a count */}
-              <span className="hidden min-w-0 flex-col gap-1 md:flex">
-                {items.slice(0, MAX_LABELS).map((o) => {
-                  const { lead, tone, rest } = monthLabel(o)
-                  return (
                     <span
                       key={o.key}
                       className={cn(
-                        'text-xs leading-4 text-pretty',
-                        o.kind !== 'class' && isStruck(o) && 'line-through decoration-1 opacity-60',
+                        'size-dot rounded-full',
+                        dotClass(o),
+                        o.kind !== 'class' && isStruck(o) && 'opacity-40',
                       )}
-                    >
-                      <span className={cn('font-semibold', tone)}>{lead}</span>
-                      {rest && <span className="text-muted-foreground"> · {rest}</span>}
-                    </span>
-                  )
-                })}
-                {extra > 0 && <span className="text-xs text-faint">+{extra} more</span>}
-              </span>
+                    />
+                  ))}
+                  {extra > 0 && <span className="text-xs leading-none text-faint">+{extra}</span>}
+                </span>
+              )}
             </button>
           )
         })}

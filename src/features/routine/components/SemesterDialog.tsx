@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { DateRange } from '@/features/routine/api/schedule'
 import { useUpdateSemester } from '@/features/routine/hooks/useSchedule'
@@ -20,6 +20,7 @@ import { daysBetween } from '@/lib/time'
 type SemesterDialogProps = {
   classroomId: string
   semester: DateRange
+  weekStart: number
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -42,6 +43,7 @@ export function SemesterDialog({ open, onOpenChange, ...props }: SemesterDialogP
 function SemesterForm({
   classroomId,
   semester,
+  weekStart,
   onDone,
 }: Omit<SemesterDialogProps, 'open' | 'onOpenChange'> & { onDone: () => void }) {
   const [from, setFrom] = useState(semester.from)
@@ -78,27 +80,17 @@ function SemesterForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="semester-from">First day</Label>
-          <Input
-            id="semester-from"
-            type="date"
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value)
-            }}
-            required
-          />
+          <DatePicker id="semester-from" value={from} weekStart={weekStart} onChange={setFrom} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="semester-to">Last day</Label>
-          <Input
+          <DatePicker
             id="semester-to"
-            type="date"
             value={to}
-            onChange={(e) => {
-              setTo(e.target.value)
-            }}
+            min={from}
+            weekStart={weekStart}
+            onChange={setTo}
             aria-invalid={error !== null}
-            required
           />
         </div>
       </div>

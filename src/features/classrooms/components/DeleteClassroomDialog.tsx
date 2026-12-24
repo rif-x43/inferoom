@@ -31,7 +31,11 @@ export function DeleteClassroomDialog({ classroom }: { classroom: MyClassroom })
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" className="rounded-full text-destructive">
+        {/* The whole bordered box is the button. */}
+        <Button
+          variant="ghost"
+          className="h-auto w-full justify-start rounded-2xl border border-destructive/30 px-4 py-4 text-destructive hover:bg-destructive/10 active:bg-destructive/15"
+        >
           <Trash2 />
           Delete classroom
         </Button>

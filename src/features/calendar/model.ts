@@ -1,14 +1,7 @@
 import type { Enums } from '@/lib/database.types'
 import type { CalendarRow } from '@/features/calendar/api/calendar'
 import type { CourseColor } from '@/features/routine/model'
-import {
-  addDays,
-  daysBetween,
-  formatClock,
-  formatDayShort,
-  startOfWeek,
-  zonedParts,
-} from '@/lib/time'
+import { addDays, daysBetween, formatClock, formatDayShort, zonedParts } from '@/lib/time'
 
 export type CalendarKind = Enums<'calendar_event_kind'>
 
@@ -289,18 +282,6 @@ export function attachExamsToClasses(items: Occurrence[]) {
 
 // Month -----------------------------------------------------------------------
 
-/** Whole weeks covering a month ('YYYY-MM'), starting on the classroom's week start. */
-export function monthGridDates(month: string, weekStart: number) {
-  const first = `${month}-01`
-  const start = startOfWeek(first, weekStart)
-  const dates: string[] = []
-  for (let d = start; dates.length < 42; d = addDays(d, 1)) {
-    if (dates.length % 7 === 0 && d.slice(0, 7) > month) break
-    dates.push(d)
-  }
-  return dates
-}
-
 /** All-day items that span several days appear on each of them. */
 export function expandAllDay(occurrences: Occurrence[]) {
   return occurrences.flatMap((o) => {
@@ -349,23 +330,6 @@ const gridRank: Record<CalendarKind, number> = {
 
 export function byGridRank(a: Occurrence, b: Occurrence) {
   return gridRank[a.kind] - gridRank[b.kind] || byTime(a, b)
-}
-
-/** A month cell label: "CT 2 · 2203", "Moved · 2206", "Room 7B04 · 2206", "Due · Assignment 3". */
-export function monthLabel(o: Occurrence): { lead: string; tone: string; rest: string | null } {
-  const code = o.course?.code ?? null
-  if (o.kind === 'class' && o.change) {
-    const tone = changeToneClass[changeTone(o.change)]
-    return { lead: changeShortLabel(o.change), tone, rest: code ?? o.title }
-  }
-  switch (o.kind) {
-    case 'exam':
-      return { lead: o.title, tone: 'text-status-exam', rest: code }
-    case 'deadline':
-      return { lead: 'Due', tone: 'text-status-exam', rest: o.title }
-    default:
-      return { lead: o.title, tone: 'text-foreground', rest: null }
-  }
 }
 
 /** "3 CTs · 2 quizzes · 1 online · 4 deadlines · 2 holidays" for the dates given. */
