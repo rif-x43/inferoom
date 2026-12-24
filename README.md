@@ -27,7 +27,7 @@ deadlines and announcements, built for phones on mobile data.
   <img src="docs/readme/stack-dark.svg" alt="Built with React 19, TypeScript, Vite 8, Tailwind 4, Supabase, Cloudflare Pages, PWA" height="24">
 </picture>
 
-<br>
+<br><br>
 
 <img src="docs/readme/showcase.svg" alt="Inferoom's classroom dashboard in a browser window, with the calendar open on a phone beside it" width="100%">
 
