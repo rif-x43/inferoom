@@ -36,6 +36,14 @@ export const queryKeys = {
     list: (classroomId: string, filter: string) =>
       ['announcements', classroomId, 'list', filter] as const,
   },
+  admin: {
+    all: ['admin'] as const,
+    /** Whether I'm a platform admin, for the Admin link in the account menu. */
+    isAdmin: (userId: string) => ['admin', 'is-admin', userId] as const,
+    overview: () => ['admin', 'overview'] as const,
+    daily: () => ['admin', 'daily'] as const,
+    classrooms: () => ['admin', 'classrooms'] as const,
+  },
   invitePreview: (code: string) => ['invite-preview', code] as const,
   /** The classroom an invite points at, when I'm already in it. */
   inviteMembership: (code: string) => ['invite-membership', code] as const,

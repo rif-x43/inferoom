@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { AdminMenuItem } from '@/features/admin/components/AdminMenuItem'
 import { signOut } from '@/features/auth/api/auth'
 import { useUser } from '@/features/auth/hooks/useAuth'
 import { avatarSrc, useAvatarUrls } from '@/features/profile/hooks/useAvatarUrls'
@@ -81,6 +82,7 @@ export function UserMenu({ rail }: { rail?: boolean }) {
             Profile
           </Link>
         </DropdownMenuItem>
+        <AdminMenuItem />
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Theme
