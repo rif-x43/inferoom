@@ -20,8 +20,8 @@ export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) 
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null)
   const path = classroom.avatar_path
   const src = path ? urls.data?.[path] : undefined
-  // While a photo is on its way the tile shows only its tone, never initials that then
-  // swap to the photo. The fallback shows when there's no photo or it can't load.
+  // While a photo is on its way the tile stays empty, never initials that then swap to
+  // the photo. The fallback shows when there's no photo or it can't load.
   const showFallback =
     !path ||
     urls.isError ||
@@ -29,14 +29,21 @@ export function ClassroomAvatar({ classroom, className }: ClassroomAvatarProps) 
     (!src && urls.fetchStatus === 'paused') ||
     (src !== undefined && brokenSrc === src)
 
+  // The bright tone sits behind the fallback only. Behind a photo it would show as a coloured
+  // fringe at the rounded corners, so a photo waits on a neutral tile and then covers it.
   return (
     <span
       aria-hidden="true"
       className={cn(
         'relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg text-xs font-semibold text-(--classroom-ink)',
+        !showFallback && !src && 'bg-muted',
         className,
       )}
-      style={{ backgroundColor: `var(--classroom-${avatarTone(classroom.id)})` }}
+      style={
+        showFallback
+          ? { backgroundColor: `var(--classroom-${avatarTone(classroom.id)})` }
+          : undefined
+      }
     >
       {showFallback ? (
         isClassroomIcon(classroom.avatar_icon) ? (

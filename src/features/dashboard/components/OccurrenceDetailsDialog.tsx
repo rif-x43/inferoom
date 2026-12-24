@@ -14,6 +14,7 @@ import {
   changeToneClass,
   type Occurrence,
 } from '@/features/calendar/model'
+import { teacherNames } from '@/features/routine/model'
 import { formatDayLong, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
@@ -90,7 +91,15 @@ function Details({ occurrence: o, exam }: OccurrenceDetails) {
           <span className="block text-muted-foreground tabular-nums">{time}</span>
         </Row>
         {o.room && <Row label="Room">{o.room}</Row>}
-        {o.teacher && <Row label="Teacher">{o.teacher}</Row>}
+        {o.teacher && (
+          <Row label={teacherNames(o.teacher).length > 1 ? 'Teachers' : 'Teacher'}>
+            {teacherNames(o.teacher).map((name) => (
+              <span key={name} className="block">
+                {name}
+              </span>
+            ))}
+          </Row>
+        )}
         {o.sectionName && <Row label="For">{o.sectionName}</Row>}
         {o.change && (
           <Row label="Status">

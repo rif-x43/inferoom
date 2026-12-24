@@ -68,6 +68,8 @@ export function MonthGrid({
               }}
               className={cn(
                 'relative flex min-h-16 cursor-pointer flex-col items-center gap-1 border-b px-1 py-2 text-left transition-colors not-nth-[7n]:border-r hover:bg-hover md:min-h-24 md:items-stretch md:px-2',
+                // Weekend days (outside the classroom's working days) fade back, unless picked.
+                off && !active && '*:opacity-60',
                 holidays.has(date) && 'bg-tint-holiday',
                 active && 'bg-selected hover:bg-selected',
               )}
