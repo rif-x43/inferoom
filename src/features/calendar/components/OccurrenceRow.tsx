@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ListRow } from '@/components/ListRow'
+import { Badge } from '@/components/ui/badge'
 import {
   actualStart,
   changeLabel,
@@ -60,13 +61,19 @@ export function OccurrenceRow({
         ? courseColorClasses[o.course.color].rule
         : 'bg-border-strong')
 
+  // Exams and deadlines often apply to one section or lab group: say which, up front.
+  const sectionBadge =
+    o.kind === 'exam' || o.kind === 'deadline' ? o.sectionName : (exam?.sectionName ?? null)
+
   const meta = [
     current && (
       <span key="now" className="font-semibold text-accent">
         Now · {formatDuration(end - nowMinutes)} left
       </span>
     ),
-    ...(brief ? [withCode && o.course?.code] : [context, o.course?.code, o.sectionName, o.teacher]),
+    ...(brief
+      ? [withCode && o.course?.code]
+      : [context, o.course?.code, !sectionBadge && o.sectionName, o.teacher]),
   ].filter(Boolean)
   const changeNote = brief ? null : o.changeNote
   const notes = brief ? null : o.notes
@@ -96,6 +103,11 @@ export function OccurrenceRow({
             </span>
           )}
           {o.title}
+          {sectionBadge && (
+            <Badge variant="outline" className="ml-2 align-middle tabular-nums">
+              {sectionBadge}
+            </Badge>
+          )}
         </>
       }
       meta={
