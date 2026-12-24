@@ -28,9 +28,9 @@ deadlines and announcements, built for phones on mobile data.
 </picture>
 
 <br><br>
-
+<picture>
 <img src="docs/readme/showcase.svg" alt="Inferoom's classroom dashboard in a browser window, with the calendar open on a phone beside it" width="100%">
-
+</picture>
 </div>
 
 <br>
