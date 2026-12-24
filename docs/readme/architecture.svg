@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" role="img" aria-label="Architecture as a stack of four layers: React PWA, Cloudflare Pages, Supabase, and Postgres with row-level security">
+  <defs>
+    <filter id="soft" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blur-lg" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="40"/></filter>
+    
+    <radialGradient id="orb-lav" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.22" stop-color="#E4E4FF"/>
+      <stop offset="0.58" stop-color="#A5A5FA"/>
+      <stop offset="1" stop-color="#33338A"/>
+    </radialGradient>
+    
+    <radialGradient id="orb-ind" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.22" stop-color="#E4E4FF"/>
+      <stop offset="0.58" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#17164A"/>
+    </radialGradient>
+    
+    <radialGradient id="orb-pale" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.22" stop-color="#E4E4FF"/>
+      <stop offset="0.58" stop-color="#C9CAFF"/>
+      <stop offset="1" stop-color="#4B4CB0"/>
+    </radialGradient>
+    
+    <linearGradient id="ring-top" x1="-120" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1" stop-opacity="0.05"/>
+      <stop offset="0.3" stop-color="#7C7CF8" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#C7C8FF"/>
+      <stop offset="0.7" stop-color="#7C7CF8" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#6366F1" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="top-0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B2C86"/><stop offset="1" stop-color="#4E51D8"/></linearGradient>
+    <linearGradient id="top-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F2066"/><stop offset="1" stop-color="#3436A8"/></linearGradient>
+    <linearGradient id="top-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18184F"/><stop offset="1" stop-color="#272882"/></linearGradient>
+    <linearGradient id="top-3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#121238"/><stop offset="1" stop-color="#1D1D5E"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bg-glow" cx="0.3" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#1E1F5E" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#07071A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card"><rect width="1280" height="700" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+  <rect width="1280" height="700" fill="#0B0B22"/>
+  <rect width="1280" height="700" fill="url(#bg-glow)"/>
+  <circle cx="304.8" cy="683.3" r="0.71" fill="#C9CAFF" opacity="0.38"/><circle cx="570.1" cy="535.2" r="1.63" fill="#C9CAFF" opacity="0.54"/><circle cx="69.5" cy="159.5" r="1.63" fill="#C9CAFF" opacity="0.42"><animate attributeName="opacity" values="0.42;0.05;0.42" dur="4.8s" repeatCount="indefinite"/></circle><circle cx="303.0" cy="195.3" r="1.15" fill="#C9CAFF" opacity="0.43"><animate attributeName="opacity" values="0.43;0.05;0.43" dur="3.7s" repeatCount="indefinite"/></circle><circle cx="1162.0" cy="32.5" r="1.65" fill="#C9CAFF" opacity="0.68"><animate attributeName="opacity" values="0.68;0.05;0.68" dur="5.8s" repeatCount="indefinite"/></circle><circle cx="174.1" cy="297.4" r="1.16" fill="#C9CAFF" opacity="0.71"/><circle cx="703.0" cy="247.0" r="1.26" fill="#C9CAFF" opacity="0.67"><animate attributeName="opacity" values="0.67;0.05;0.67" dur="6.4s" repeatCount="indefinite"/></circle><circle cx="363.1" cy="495.9" r="1.47" fill="#C9CAFF" opacity="0.77"/><circle cx="1020.5" cy="372.6" r="1.86" fill="#C9CAFF" opacity="0.39"/><circle cx="403.9" cy="149.2" r="1.81" fill="#C9CAFF" opacity="0.72"/><circle cx="16.7" cy="609.2" r="1.29" fill="#C9CAFF" opacity="0.40"><animate attributeName="opacity" values="0.40;0.05;0.40" dur="4.2s" repeatCount="indefinite"/></circle><circle cx="40.9" cy="170.0" r="1.81" fill="#C9CAFF" opacity="0.58"><animate attributeName="opacity" values="0.58;0.05;0.58" dur="4.4s" repeatCount="indefinite"/></circle><circle cx="502.2" cy="152.6" r="1.32" fill="#C9CAFF" opacity="0.77"><animate attributeName="opacity" values="0.77;0.05;0.77" dur="3.1s" repeatCount="indefinite"/></circle><circle cx="268.6" cy="224.1" r="0.95" fill="#C9CAFF" opacity="0.75"/><circle cx="1033.5" cy="501.8" r="0.90" fill="#C9CAFF" opacity="0.45"><animate attributeName="opacity" values="0.45;0.05;0.45" dur="5.7s" repeatCount="indefinite"/></circle><circle cx="742.0" cy="418.9" r="1.56" fill="#C9CAFF" opacity="0.78"/><circle cx="825.4" cy="24.4" r="1.15" fill="#C9CAFF" opacity="0.43"><animate attributeName="opacity" values="0.43;0.05;0.43" dur="5.2s" repeatCount="indefinite"/></circle><circle cx="224.7" cy="594.8" r="1.87" fill="#C9CAFF" opacity="0.36"><animate attributeName="opacity" values="0.36;0.05;0.36" dur="4.3s" repeatCount="indefinite"/></circle><circle cx="1136.4" cy="447.1" r="1.23" fill="#C9CAFF" opacity="0.30"><animate attributeName="opacity" values="0.30;0.05;0.30" dur="5.0s" repeatCount="indefinite"/></circle><circle cx="917.3" cy="497.2" r="0.62" fill="#C9CAFF" opacity="0.67"/><circle cx="924.3" cy="14.5" r="0.94" fill="#C9CAFF" opacity="0.60"/><circle cx="89.8" cy="515.7" r="1.73" fill="#C9CAFF" opacity="0.69"/><circle cx="212.1" cy="86.0" r="1.24" fill="#C9CAFF" opacity="0.64"/><circle cx="245.0" cy="220.3" r="1.76" fill="#C9CAFF" opacity="0.38"/><circle cx="870.8" cy="559.2" r="0.92" fill="#C9CAFF" opacity="0.80"/><circle cx="882.7" cy="497.0" r="0.97" fill="#C9CAFF" opacity="0.31"/><circle cx="9.0" cy="202.9" r="1.78" fill="#C9CAFF" opacity="0.45"/><circle cx="1201.8" cy="489.3" r="0.76" fill="#C9CAFF" opacity="0.79"/><circle cx="852.1" cy="498.2" r="1.03" fill="#C9CAFF" opacity="0.40"><animate attributeName="opacity" values="0.40;0.05;0.40" dur="5.8s" repeatCount="indefinite"/></circle><circle cx="1024.7" cy="240.5" r="1.22" fill="#C9CAFF" opacity="0.49"/><circle cx="734.9" cy="403.8" r="0.84" fill="#C9CAFF" opacity="0.39"/><circle cx="1112.4" cy="261.4" r="0.68" fill="#C9CAFF" opacity="0.49"/><circle cx="818.3" cy="342.8" r="1.81" fill="#C9CAFF" opacity="0.56"/><circle cx="478.0" cy="274.9" r="1.68" fill="#C9CAFF" opacity="0.58"><animate attributeName="opacity" values="0.58;0.05;0.58" dur="6.6s" repeatCount="indefinite"/></circle><circle cx="357.8" cy="602.7" r="0.60" fill="#C9CAFF" opacity="0.77"><animate attributeName="opacity" values="0.77;0.05;0.77" dur="6.7s" repeatCount="indefinite"/></circle><circle cx="232.5" cy="430.3" r="1.50" fill="#C9CAFF" opacity="0.56"/>
+  <ellipse cx="400" cy="649" rx="230" ry="22" fill="#6366F1" opacity="0.35" filter="url(#soft)"/>
+  
+  <g>
+    <polygon points="190,504 400,609 400,631 190,526" fill="#0E0E2C"/>
+    <polygon points="400,609 610,504 610,526 400,631" fill="#16164A"/>
+    <polygon points="400,399 610,504 400,609 190,504" fill="url(#top-3)" fill-opacity="0.94"/>
+    <polygon points="400,399 610,504 400,609 190,504" fill="url(#sheen)"/>
+    <polygon points="400,399 610,504 400,609 190,504" fill="none" stroke="#A5A5FA" stroke-opacity="0.5" stroke-width="1.2"/>
+    <polyline points="190,504 400,609 610,504" fill="none" stroke="#C7C8FF" stroke-opacity="0.65" stroke-width="1.4"/>
+  </g>
+  <g>
+    <polygon points="190,386 400,491 400,513 190,408" fill="#0E0E2C"/>
+    <polygon points="400,491 610,386 610,408 400,513" fill="#16164A"/>
+    <polygon points="400,281 610,386 400,491 190,386" fill="url(#top-2)" fill-opacity="0.94"/>
+    <polygon points="400,281 610,386 400,491 190,386" fill="url(#sheen)"/>
+    <polygon points="400,281 610,386 400,491 190,386" fill="none" stroke="#A5A5FA" stroke-opacity="0.5" stroke-width="1.2"/>
+    <polyline points="190,386 400,491 610,386" fill="none" stroke="#C7C8FF" stroke-opacity="0.65" stroke-width="1.4"/>
+  </g>
+  <g>
+    <polygon points="190,268 400,373 400,395 190,290" fill="#0E0E2C"/>
+    <polygon points="400,373 610,268 610,290 400,395" fill="#16164A"/>
+    <polygon points="400,163 610,268 400,373 190,268" fill="url(#top-1)" fill-opacity="0.94"/>
+    <polygon points="400,163 610,268 400,373 190,268" fill="url(#sheen)"/>
+    <polygon points="400,163 610,268 400,373 190,268" fill="none" stroke="#A5A5FA" stroke-opacity="0.5" stroke-width="1.2"/>
+    <polyline points="190,268 400,373 610,268" fill="none" stroke="#C7C8FF" stroke-opacity="0.65" stroke-width="1.4"/>
+  </g>
+  <g>
+    <polygon points="190,150 400,255 400,277 190,172" fill="#0E0E2C"/>
+    <polygon points="400,255 610,150 610,172 400,277" fill="#16164A"/>
+    <polygon points="400,45 610,150 400,255 190,150" fill="url(#top-0)" fill-opacity="0.94"/>
+    <polygon points="400,45 610,150 400,255 190,150" fill="url(#sheen)"/>
+    <polygon points="400,45 610,150 400,255 190,150" fill="none" stroke="#A5A5FA" stroke-opacity="0.5" stroke-width="1.2"/>
+    <polyline points="190,150 400,255 610,150" fill="none" stroke="#C7C8FF" stroke-opacity="0.65" stroke-width="1.4"/>
+  </g>
+  
+  <g transform="translate(400 58) rotate(0)">
+    <ellipse rx="120" ry="26" fill="none" stroke="url(#ring-top)" stroke-width="1.4" opacity="0.38"/>
+    <g><animate attributeName="opacity" values="1;1;1;1;1;0.75;0.55;0.75;1" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="9s" begin="0s" repeatCount="indefinite"/><circle r="16.8" fill="#7C7CF8" opacity="0.35" filter="url(#soft)"><animateMotion dur="9s" begin="0s" repeatCount="indefinite" path="M120,0 A120,26 0 1,1 -120,0 A120,26 0 1,1 120,0"/><animate attributeName="r" values="16.80;19.82;21.17;19.82;16.80;13.78;12.10;13.78;16.80" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="9s" begin="0s" repeatCount="indefinite"/></circle><circle r="7" fill="url(#orb-lav)"><animateMotion dur="9s" begin="0s" repeatCount="indefinite" path="M120,0 A120,26 0 1,1 -120,0 A120,26 0 1,1 120,0"/><animate attributeName="r" values="7.00;8.26;8.82;8.26;7.00;5.74;5.04;5.74;7.00" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="9s" begin="0s" repeatCount="indefinite"/></circle></g>
+  </g>
+  <circle cx="400" cy="58" r="16" fill="url(#orb-ind)">
+    <animate attributeName="cy" values="58;50;58" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  
+  <g transform="translate(400 58) rotate(0)">
+    <clipPath id="front-top"><rect x="-160" y="0" width="320" height="86"/></clipPath>
+    <g clip-path="url(#front-top)">
+      <ellipse rx="120" ry="26" fill="none" stroke="url(#ring-top)" stroke-width="2"/>
+      <g><circle r="16.8" fill="#7C7CF8" opacity="0.35" filter="url(#soft)"><animateMotion dur="9s" begin="0s" repeatCount="indefinite" path="M120,0 A120,26 0 1,1 -120,0 A120,26 0 1,1 120,0"/><animate attributeName="r" values="16.80;19.82;21.17;19.82;16.80;13.78;12.10;13.78;16.80" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="9s" begin="0s" repeatCount="indefinite"/></circle><circle r="7" fill="url(#orb-lav)"><animateMotion dur="9s" begin="0s" repeatCount="indefinite" path="M120,0 A120,26 0 1,1 -120,0 A120,26 0 1,1 120,0"/><animate attributeName="r" values="7.00;8.26;8.82;8.26;7.00;5.74;5.04;5.74;7.00" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="9s" begin="0s" repeatCount="indefinite"/></circle></g>
+    </g>
+  </g>
+  
+  <g>
+    <line x1="624" y1="150" x2="700" y2="150" stroke="#7C7CF8" stroke-opacity="0.45" stroke-dasharray="3 6"/>
+    <circle cx="624" cy="150" r="3.5" fill="#A5A5FA"/>
+    <text x="724" y="142" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">React PWA</text>
+    <text x="724" y="170" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="16" fill="#B9B9E0">Vite · TypeScript · TanStack Query · Tailwind</text>
+    <text x="724" y="192" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#8686B8">Installable, lazy routes, persisted cache for low data</text>
+  </g>
+  <g>
+    <line x1="624" y1="268" x2="700" y2="268" stroke="#7C7CF8" stroke-opacity="0.45" stroke-dasharray="3 6"/>
+    <circle cx="624" cy="268" r="3.5" fill="#A5A5FA"/>
+    <text x="724" y="260" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">Cloudflare Pages</text>
+    <text x="724" y="288" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="16" fill="#B9B9E0">Static SPA on the edge, free tier</text>
+    <text x="724" y="310" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#8686B8">A Pages Function writes rich previews for /join links</text>
+  </g>
+  <g>
+    <line x1="624" y1="386" x2="700" y2="386" stroke="#7C7CF8" stroke-opacity="0.45" stroke-dasharray="3 6"/>
+    <circle cx="624" cy="386" r="3.5" fill="#A5A5FA"/>
+    <text x="724" y="378" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">Supabase</text>
+    <text x="724" y="406" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="16" fill="#B9B9E0">Auth (Google + email code) · Realtime · Storage</text>
+    <text x="724" y="428" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#8686B8">Edge Functions hold anything secret</text>
+  </g>
+  <g>
+    <line x1="624" y1="504" x2="700" y2="504" stroke="#7C7CF8" stroke-opacity="0.45" stroke-dasharray="3 6"/>
+    <circle cx="624" cy="504" r="3.5" fill="#A5A5FA"/>
+    <text x="724" y="496" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">Postgres + RLS</text>
+    <text x="724" y="524" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="16" fill="#B9B9E0">Every permission lives in the database</text>
+    <text x="724" y="546" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#8686B8">The UI only hides things; policies enforce them</text>
+  </g>
+  </g>
+  <rect x="0.5" y="0.5" width="1279" height="699" rx="28" fill="none" stroke="#7C7CF8" stroke-opacity="0.22"/>
+</svg>
