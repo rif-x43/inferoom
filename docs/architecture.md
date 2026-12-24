@@ -232,6 +232,9 @@ Invariants the database enforces, whatever the client sends:
 | A class can only change on a day it runs            | `check_routine_exception_date`                 |
 | Time zones are real IANA names                      | `is_valid_timezone`                            |
 | Student IDs are seen only by moderators and up      | `profile_private` + `moderates_member`         |
+| Only platform admins see app-wide stats             | `platform_admins` + `require_platform_admin`   |
+
+One role sits outside classrooms: **platform admins**, listed in `platform_admins` and added only from the Supabase dashboard. They can open `/admin`, which shows totals across every classroom (users, activity, free-tier usage, the biggest classrooms) from three read-only RPCs. They get no access to any classroom's content.
 
 The policies are tested, not trusted: the SQL suites in [`supabase/tests/`](../supabase/tests) act as an admin, a moderator, a member and an outsider inside a transaction, assert what each can read and write, and roll back.
 

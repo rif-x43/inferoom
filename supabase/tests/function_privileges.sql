@@ -51,7 +51,10 @@ begin
       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
       and (
         p.prorettype = 'trigger'::regtype
-        or p.proname in ('generate_invite_code', 'normalize_invite_code', 'insert_invite')
+        or p.proname in (
+          'generate_invite_code', 'normalize_invite_code', 'insert_invite',
+          'require_platform_admin', 'counted_users'
+        )
       )
   loop
     if has_function_privilege('authenticated', r.fn, 'execute') then
@@ -76,7 +79,10 @@ begin
     'public.my_classrooms()',
     'public.set_my_section(uuid, uuid)',
     'public.calendar_range(uuid[], date, date, text)',
-    'public.set_semester(uuid, date, date)'
+    'public.set_semester(uuid, date, date)',
+    'public.admin_overview()',
+    'public.admin_daily()',
+    'public.admin_classrooms()'
   ] loop
     if not has_function_privilege('authenticated', v_fn, 'execute') then
       raise exception 'FAIL 3: signed-in users can''t execute %', v_fn;

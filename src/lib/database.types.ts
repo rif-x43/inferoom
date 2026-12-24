@@ -418,6 +418,30 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_private: {
         Row: {
           student_id: string
@@ -675,6 +699,49 @@ export type Database = {
           name: string
         }[]
       }
+      admin_classrooms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          creator_name: string
+          id: string
+          last_activity_at: string
+          members: number
+          name: string
+        }[]
+      }
+      admin_daily: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: number
+          day: string
+          signups: number
+        }[]
+      }
+      admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          announcements: number
+          announcements_7d: number
+          calendar_events: number
+          calendar_events_7d: number
+          classrooms: number
+          classrooms_in_use: number
+          classrooms_new_7d: number
+          database_bytes: number
+          memberships: number
+          routine_classes: number
+          status_updates: number
+          status_updates_7d: number
+          storage_bytes: number
+          users: number
+          users_active_30d: number
+          users_active_7d: number
+          users_google: number
+          users_new_7d: number
+          users_without_classroom: number
+        }[]
+      }
       calendar_range: {
         Args: {
           p_classroom_ids: string[]
@@ -722,6 +789,14 @@ export type Database = {
         Returns: boolean
       }
       classroom_avatar_owner: { Args: { p_name: string }; Returns: string }
+      counted_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          last_sign_in_at: string
+        }[]
+      }
       create_classroom: {
         Args: { p_description?: string; p_name: string }
         Returns: string
@@ -816,6 +891,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      require_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       routine_runs_on: {
         Args: {
