@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="48" viewBox="0 0 200 48" role="img" aria-label="Read the design notes">
+  <rect width="200" height="48" rx="24" fill="#1E1B4B"/>
+  <rect x="0.5" y="0.5" width="199" height="47" rx="23.5" fill="none" stroke="#6366F1" stroke-opacity="0.7"/>
+  <text x="100" y="29.5" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#E0E0FF" textLength="120">Design notes</text>
+</svg>

@@ -15,23 +15,19 @@ deadlines and announcements, built for phones on mobile data.
 
 <br>
 
-<a href="https://inferoom.pages.dev"><img src="https://img.shields.io/badge/Open_the_app-inferoom.pages.dev-6366F1?style=for-the-badge&labelColor=0F0F26" alt="Open the app"></a>
+<a href="https://inferoom.pages.dev"><img src="docs/readme/button-open.svg" alt="Open the app" height="48"></a>
+&nbsp;
+<a href="docs/architecture.md"><img src="docs/readme/button-design.svg" alt="Design notes" height="48"></a>
 
 <br><br>
 
-<img src="https://img.shields.io/badge/React-19-7C7CF8?style=flat-square&logo=react&logoColor=white&labelColor=0F0F26" alt="React 19">
-<img src="https://img.shields.io/badge/TypeScript-strict-7C7CF8?style=flat-square&logo=typescript&logoColor=white&labelColor=0F0F26" alt="TypeScript strict">
-<img src="https://img.shields.io/badge/Vite-8-7C7CF8?style=flat-square&logo=vite&logoColor=white&labelColor=0F0F26" alt="Vite 8">
-<img src="https://img.shields.io/badge/Tailwind-4-7C7CF8?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=0F0F26" alt="Tailwind CSS 4">
-<img src="https://img.shields.io/badge/Supabase-Postgres_+_RLS-7C7CF8?style=flat-square&logo=supabase&logoColor=white&labelColor=0F0F26" alt="Supabase">
-<img src="https://img.shields.io/badge/Cloudflare-Pages-7C7CF8?style=flat-square&logo=cloudflarepages&logoColor=white&labelColor=0F0F26" alt="Cloudflare Pages">
-<img src="https://img.shields.io/badge/PWA-installable-7C7CF8?style=flat-square&logo=pwa&logoColor=white&labelColor=0F0F26" alt="Installable PWA">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/stack-light.svg">
+  <img src="docs/readme/stack-dark.svg" alt="Built with React 19, TypeScript, Vite 8, Tailwind 4, Supabase, Cloudflare Pages, PWA" height="24">
+</picture>
 
-<br>
-
-[Features](#features) · [Built light](#built-light) · [Security](#security-model) · [Architecture](#architecture) · [Design notes](docs/architecture.md) · [Run it](#run-it-locally) · [Roadmap](#roadmap)
-
-<br>
+<br><br>
 
 <img src="docs/readme/showcase.svg" alt="Inferoom's classroom dashboard in a browser window, with the calendar open on a phone beside it" width="100%">
 
