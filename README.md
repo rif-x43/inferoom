@@ -29,7 +29,7 @@ deadlines and announcements, built for phones on mobile data.
 
 <br>
 
-[Features](#features) · [Built light](#built-light) · [Security](#security-model) · [Architecture](#architecture) · [Run it](#run-it-locally) · [Roadmap](#roadmap)
+[Features](#features) · [Built light](#built-light) · [Security](#security-model) · [Architecture](#architecture) · [Design notes](docs/architecture.md) · [Run it](#run-it-locally) · [Roadmap](#roadmap)
 
 <br>
 
@@ -152,7 +152,61 @@ Every policy is tested. The SQL suites in [`supabase/tests/`](supabase/tests) ru
 
 ## Architecture
 
-<img src="docs/readme/architecture.svg" alt="Architecture: React PWA on Cloudflare Pages, talking to Supabase Auth, Postgres with RLS and Edge Functions" width="100%">
+There is no application server. A static app on Cloudflare's edge talks straight to Postgres, and the database is the backend: its row-level security, constraints, triggers and functions do the work an API would.
+
+```mermaid
+flowchart TB
+  subgraph Device["📱 Phone or laptop"]
+    direction TB
+    UI["React app<br/>lazy routes"]
+    QC[("Query cache<br/>saved on device")]
+    SW["Service worker<br/>precached shell"]
+    UI <--> QC
+    SW -.serves.-> UI
+  end
+
+  subgraph Edge["☁️ Cloudflare Pages"]
+    direction TB
+    Static["Static build"]
+    Join["Pages Function<br/>invite previews"]
+  end
+
+  subgraph Supabase["🟢 Supabase"]
+    direction TB
+    Auth["Auth<br/>Google · email code"]
+    API["PostgREST + RPC"]
+    PG[("Postgres<br/>RLS on every table")]
+    EF["Edge Function<br/>delete-account"]
+    API --> PG
+    EF -->|service role| Auth
+  end
+
+  UI -->|anon key + user JWT| API
+  UI --> Auth
+  UI --> EF
+  Static --> SW
+  Join -->|preview_invite| API
+
+  classDef brand fill:#1E1B4B,stroke:#6366F1,color:#FFFFFF
+  classDef store fill:#312E81,stroke:#A5A5FA,color:#FFFFFF
+  class UI,SW,Static,Join,Auth,API,EF brand
+  class QC,PG store
+```
+
+### Inside the design
+
+The full write-up, with diagrams, lives in **[docs/architecture.md](docs/architecture.md)**:
+
+| Chapter                                                                                 | The idea                                                                           |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [The data model](docs/architecture.md#the-data-model)                                   | The routine is a rule, not a list: one weekly slot, one exception per changed date |
+| [From a timetable to a calendar](docs/architecture.md#from-a-timetable-to-a-calendar)   | Postgres derives every occurrence in one function that runs under the caller's RLS |
+| [Anatomy of a change](docs/architecture.md#anatomy-of-a-change)                         | A CR's tap, checked by policy, constraint and trigger before anyone sees it        |
+| [Trust lives in Postgres](docs/architecture.md#trust-lives-in-postgres)                 | Role succession and the invariants the database enforces whatever the client sends |
+| [One link, two audiences](docs/architecture.md#one-link-two-audiences)                  | The same URL feeds a chat-app crawler a preview and a person the app               |
+| [Opening on a bad connection](docs/architecture.md#opening-the-app-on-a-bad-connection) | Shell from disk, data from the phone, the network only when something is stale     |
+| [Time is local to the classroom](docs/architecture.md#time-is-local-to-the-classroom)   | Wall-clock minutes in the classroom's zone, never the phone's                      |
+| [Decisions and trade-offs](docs/architecture.md#decisions-and-trade-offs)               | What each choice bought, and what it cost                                          |
 
 | Layer   | What it uses                                                                                    |
 | ------- | ----------------------------------------------------------------------------------------------- |
