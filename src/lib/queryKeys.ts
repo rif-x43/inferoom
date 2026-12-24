@@ -37,4 +37,6 @@ export const queryKeys = {
       ['announcements', classroomId, 'list', filter] as const,
   },
   invitePreview: (code: string) => ['invite-preview', code] as const,
+  /** The classroom an invite points at, when I'm already in it. */
+  inviteMembership: (code: string) => ['invite-membership', code] as const,
 } as const

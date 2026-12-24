@@ -59,6 +59,14 @@ export async function previewInvite(code: string) {
   return data[0] ?? null
 }
 
+/** The classroom this code points at if I'm already a member of it, else null. */
+export async function inviteMembership(code: string) {
+  const { data, error } = await supabase.rpc('invite_membership', { p_code: code })
+  if (error) throw error
+  // A scalar null comes back as null whatever the generated type says.
+  return (data as string | null) ?? null
+}
+
 export async function joinClassroom(code: string) {
   const { data, error } = await supabase.rpc('join_classroom', { p_code: code })
   if (error) throw error

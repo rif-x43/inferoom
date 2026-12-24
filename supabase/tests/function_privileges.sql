@@ -71,6 +71,7 @@ begin
   foreach v_fn in array array[
     'public.create_classroom(text, text)',
     'public.join_classroom(text)',
+    'public.invite_membership(text)',
     'public.regenerate_invite(uuid, timestamptz, integer)',
     'public.my_classrooms()',
     'public.set_my_section(uuid, uuid)',
