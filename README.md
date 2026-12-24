@@ -277,7 +277,6 @@ Then link the project and push the migrations with the Supabase CLI. The full wa
 - [x] Announcements with pinning, categories and section audiences
 - [x] Today dashboard, invites (link, QR, code) and link previews
 - [x] Four roles enforced by RLS, installable PWA, dark and light themes
-- [ ] Polls with live results and anonymous voting
 
 
 
