@@ -23,11 +23,12 @@ import {
 } from '@/components/ui/select'
 import type { EventInput } from '@/features/calendar/api/calendar'
 import { useDeleteEvent, useSaveEvent } from '@/features/calendar/hooks/useCalendarMutations'
-import type { Occurrence } from '@/features/calendar/model'
+import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
+import { actualStart, isStruck, type Occurrence } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { courseColorClasses, sectionLabel, sortSections } from '@/features/routine/model'
 import { dbErrorMessage, errorMessage } from '@/lib/errors'
-import { daysBetween, toMinutes, toTimeValue, zonedToIso } from '@/lib/time'
+import { daysBetween, formatTime, toMinutes, toTimeValue, zonedToIso } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 const NONE = 'none'
@@ -106,6 +107,35 @@ function EventForm({
   )
   const [location, setLocation] = useState(existing?.room ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
+
+  // The chosen course's classes on the chosen date, so an exam or deadline can take a
+  // class's time in one tap.
+  const wantsClassTime =
+    (kind === 'exam' || kind === 'deadline') && courseId !== NONE && date !== ''
+  const day = useCalendarRange(wantsClassTime ? [classroomId] : [], date, date, 'all')
+  const classTimes = wantsClassTime
+    ? (day.data ?? []).filter(
+        (o) =>
+          o.kind === 'class' &&
+          o.date === date &&
+          o.course?.id === courseId &&
+          o.start !== null &&
+          !isStruck(o),
+      )
+    : []
+
+  function applyClassTime(o: Occurrence) {
+    const from = actualStart(o)
+    setSectionId(o.sectionId ?? NONE)
+    if (kind === 'deadline') {
+      setDue(toTimeValue(from))
+      return
+    }
+    setAllDay(false)
+    setStart(toTimeValue(from))
+    setEnd(toTimeValue(o.end ?? from))
+    if (o.room) setLocation(o.room)
+  }
 
   const save = useSaveEvent(classroomId)
   const remove = useDeleteEvent()
@@ -187,15 +217,23 @@ function EventForm({
             Course <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
           <Select value={courseId} onValueChange={setCourseId}>
-            <SelectTrigger id="event-course" className="w-full">
+            {/* Long course names cut off instead of widening the dialog past a phone screen. */}
+            <SelectTrigger
+              id="event-course"
+              className="w-full min-w-0 *:data-[slot=select-value]:min-w-0"
+            >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-w-[calc(100vw-2rem)]">
               <SelectItem value={NONE}>No course</SelectItem>
               {schedule.courses.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
-                  {c.code} · {c.title}
+                  <span
+                    className={cn('size-3 shrink-0 rounded-full', courseColorClasses[c.color].dot)}
+                  />
+                  <span className="min-w-0 truncate">
+                    {c.code} · {c.title}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -250,6 +288,40 @@ function EventForm({
           )}
         </div>
         {dateError && <p className="text-sm text-destructive">{dateError}</p>}
+        {classTimes.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {kind === 'deadline' ? 'Due at a class' : 'In a class period'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {classTimes.map((o) => {
+                const from = actualStart(o)
+                const picked =
+                  (kind === 'deadline'
+                    ? due === toTimeValue(from)
+                    : !allDay && start === toTimeValue(from)) && sectionId === (o.sectionId ?? NONE)
+                return (
+                  <button
+                    key={o.key}
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() => {
+                      applyClassTime(o)
+                    }}
+                    className={cn(
+                      'rounded-full border px-3 py-1 text-sm tabular-nums transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                      picked && 'border-primary bg-primary/10',
+                    )}
+                  >
+                    {formatTime(from)}
+                    {kind !== 'deadline' && o.end !== null && ` – ${formatTime(o.end)}`}
+                    {o.sectionName && ` · ${o.sectionName}`}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         {(kind === 'exam' || kind === 'event') && (
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input

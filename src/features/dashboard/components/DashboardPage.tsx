@@ -214,10 +214,10 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
             nowMinutes={now.minutes}
             fallback={
               holiday
-                ? `No classes today: ${holiday.title}.`
+                ? `No classes today: ${holiday.title}`
                 : summary.count > 0
-                  ? 'Done for the day.'
-                  : 'No classes today.'
+                  ? 'Done for the day'
+                  : 'No classes today'
             }
             upcoming={upcoming}
             today={now.date}
