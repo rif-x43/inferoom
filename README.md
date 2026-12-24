@@ -80,6 +80,7 @@ Inferoom gives every classroom one place for all of it. The routine knows your l
 </table>
 
 <div align="center">
+  <picture>
   <table>
     <tr>
       <td align="center"><img src="docs/readme/screens/phone-today.png" alt="Dashboard on a phone" width="240"><br><sub>Today</sub></td>
@@ -87,6 +88,7 @@ Inferoom gives every classroom one place for all of it. The routine knows your l
       <td align="center"><img src="docs/readme/screens/phone-routine.png" alt="Day routine on a phone" width="240"><br><sub>Routine</sub></td>
     </tr>
   </table>
+  </picture>
   <sub>Phone first: bottom navigation, safe areas, 44&nbsp;px touch targets and a Back button that behaves in the installed app.</sub>
 </div>
 
