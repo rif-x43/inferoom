@@ -368,10 +368,10 @@ export function monthLabel(o: Occurrence): { lead: string; tone: string; rest: s
   }
 }
 
-/** "3 CTs · 2 quizzes · 4 deadlines · 2 holidays" for the dates given. */
+/** "3 CTs · 2 quizzes · 1 online · 4 deadlines · 2 holidays" for the dates given. */
 export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
   const seen = new Set<string>()
-  const counts = { ct: 0, quiz: 0, exam: 0, deadline: 0, holiday: 0 }
+  const counts = { ct: 0, quiz: 0, online: 0, exam: 0, deadline: 0, holiday: 0 }
   for (const o of occurrences) {
     // Multi-day items were expanded; count each once.
     const id = o.eventId ?? o.key
@@ -381,6 +381,7 @@ export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
     if (o.kind === 'exam') {
       if (/^ct\b|class test/i.test(o.title)) counts.ct++
       else if (/quiz/i.test(o.title)) counts.quiz++
+      else if (/^online\b/i.test(o.title)) counts.online++
       else counts.exam++
     } else if (o.kind === 'deadline') counts.deadline++
     else if (o.kind === 'holiday') counts.holiday++
@@ -389,6 +390,7 @@ export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
   return [
     counts.ct && plural(counts.ct, 'CT', 'CTs'),
     counts.quiz && plural(counts.quiz, 'quiz', 'quizzes'),
+    counts.online && plural(counts.online, 'online', 'online'),
     counts.exam && plural(counts.exam, 'exam', 'exams'),
     counts.deadline && plural(counts.deadline, 'deadline', 'deadlines'),
     counts.holiday && plural(counts.holiday, 'holiday', 'holidays'),
