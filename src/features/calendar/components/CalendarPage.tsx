@@ -26,7 +26,6 @@ import {
   keyDataLine,
   labelBySection,
   matchesFilter,
-  monthGridDates,
   summarizeDay,
   type CalendarFilter,
   type Occurrence,
@@ -36,7 +35,7 @@ import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { workingDaysOf } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
-import { addMonths, formatDayLong, formatMonth } from '@/lib/time'
+import { addMonths, formatDayLong, formatMonth, monthGridDates } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
 
 const isFilter = (value: string | null): value is CalendarFilter =>

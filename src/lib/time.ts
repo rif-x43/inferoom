@@ -209,6 +209,18 @@ export function addMonths(month: string, months: number) {
   return d.toISOString().slice(0, 7)
 }
 
+/** Whole weeks covering a month ('YYYY-MM'), starting on the classroom's week start. */
+export function monthGridDates(month: string, weekStart: number) {
+  const first = `${month}-01`
+  const start = startOfWeek(first, weekStart)
+  const dates: string[] = []
+  for (let d = start; dates.length < 42; d = addDays(d, 1)) {
+    if (dates.length % 7 === 0 && d.slice(0, 7) > month) break
+    dates.push(d)
+  }
+  return dates
+}
+
 /**
  * When something was posted, relative to now: 'Just now', '5 min ago', '3 h ago',
  * 'Yesterday', 'Mon', then '12 Dec' (with the year once it isn't this year).

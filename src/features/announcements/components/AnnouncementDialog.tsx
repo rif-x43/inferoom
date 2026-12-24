@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -178,13 +179,11 @@ function AnnouncementForm({
         </div>
       )}
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
+      <label className="flex w-fit cursor-pointer items-center gap-3 text-sm">
+        <Checkbox
           checked={pinned}
-          onChange={(e) => {
-            setPinned(e.target.checked)
+          onCheckedChange={(checked) => {
+            setPinned(checked === true)
           }}
         />
         Pin to the top

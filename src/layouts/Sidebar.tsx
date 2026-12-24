@@ -52,7 +52,8 @@ export function Sidebar({ classrooms, current, inClassroom, onOpenPalette }: Sid
             onClick={toggleSidebar}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-keyshortcuts="Control+B Meta+B"
-            className={cn(logoBox, rail ? 'w-12' : 'w-lockup')}
+            // Expanded, the whole header row is the toggle, not just the lockup.
+            className={cn(logoBox, rail ? 'w-12' : 'w-full')}
           >
             {logo}
           </button>

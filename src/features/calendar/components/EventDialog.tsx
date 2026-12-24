@@ -2,7 +2,9 @@ import { Loader2 } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteButton } from '@/components/ConfirmDeleteButton'
+import { DatePicker } from '@/components/DatePicker'
 import { SegmentedControl } from '@/components/SegmentedControl'
+import { TimePicker } from '@/components/TimePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -96,7 +98,8 @@ function EventForm({
   const [sectionId, setSectionId] = useState(existing?.sectionId ?? NONE)
   const [date, setDate] = useState(startDate)
   const [endDate, setEndDate] = useState(existing?.endDate ?? startDate)
-  const [allDay, setAllDay] = useState(existing ? existing.start === null : false)
+  // New exams and events have times; one saved as all-day before keeps its dates.
+  const allDay = existing ? existing.start === null && existing.kind !== 'holiday' : false
   const [start, setStart] = useState(toTimeValue(existing?.start ?? 8 * 60))
   const [end, setEnd] = useState(toTimeValue(existing?.end ?? 8 * 60 + 50))
   // Deadlines fall due at a time on their day; an older all-day one starts at 11:59 PM.
@@ -131,7 +134,6 @@ function EventForm({
       setDue(toTimeValue(from))
       return
     }
-    setAllDay(false)
     setStart(toTimeValue(from))
     setEnd(toTimeValue(o.end ?? from))
     if (o.room) setLocation(o.room)
@@ -245,44 +247,32 @@ function EventForm({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <Label htmlFor="event-date">{wholeDay ? 'From' : 'Date'}</Label>
-            <Input
+            <DatePicker
               id="event-date"
-              type="date"
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
-                if (endDate < e.target.value) setEndDate(e.target.value)
+              weekStart={schedule.week_start}
+              onChange={(next) => {
+                setDate(next)
+                if (endDate < next) setEndDate(next)
               }}
-              required
             />
           </div>
           {isDeadline && (
             <div className="space-y-2">
               <Label htmlFor="event-due">Due at</Label>
-              <Input
-                id="event-due"
-                type="time"
-                value={due}
-                onChange={(e) => {
-                  setDue(e.target.value)
-                }}
-                required
-              />
+              <TimePicker id="event-due" value={due} onChange={setDue} />
             </div>
           )}
           {wholeDay && (
             <div className="space-y-2">
               <Label htmlFor="event-end-date">To</Label>
-              <Input
+              <DatePicker
                 id="event-end-date"
-                type="date"
                 value={endDate}
                 min={date}
-                onChange={(e) => {
-                  setEndDate(e.target.value)
-                }}
+                weekStart={schedule.week_start}
+                onChange={setEndDate}
                 aria-invalid={dateError !== null}
-                required
               />
             </div>
           )}
@@ -297,9 +287,8 @@ function EventForm({
               {classTimes.map((o) => {
                 const from = actualStart(o)
                 const picked =
-                  (kind === 'deadline'
-                    ? due === toTimeValue(from)
-                    : !allDay && start === toTimeValue(from)) && sectionId === (o.sectionId ?? NONE)
+                  (kind === 'deadline' ? due === toTimeValue(from) : start === toTimeValue(from)) &&
+                  sectionId === (o.sectionId ?? NONE)
                 return (
                   <button
                     key={o.key}
@@ -322,48 +311,21 @@ function EventForm({
             </div>
           </div>
         )}
-        {(kind === 'exam' || kind === 'event') && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={allDay}
-              onChange={(e) => {
-                setAllDay(e.target.checked)
-              }}
-            />
-            All day
-          </label>
-        )}
       </div>
 
       {!wholeDay && !isDeadline && (
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <Label htmlFor="event-start">Starts</Label>
-            <Input
-              id="event-start"
-              type="time"
-              step={300}
-              value={start}
-              onChange={(e) => {
-                setStart(e.target.value)
-              }}
-              required
-            />
+            <TimePicker id="event-start" value={start} onChange={setStart} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="event-end">Ends</Label>
-            <Input
+            <TimePicker
               id="event-end"
-              type="time"
-              step={300}
               value={end}
-              onChange={(e) => {
-                setEnd(e.target.value)
-              }}
+              onChange={setEnd}
               aria-invalid={timeError !== null}
-              required
             />
           </div>
           {timeError && <p className="col-span-2 -mt-1 text-sm text-destructive">{timeError}</p>}

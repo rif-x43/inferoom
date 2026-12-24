@@ -12,11 +12,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import type { Announcement } from '@/features/announcements/api/announcements'
+import { AnnouncementChips } from '@/features/announcements/components/AnnouncementChips'
 import {
   useDeleteAnnouncement,
   usePinAnnouncement,
 } from '@/features/announcements/hooks/useAnnouncements'
-import { audienceLabel, categoryLabel, categoryText } from '@/features/announcements/model'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
 import { errorMessage } from '@/lib/errors'
 import { formatPostedFull } from '@/lib/time'
@@ -54,21 +54,20 @@ export function AnnouncementDetailsDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         {a && (
           <>
-            <DialogHeader>
-              <DialogTitle className="text-xl text-pretty">{a.title}</DialogTitle>
+            <DialogHeader className="gap-3">
+              <AnnouncementChips announcement={a} sections={sections} showPinned />
+              <DialogTitle className="text-2xl leading-tight text-pretty">{a.title}</DialogTitle>
               <DialogDescription>
-                <span className={categoryText[a.category]}>{categoryLabel[a.category]}</span>
-                {' · '}
-                {audienceLabel(a.section_id, sections)}
-                {a.pinned_at && ' · Pinned'}
-                <span className="block">
-                  {a.author ? `${a.author.full_name}, ` : ''}
-                  <time dateTime={a.created_at}>{formatPostedFull(a.created_at)}</time>
-                </span>
+                {a.author && (
+                  <span className="font-semibold text-foreground">{a.author.full_name} · </span>
+                )}
+                <time dateTime={a.created_at}>{formatPostedFull(a.created_at)}</time>
               </DialogDescription>
             </DialogHeader>
 
-            {a.body && <LinkifiedText text={a.body} className="text-base" />}
+            {a.body && (
+              <LinkifiedText text={a.body} className="border-t pt-5 text-base leading-relaxed" />
+            )}
 
             {editable && (
               <DialogFooter className="gap-2 sm:justify-between">

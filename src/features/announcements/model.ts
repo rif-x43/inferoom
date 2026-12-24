@@ -17,9 +17,12 @@ export const categoryRule: Record<AnnouncementCategory, string> = {
   urgent: 'bg-status-cancelled',
 }
 
-export const categoryText: Partial<Record<AnnouncementCategory, string>> = {
-  exam: 'text-status-exam',
-  urgent: 'font-semibold text-status-cancelled',
+/** The category chip: a soft tint of the rule's colour. */
+export const categoryChip: Record<AnnouncementCategory, string> = {
+  general: 'bg-muted text-muted-foreground',
+  class: 'bg-primary/15 text-accent',
+  exam: 'bg-status-exam/15 text-status-exam',
+  urgent: 'bg-status-cancelled/15 text-status-cancelled',
 }
 
 /** Who a post is for: "Whole class", or the section's label. */

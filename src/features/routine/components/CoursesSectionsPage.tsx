@@ -126,6 +126,7 @@ function Setup({
         <SemesterDialog
           classroomId={classroomId}
           semester={semester}
+          weekStart={schedule.week_start}
           open={dialog === 'semester'}
           onOpenChange={close}
         />
