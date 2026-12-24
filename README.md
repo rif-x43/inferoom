@@ -281,7 +281,7 @@ Then link the project and push the migrations with the Supabase CLI. The full wa
 - [ ] Chat threads and a resource channel for Drive links
 - [ ] Forms with CSV export
 - [ ] Web push notifications, then an Android app with Capacitor
-- [ ] Later: syllabus tracker, time finder, anonymous questions, attendance tracker
+
 
 <br>
 
