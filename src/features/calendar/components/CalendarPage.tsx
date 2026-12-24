@@ -24,6 +24,7 @@ import {
   calendarFilters,
   expandAllDay,
   keyDataLine,
+  labelBySection,
   matchesFilter,
   monthGridDates,
   summarizeDay,
@@ -151,7 +152,15 @@ function CalendarScreen({
     byDate.set(o.date, [...(byDate.get(o.date) ?? []), o])
   }
   for (const list of byDate.values()) list.sort(byGridRank)
-  const dayItems = all.filter((o) => o.date === selected).sort(byTime)
+  // All sections: every row says who it's for, and a class each lab group has together
+  // shows once, for the section.
+  const labelled = labelBySection(
+    all.filter((o) => o.date === selected),
+    section === 'all' ? schedule.sections : [],
+  )
+  const dayItems = labelled.items.sort(byTime)
+  const labelFor = (o: Occurrence) =>
+    section === 'all' ? (labelled.labelFor.get(o.key) ?? null) : undefined
   // Exams and deadlines lead the day; classes follow in time order, a CT or quiz shown in
   // the class it's held in (and any other timed exam at its time); then events.
   const dueItems = dayItems.filter((o) => o.kind === 'exam' || o.kind === 'deadline')
@@ -290,6 +299,7 @@ function CalendarScreen({
                       nowMinutes={nowMinutes}
                       brief
                       withCode
+                      sectionLabel={labelFor(o)}
                       onClick={() => {
                         details.show(o)
                       }}
@@ -305,6 +315,7 @@ function CalendarScreen({
                       nowMinutes={nowMinutes}
                       brief
                       withCode={o.kind !== 'class'}
+                      sectionLabel={labelFor(o)}
                       onClick={() => {
                         details.show(o, examFor.get(o.key))
                       }}

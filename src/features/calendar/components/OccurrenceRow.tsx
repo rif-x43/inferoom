@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ListRow } from '@/components/ListRow'
+import { Badge } from '@/components/ui/badge'
 import {
   actualStart,
   changeLabel,
@@ -24,6 +25,8 @@ type OccurrenceRowProps = {
   brief?: boolean
   /** With brief: keep the course code under the name (the routine's day view). */
   withCode?: boolean
+  /** Who it's for, as a badge (the all-sections view); by default only exams and deadlines say. */
+  sectionLabel?: string | null
   /** Overrides the course-coloured rule: one class, or a stripe per group. */
   markerClass?: string | string[]
   onClick?: () => void
@@ -43,6 +46,7 @@ export function OccurrenceRow({
   exam,
   brief = false,
   withCode = false,
+  sectionLabel,
   markerClass,
   onClick,
 }: OccurrenceRowProps) {
@@ -54,11 +58,19 @@ export function OccurrenceRow({
 
   const marker =
     markerClass ??
-    (o.kind === 'exam' || exam
+    (o.kind === 'exam' || o.kind === 'deadline' || exam
       ? 'bg-status-exam'
       : o.course
         ? courseColorClasses[o.course.color].rule
         : 'bg-border-strong')
+
+  // Exams and deadlines often apply to one section or lab group: say which, up front.
+  const sectionBadge =
+    sectionLabel !== undefined
+      ? sectionLabel
+      : o.kind === 'exam' || o.kind === 'deadline'
+        ? o.sectionName
+        : (exam?.sectionName ?? null)
 
   const meta = [
     current && (
@@ -66,7 +78,9 @@ export function OccurrenceRow({
         Now · {formatDuration(end - nowMinutes)} left
       </span>
     ),
-    ...(brief ? [withCode && o.course?.code] : [context, o.course?.code, o.sectionName, o.teacher]),
+    ...(brief
+      ? [withCode && o.course?.code]
+      : [context, o.course?.code, !sectionBadge && o.sectionName, o.teacher]),
   ].filter(Boolean)
   const changeNote = brief ? null : o.changeNote
   const notes = brief ? null : o.notes
@@ -84,7 +98,8 @@ export function OccurrenceRow({
         ) : (
           <span className="tabular-nums">
             <span className={cn('block', !current && 'text-foreground')}>{formatClock(start)}</span>
-            <span className="block text-faint">{formatClock(end)}</span>
+            {/* A deadline is one moment: just its due time. */}
+            {end !== start && <span className="block text-faint">{formatClock(end)}</span>}
           </span>
         )
       }
@@ -96,6 +111,11 @@ export function OccurrenceRow({
             </span>
           )}
           {o.title}
+          {sectionBadge && (
+            <Badge variant="outline" className="ml-2 align-middle tabular-nums">
+              {sectionBadge}
+            </Badge>
+          )}
         </>
       }
       meta={

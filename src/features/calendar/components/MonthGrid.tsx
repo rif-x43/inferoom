@@ -129,7 +129,7 @@ function dotClass(o: Occurrence) {
   if (o.kind === 'class' && o.change) {
     return changeTone(o.change) === 'cancelled' ? 'bg-status-cancelled' : 'bg-status-changed'
   }
-  if (o.kind === 'exam') return 'bg-status-exam'
-  if (o.kind === 'holiday' || o.kind === 'deadline' || !o.course) return 'bg-muted-foreground'
+  if (o.kind === 'exam' || o.kind === 'deadline') return 'bg-status-exam'
+  if (o.kind === 'holiday' || !o.course) return 'bg-muted-foreground'
   return courseColorClasses[o.course.color].dot
 }
