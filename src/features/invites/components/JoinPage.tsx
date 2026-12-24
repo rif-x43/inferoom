@@ -7,7 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { normalizeInviteCode } from '@/features/invites/api/invites'
-import { useInvitePreview, useJoinClassroom } from '@/features/invites/hooks/useInvites'
+import {
+  useInviteMembership,
+  useInvitePreview,
+  useJoinClassroom,
+} from '@/features/invites/hooks/useInvites'
 import { errorMessage } from '@/lib/errors'
 import { rememberNextPath } from '@/lib/redirect'
 
@@ -18,6 +22,11 @@ export function JoinPage() {
   const navigate = useNavigate()
   const preview = useInvitePreview(code)
   const join = useJoinClassroom()
+  const signedIn = status === 'signedIn'
+  const membership = useInviteMembership(code, signedIn)
+  // Already in: welcome them back instead of offering to join again.
+  const memberOf = signedIn ? (membership.data ?? null) : null
+  const checking = signedIn && membership.isPending
 
   function signInToJoin() {
     rememberNextPath(`/join/${code}`)
@@ -46,7 +55,21 @@ export function JoinPage() {
           />
         )}
 
-        {preview.isSuccess && !preview.data && (
+        {preview.isSuccess && !preview.data && memberOf && (
+          <EmptyState
+            title="You're already in this classroom"
+            message="This invite no longer works, but you don't need it."
+            action={
+              <Button asChild className="rounded-full">
+                <Link to={`/c/${memberOf}`} replace>
+                  Open classroom
+                </Link>
+              </Button>
+            }
+          />
+        )}
+
+        {preview.isSuccess && !preview.data && !memberOf && !checking && (
           <EmptyState
             title="This invite doesn't work"
             message="It may have expired, been used up or been replaced. Ask your CR for a fresh link."
@@ -61,7 +84,9 @@ export function JoinPage() {
         {preview.data && (
           <div className="space-y-6 rounded-2xl border bg-card p-6 text-center">
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">You're invited to join</p>
+              <p className="text-sm text-muted-foreground">
+                {memberOf ? "You're already in" : "You're invited to join"}
+              </p>
               <h1 className="text-3xl font-semibold tracking-tight text-balance">
                 {preview.data.name}
               </h1>
@@ -77,12 +102,18 @@ export function JoinPage() {
               </p>
             )}
 
-            {status === 'signedIn' ? (
+            {memberOf ? (
+              <Button asChild size="lg" className="h-12 w-full rounded-full">
+                <Link to={`/c/${memberOf}`} replace>
+                  Open classroom
+                </Link>
+              </Button>
+            ) : signedIn ? (
               <Button
                 size="lg"
                 className="h-12 w-full rounded-full"
                 onClick={joinNow}
-                disabled={join.isPending}
+                disabled={join.isPending || checking}
               >
                 {join.isPending && <Loader2 className="animate-spin" />}
                 Join classroom

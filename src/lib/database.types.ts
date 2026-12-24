@@ -765,6 +765,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      invite_membership: { Args: { p_code: string }; Returns: string }
       is_member: { Args: { p_classroom_id: string }; Returns: boolean }
       is_valid_timezone: { Args: { p_timezone: string }; Returns: boolean }
       is_weekday_set: { Args: { p_days: number[] }; Returns: boolean }

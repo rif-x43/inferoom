@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchActiveInvite,
+  inviteMembership,
   joinClassroom,
   previewInvite,
   regenerateInvite,
@@ -38,6 +39,15 @@ export function useInvitePreview(code: string) {
   return useQuery({
     queryKey: queryKeys.invitePreview(code),
     queryFn: () => previewInvite(code),
+  })
+}
+
+/** Signed in only: whether I'm already in the classroom this code opens. */
+export function useInviteMembership(code: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.inviteMembership(code),
+    queryFn: () => inviteMembership(code),
+    enabled,
   })
 }
 
