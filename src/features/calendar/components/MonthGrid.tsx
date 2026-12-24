@@ -9,7 +9,8 @@ import {
 } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
-const MAX_DOTS = 4
+/** Phone cells fit three dots; a brighter last dot says there are more. */
+const MAX_DOTS = 3
 
 type MonthGridProps = {
   /** 'YYYY-MM' */
@@ -54,7 +55,7 @@ export function MonthGrid({
           const isToday = date === today
           const active = date === selected
           const off = !workingDays.has(weekdayOf(date))
-          const extra = items.length - MAX_DOTS
+          const more = items.length > MAX_DOTS
           return (
             <button
               key={date}
@@ -90,17 +91,17 @@ export function MonthGrid({
 
               {items.length > 0 && (
                 <span className="flex items-center gap-1" aria-hidden="true">
-                  {items.slice(0, MAX_DOTS).map((o) => (
+                  {items.slice(0, MAX_DOTS).map((o, i) => (
                     <span
                       key={o.key}
                       className={cn(
                         'size-dot rounded-full',
                         dotClass(o),
                         o.kind !== 'class' && isStruck(o) && 'opacity-40',
+                        more && i === MAX_DOTS - 1 && 'brightness-150',
                       )}
                     />
                   ))}
-                  {extra > 0 && <span className="text-xs leading-none text-faint">+{extra}</span>}
                 </span>
               )}
             </button>
