@@ -118,18 +118,6 @@ export function AnnouncementsPage() {
                 ? 'Post class updates, exam news and links here. Pin the ones people keep asking about.'
                 : 'When your CRs post an update, it shows up here.'
             }
-            action={
-              editable && (
-                <Button
-                  onClick={() => {
-                    openCompose()
-                  }}
-                >
-                  <Plus />
-                  New announcement
-                </Button>
-              )
-            }
           />
         ) : (
           <EmptyState

@@ -7,7 +7,7 @@ import {
   changeToneClass,
   type Occurrence,
 } from '@/features/calendar/model'
-import { courseColorClasses } from '@/features/routine/model'
+import { courseColorClasses, teacherNames } from '@/features/routine/model'
 import { daysBetween, formatDayShort, formatDuration, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
@@ -78,7 +78,15 @@ export function NowNext({
             <Detail icon={Clock} className="tabular-nums">
               {formatTime(start)} – {formatTime(end)}
             </Detail>
-            {o.teacher && <Detail icon={UserRound}>{o.teacher}</Detail>}
+            {o.teacher && (
+              <Detail icon={UserRound}>
+                {teacherNames(o.teacher).map((name) => (
+                  <span key={name} className="block">
+                    {name}
+                  </span>
+                ))}
+              </Detail>
+            )}
           </div>
           {o.change && (
             <p className={cn('mt-2 text-sm font-semibold', changeToneClass[changeTone(o.change)])}>
@@ -122,7 +130,7 @@ export function NowNext({
 }
 
 /** One line of the card's details, icon first. The icon box is one text line tall, so a
- * wrapped teacher list keeps the icon on its first line. */
+ * list of teachers keeps the icon on the first name. */
 function Detail({
   icon: Icon,
   className,

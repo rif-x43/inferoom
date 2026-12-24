@@ -285,3 +285,11 @@ export function routineTones(
             : null,
       }))
 }
+
+/** A teacher field may list several people separated by commas: one name each. */
+export function teacherNames(teacher: string) {
+  return teacher
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+}
