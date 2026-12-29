@@ -7,8 +7,8 @@ import {
 } from '@/features/calendar/model'
 import { addDays, daysBetween } from '@/lib/time'
 
-/** How far "Upcoming" looks: today and the four days after it. */
-const UPCOMING_DAYS = 4
+/** How far "Upcoming" looks: today and the week after it. */
+const UPCOMING_DAYS = 7
 
 export type DayList = {
   title: 'Later today' | 'Tomorrow'
@@ -26,7 +26,7 @@ export type DashboardSections = {
   /** The exam held in the class the card shows. */
   cardExam: Occurrence | undefined
   hadClasses: boolean
-  /** Due today, then exams today or tomorrow. Empty groups are left out. */
+  /** Deadlines, then exams, today or tomorrow. Empty groups are left out. */
   urgent: Occurrence[][]
   dayList: DayList | null
   upcoming: Occurrence[]
@@ -69,11 +69,9 @@ export function planDashboard(
   // The class card names its exam only while it shows a class.
   const onCard = (o: Occurrence) => shown !== null && o.key === cardExam?.key
 
-  const isDue = (o: Occurrence) => o.kind === 'deadline' && o.date === now.date
-  const isSoonExam = (o: Occurrence) => o.kind === 'exam' && o.date <= tomorrow
-  const canUrge = (o: Occurrence) => !isStruck(o) && !over(o) && !onCard(o)
-  const urgent = [isDue, isSoonExam]
-    .map((matches) => all.filter((o) => matches(o) && canUrge(o)).sort(byDateTime))
+  const cantWait = (o: Occurrence) => o.date <= tomorrow && !isStruck(o) && !over(o) && !onCard(o)
+  const urgent = (['deadline', 'exam'] as const)
+    .map((kind) => all.filter((o) => o.kind === kind && cantWait(o)).sort(byDateTime))
     .filter((group) => group.length > 0)
   const placed = new Set(urgent.flat().map((o) => o.key))
   if (shown) {
