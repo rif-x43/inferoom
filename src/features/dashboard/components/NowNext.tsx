@@ -176,8 +176,10 @@ export function NowNext({
           </span>
         </Fold>
         <Fold open={shown === null}>
-          <span className="block text-xl leading-6 font-semibold tracking-tight">{rest.title}</span>
-          {upcoming && <span className="mt-1 block text-xs">{dayAndTime(upcoming, today)}</span>}
+          <span className="block text-2xl leading-7 font-semibold tracking-tight">
+            {rest.title}
+          </span>
+          {upcoming && <span className="mt-1 block text-sm">{dayAndTime(upcoming, today)}</span>}
         </Fold>
       </span>
     </>

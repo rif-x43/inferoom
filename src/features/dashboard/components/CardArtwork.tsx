@@ -20,6 +20,12 @@ const LOGO_IN_TILE = STRIP * 0.85
 /** Where the logo rests: centred on the card's right edge, which cuts it in half. */
 const REST = `translate(100cqw, ${String(STRIP + 4)}px)`
 
+/**
+ * Behind the glass the artwork stops just short of the card's edges. The browser rounds the glass
+ * down to whole pixels, and would otherwise leave a sliver of sharp colour beside it.
+ */
+const BEHIND_GLASS = `polygon(0 0, 100% 0, 100% ${String(STRIP)}px, calc(100% - 2px) ${String(STRIP)}px, calc(100% - 2px) calc(100% - 2px), 2px calc(100% - 2px), 2px ${String(STRIP)}px, 0 ${String(STRIP)}px)`
+
 /** Pieces are placed by their centre and moved only with transform and opacity. */
 const centred = (size: number): CSSProperties => ({
   width: size,
@@ -79,7 +85,11 @@ export function CardArtwork({
   }
 
   return (
-    <span className="absolute inset-0 isolate block overflow-hidden" aria-hidden="true">
+    <span
+      className="absolute inset-0 isolate block overflow-hidden"
+      style={{ clipPath: BEHIND_GLASS }}
+      aria-hidden="true"
+    >
       <span
         className="absolute inset-0 transition-opacity duration-500"
         style={{ background: palette.ground, opacity: state === 'free' ? 1 : 0 }}

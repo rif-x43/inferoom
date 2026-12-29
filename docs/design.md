@@ -9,7 +9,7 @@ Tokens live in [`src/styles/index.css`](../src/styles/index.css). The living ref
 - **One accent.** Indigo marks what matters now: the current class, the selected item, the primary action. Everything else is neutral.
 - **Two channels that never mix.** A course is a hue: a 3 px rule or a 6 px dot, next to its code. A status is a word, with at most three colours. No course hue comes near a status colour.
 - **Colour is a marker, not a fill.** No filled blocks of colour behind text.
-- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login. The one exception is the dashboard's class card (see Class card).
+- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login. The exceptions are the dashboard's class card and the small cards under it (see Class card and Dashboard).
 - **Few words.** Short titles, no explaining sentences unless someone would be stuck without them.
 - **No hidden meaning.** Text wraps instead of truncating when the cut-off part would carry information (a course code, a room, a time).
 - **Both themes are first-class.** System is the default. Every component is checked in light and dark.
@@ -227,6 +227,15 @@ The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 52 
 - **Motion:** 760 ms, only `transform` and `opacity` for the artwork; instant with reduced motion.
 - **Spacing:** 8 px inside a group, 16 px between groups and around the card, as the eye sees it.
 - **Status words** are mixed towards the text colour so they keep 4.5:1 over any shade.
+
+## Dashboard
+
+Under the class card, each thing appears once (`sections.ts` sorts them, `DashboardOverview` lays them out):
+
+- **Small cards** (`UrgentCards`), only for what can't wait: deadlines today, exams today or tomorrow. The class card's tiles as a faint blur, no strip. Two kinds share a row, each as wide as its text needs. Several of a kind share a card with "+1"; tapping it takes the full width and lists them.
+- **Later today**, or **Tomorrow** once today's classes are over. Cancelled classes stay, struck through and not counted.
+- **Upcoming**: exams, deadlines and changed classes in the next 4 days. If there are none, the next exam within about two months.
+- **Lists** (`FoldingList`, `DashboardRow`) have a quiet heading, a count and a line out to the arrow. They start open; folded, the first row stays. No cards, icons, bold or row dividers. Exams go by their course, with the exam's name on the right.
 
 ## Lint
 
