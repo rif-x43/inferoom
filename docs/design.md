@@ -9,7 +9,8 @@ Tokens live in [`src/styles/index.css`](../src/styles/index.css). The living ref
 - **One accent.** Indigo marks what matters now: the current class, the selected item, the primary action. Everything else is neutral.
 - **Two channels that never mix.** A course is a hue: a 3 px rule or a 6 px dot, next to its code. A status is a word, with at most three colours. No course hue comes near a status colour.
 - **Colour is a marker, not a fill.** No filled blocks of colour behind text.
-- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login.
+- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login. The one exception is the dashboard's class card (see Class card).
+- **Few words.** Short titles, no explaining sentences unless someone would be stuck without them.
 - **No hidden meaning.** Text wraps instead of truncating when the cut-off part would carry information (a course code, a room, a time).
 - **Both themes are first-class.** System is the default. Every component is checked in light and dark.
 
@@ -214,6 +215,18 @@ Every interactive control has hover, pressed, focus-visible, disabled and (where
 | Avatar            | `components/UserAvatar.tsx`, `lib/avatar.ts`  | Photo, or initials on one of eight soft tones from the user id (the same tone everywhere)                                                |
 | Role badge        | `components/RoleBadge.tsx`                    | Admin and Moderator only. Members get no badge                                                                                           |
 | Member sheet      | `features/members/components/MemberSheet.tsx` | Avatar, name, role, bio, section, joined date, student ID (admins and moderators only). Never the email                                  |
+
+## Class card
+
+The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 40 px strip of artwork over a frosted pane. It's the one place where the logo is recoloured and cropped, and where a course's hue is a fill. Each course has its own shades and pattern, set by its colour and code.
+
+- **Before class:** the logo rests half outside the right edge, its dot above the glass.
+- **In class:** it rolls onto a tile and giant shapes cut from its curves fan out: straight in dark mode, tilted 30 degrees in light mode, so no edge meets the glass. The line above the glass fills as the class goes on.
+- **Done for today:** the logo is back at rest and its dot has set behind the glass.
+- **Day off:** the logo close up, in the colour of the next class.
+- **Motion:** 760 ms, only `transform` and `opacity` for the artwork; instant with reduced motion.
+- **Spacing:** 8 px inside a group, 16 px between groups and around the card, as the eye sees it.
+- **Status words** are mixed towards the text colour so they keep 4.5:1 over any shade.
 
 ## Lint
 

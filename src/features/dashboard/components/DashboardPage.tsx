@@ -4,7 +4,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { SectionHeader } from '@/components/SectionHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
@@ -28,12 +27,11 @@ import {
   type OccurrenceDetails,
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import type { Schedule } from '@/features/routine/api/schedule'
-import { SectionBadge } from '@/features/routine/components/SectionBadge'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
 import { errorMessage } from '@/lib/errors'
-import { canModerate, roleLabel } from '@/lib/roles'
+import { canModerate } from '@/lib/roles'
 import { addDays, daysBetween, formatDayLong, formatDayShort, formatTime } from '@/lib/time'
 
 /** The classroom's first tab: what's happening now, today, and in the next two weeks. */
@@ -71,7 +69,7 @@ function DashboardSkeleton() {
   return (
     <div className="grid gap-8 wide:grid-cols-[minmax(0,1fr)_20rem]" aria-busy="true">
       <div className="space-y-4">
-        <Skeleton className="h-36 rounded-lg" />
+        <Skeleton className="h-32 rounded-xl" />
         <Skeleton className="h-64 rounded-lg" />
       </div>
       <Skeleton className="h-72 rounded-lg" />
@@ -95,20 +93,21 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
     <>
       <PageHeader
         title={classroom.name}
-        context={
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <span>{formatDayLong(now.date)}</span>
-            <span className="flex items-center gap-2">
-              <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
-              {hasSections && (
-                <SectionBadge
-                  classroomId={classroom.id}
-                  sections={schedule.sections}
-                  mySection={section}
-                />
-              )}
-            </span>
-          </div>
+        context={formatDayLong(now.date)}
+        // The section lives in the classroom menu; without one, your own classes are missing.
+        actions={
+          hasSections &&
+          !section && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                picker.onOpenChange(true)
+              }}
+            >
+              Select your section
+            </Button>
+          )
         }
       />
       {hasSections && (
@@ -150,8 +149,8 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
           title={editable ? 'Add the class routine' : 'No routine yet'}
           message={
             editable
-              ? 'Add courses and weekly classes once. Everyone then sees today’s classes, room changes and exams here.'
-              : 'Your CR hasn’t added the class routine yet. Classes, exams and deadlines will show up here.'
+              ? 'Add courses and weekly classes once. Everyone sees them here.'
+              : 'Classes show up here once your CR adds them.'
           }
           action={
             editable && (
@@ -194,6 +193,11 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const upcoming = all
     .filter((o) => o.kind === 'class' && o.date > now.date && !isStruck(o))
     .sort(byDateTime)[0]
+  const cardClass = summary.current ?? summary.next
+  const cardExam = cardClass
+    ? examFor.get(cardClass.key)
+    : upcoming &&
+      attachExamsToClasses(all.filter((o) => o.date === upcoming.date)).examFor.get(upcoming.key)
 
   const openDay = (o: Occurrence) => {
     void navigate(`${base}/routine?view=day&date=${o.date}`)
@@ -211,24 +215,28 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
           <NowNext
             current={summary.current}
             next={summary.next}
-            nowMinutes={now.minutes}
-            fallback={
-              holiday
-                ? `No classes today: ${holiday.title}`
-                : summary.count > 0
-                  ? 'Done for the day'
-                  : 'No classes today'
-            }
             upcoming={upcoming}
+            exam={cardExam}
+            nowMinutes={now.minutes}
             today={now.date}
+            rest={{
+              title:
+                summary.count > 0
+                  ? 'Done for today'
+                  : (holiday?.title ?? (upcoming ? 'No classes today' : 'No upcoming classes')),
+              hadClasses: summary.count > 0,
+            }}
+            onOpen={(o) => {
+              openDetails(o, cardExam)
+            }}
           />
 
-          <section>
-            <SectionHeader
-              title="Today's classes"
-              count={summary.count > 0 ? summary.count : undefined}
-            />
-            {today.length > 0 ? (
+          {today.length > 0 && (
+            <section>
+              <SectionHeader
+                title="Today's classes"
+                count={summary.count > 0 ? summary.count : undefined}
+              />
               <ul className="mt-1 divide-y border-y">
                 {today.map((o) => (
                   <OccurrenceRow
@@ -243,12 +251,8 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                   />
                 ))}
               </ul>
-            ) : (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {holiday ? `${holiday.title}. Enjoy the day off.` : 'Nothing on the routine today.'}
-              </p>
-            )}
-          </section>
+            </section>
+          )}
 
           {laterChanges.length > 0 && (
             <section>
@@ -304,7 +308,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-muted-foreground">No exams in the next two weeks.</p>
+              <p className="mt-1 text-sm text-muted-foreground">No exams</p>
             )}
           </section>
 
@@ -331,7 +335,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-muted-foreground">Nothing due this week.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Nothing due</p>
             )}
           </section>
         </aside>
