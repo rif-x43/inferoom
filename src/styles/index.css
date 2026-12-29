@@ -325,10 +325,10 @@
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
-  /* Scrollbars: a slim see-through thumb on no track, no arrow buttons, in both themes.
-     It firms up on hover. Chrome and Safari take the -webkit- styling (the standard
-     properties would bring back Chrome's arrows); Firefox only has the standard ones.
-     An element with [scrollbar-width:none] still hides its bar in every browser. */
+  /* Scrollbars. Phone widths: none, scrolling is by touch. Wider: a slim accent-tinted
+     thumb with no track or arrows; inside menus and panels it only shows under the pointer.
+     Chrome and Safari take the -webkit- styling (the standard properties would bring back
+     Chrome's arrows); Firefox only has the standard ones. */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -340,17 +340,24 @@
   ::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--muted-foreground) 28%, transparent) padding-box;
+    background: transparent padding-box;
+  }
+  html::-webkit-scrollbar-thumb,
+  :hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--accent) 30%, transparent);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+    background-color: color-mix(in oklab, var(--accent) 60%, transparent);
   }
   @supports not selector(::-webkit-scrollbar) {
-    html {
-      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 28%, transparent) transparent;
-    }
     * {
+      scrollbar-color: color-mix(in oklab, var(--accent) 30%, transparent) transparent;
       scrollbar-width: thin;
+    }
+  }
+  @media (width < 48rem) {
+    * {
+      scrollbar-width: none;
     }
   }
   body {
