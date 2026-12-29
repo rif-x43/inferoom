@@ -1,31 +1,20 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
-import { SectionHeader } from '@/components/SectionHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
-import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
-import {
-  attachExamsToClasses,
-  byTime,
-  changeLabel,
-  changeTone,
-  changeToneClass,
-  isStruck,
-  summarizeDay,
-  type Occurrence,
-} from '@/features/calendar/model'
-import { CompactRow } from '@/features/dashboard/components/CompactRow'
-import { NowNext } from '@/features/dashboard/components/NowNext'
+import type { Occurrence } from '@/features/calendar/model'
+import { DashboardOverview } from '@/features/dashboard/components/DashboardOverview'
 import {
   OccurrenceDetailsDialog,
   type OccurrenceDetails,
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
+import { nextExam, planDashboard } from '@/features/dashboard/sections'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
@@ -33,9 +22,9 @@ import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
 import { withExamTeacher } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
-import { addDays, daysBetween, formatDayLong, formatDayShort, formatTime } from '@/lib/time'
+import { addDays, formatDayLong } from '@/lib/time'
 
-/** The classroom's first tab: what's happening now, today, and in the next two weeks. */
+/** The classroom's first tab: what's on now, what can't wait, and the next few days. */
 export function DashboardPage() {
   const classroom = useCurrentClassroom()
   const schedule = useSchedule(classroom.id)
@@ -70,22 +59,31 @@ function DashboardSkeleton() {
   return (
     <div className="grid gap-8 wide:grid-cols-[minmax(0,1fr)_20rem]" aria-busy="true">
       <div className="space-y-4">
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-40 rounded-xl" />
         <Skeleton className="h-64 rounded-lg" />
       </div>
-      <Skeleton className="h-72 rounded-lg" />
+      <Skeleton className="h-64 rounded-lg" />
     </div>
   )
 }
 
 function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId: string | null }) {
   const classroom = useCurrentClassroom()
-  const navigate = useNavigate()
   const [details, setDetails] = useState<OccurrenceDetails | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const now = useZonedNow(schedule.timezone)
   const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine')
-  const base = `/c/${classroom.id}`
+  const all = range.data ?? []
+  const plan = planDashboard(all, now)
+  const nearExam = nextExam(all, now.date)
+  // Nothing in the next few days: look further, so the next exam is always in sight.
+  const lookFurther = range.isSuccess && plan.upcoming.length === 0 && !nearExam
+  const later = useCalendarRange(
+    lookFurther ? [classroom.id] : [],
+    addDays(now.date, 14),
+    addDays(now.date, 60),
+    'mine',
+  )
 
   const hasSections = schedule.sections.length > 0
   const section = schedule.sections.find((s) => s.id === mySectionId)
@@ -140,7 +138,6 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
     )
   }
 
-  const all = range.data
   if (schedule.routine_slots.length === 0 && all.length === 0) {
     const editable = canModerate(classroom.role)
     return (
@@ -156,7 +153,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
           action={
             editable && (
               <Button asChild>
-                <Link to={`${base}/routine`}>Set up the routine</Link>
+                <Link to={`/c/${classroom.id}/routine`}>Set up the routine</Link>
               </Button>
             )
           }
@@ -165,44 +162,6 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
     )
   }
 
-  const { items: today, examFor } = attachExamsToClasses(
-    all.filter((o) => o.date === now.date && o.start !== null).sort(byTime),
-  )
-  const summary = summarizeDay(
-    today.filter((o) => o.kind === 'class'),
-    now.minutes,
-  )
-  const holiday = all.find((o) => o.date === now.date && o.kind === 'holiday')
-  const byDateTime = (a: Occurrence, b: Occurrence) => a.date.localeCompare(b.date) || byTime(a, b)
-  const laterChanges = all
-    .filter(
-      (o) =>
-        o.kind === 'class' &&
-        o.date > now.date &&
-        daysBetween(now.date, o.date) <= 6 &&
-        o.change !== null &&
-        o.change.kind !== 'tentative' &&
-        !(o.change.kind === 'cancelled' && o.change.holiday !== null),
-    )
-    .sort(byDateTime)
-  const exams = all
-    .filter((o) => o.kind === 'exam' && o.change?.kind !== 'cancelled')
-    .sort(byDateTime)
-  const deadlines = all
-    .filter((o) => o.kind === 'deadline' && daysBetween(now.date, o.date) <= 7)
-    .sort(byDateTime)
-  const upcoming = all
-    .filter((o) => o.kind === 'class' && o.date > now.date && !isStruck(o))
-    .sort(byDateTime)[0]
-  const cardClass = summary.current ?? summary.next
-  const cardExam = cardClass
-    ? examFor.get(cardClass.key)
-    : upcoming &&
-      attachExamsToClasses(all.filter((o) => o.date === upcoming.date)).examFor.get(upcoming.key)
-
-  const openDay = (o: Occurrence) => {
-    void navigate(`${base}/routine?view=day&date=${o.date}`)
-  }
   const openDetails = (occurrence: Occurrence, exam?: Occurrence) => {
     setDetails({ occurrence: withExamTeacher(occurrence, schedule), exam })
     setDetailsOpen(true)
@@ -211,142 +170,14 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   return (
     <div className="space-y-8">
       {header}
-      <div className="grid gap-10 wide:grid-cols-[minmax(0,1fr)_20rem] wide:gap-12">
-        <div className="min-w-0 space-y-10">
-          <NowNext
-            current={summary.current}
-            next={summary.next}
-            upcoming={upcoming}
-            exam={cardExam}
-            nowMinutes={now.minutes}
-            today={now.date}
-            rest={{
-              title:
-                summary.count > 0
-                  ? 'Done for today'
-                  : (holiday?.title ?? (upcoming ? 'No classes today' : 'No upcoming classes')),
-              hadClasses: summary.count > 0,
-            }}
-            onOpen={(o) => {
-              openDetails(o, cardExam)
-            }}
-          />
-
-          {today.length > 0 && (
-            <section>
-              <SectionHeader
-                title="Today's classes"
-                count={summary.count > 0 ? summary.count : undefined}
-              />
-              <ul className="mt-1 divide-y border-y">
-                {today.map((o) => (
-                  <OccurrenceRow
-                    key={o.key}
-                    occurrence={o}
-                    exam={examFor.get(o.key)}
-                    nowMinutes={now.minutes}
-                    brief
-                    onClick={() => {
-                      openDetails(o, examFor.get(o.key))
-                    }}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {laterChanges.length > 0 && (
-            <section>
-              <SectionHeader title="Changes this week" count={laterChanges.length} />
-              <ul className="mt-1 divide-y border-y">
-                {laterChanges.map((o) => (
-                  <CompactRow
-                    key={o.key}
-                    date={o.date}
-                    today={now.date}
-                    onClick={() => {
-                      openDay(o)
-                    }}
-                    title={
-                      <>
-                        <span className="font-semibold">{o.course?.code ?? o.title}</span>{' '}
-                        {o.change && (
-                          <span className={changeToneClass[changeTone(o.change)]}>
-                            {changeLabel(o.change)}
-                          </span>
-                        )}
-                      </>
-                    }
-                    meta={o.course?.title ?? ''}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-10">
-          <section>
-            <SectionHeader
-              title="Exams"
-              count={exams.length > 0 ? exams.length : undefined}
-              action={<span className="text-xs text-faint">Next 14 days</span>}
-            />
-            {exams.length > 0 ? (
-              <ul className="mt-1 divide-y border-y">
-                {exams.map((o) => (
-                  <CompactRow
-                    key={o.key}
-                    date={o.date}
-                    today={now.date}
-                    onClick={() => {
-                      openDetails(o)
-                    }}
-                    title={<span className="font-semibold">{o.course?.code ?? o.title}</span>}
-                    subtitle={o.course && <span className="text-status-exam">{o.title}</span>}
-                    meta={[when(o), o.room].filter(Boolean).join(' · ')}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-sm text-muted-foreground">No exams</p>
-            )}
-          </section>
-
-          <section>
-            <SectionHeader
-              title="Deadlines"
-              count={deadlines.length > 0 ? deadlines.length : undefined}
-              action={<span className="text-xs text-faint">Next 7 days</span>}
-            />
-            {deadlines.length > 0 ? (
-              <ul className="mt-1 divide-y border-y">
-                {deadlines.map((o) => (
-                  <CompactRow
-                    key={o.key}
-                    date={o.date}
-                    today={now.date}
-                    onClick={() => {
-                      openDetails(o)
-                    }}
-                    title={<span className="font-semibold">{o.course?.code ?? o.title}</span>}
-                    subtitle={o.course && <span className="text-status-exam">{o.title}</span>}
-                    meta={when(o)}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-sm text-muted-foreground">Nothing due</p>
-            )}
-          </section>
-        </aside>
-      </div>
+      <DashboardOverview
+        plan={plan}
+        farExam={nearExam ?? (lookFurther ? nextExam(later.data ?? [], now.date) : undefined)}
+        holiday={all.find((o) => o.date === now.date && o.kind === 'holiday')?.title}
+        now={now}
+        onOpen={openDetails}
+      />
       <OccurrenceDetailsDialog details={details} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   )
-}
-
-/** 'Wed 24, 11:00 AM', or just the day for all-day items. */
-function when(o: Occurrence) {
-  return `${formatDayShort(o.date)}${o.start !== null ? `, ${formatTime(o.start)}` : ''}`
 }
