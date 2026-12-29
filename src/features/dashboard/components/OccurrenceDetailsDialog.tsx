@@ -1,4 +1,6 @@
+import { Calendar, CircleAlert, Clock, PencilLine, User, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { LinkifiedText } from '@/components/LinkifiedText'
 import {
   Dialog,
   DialogContent,
@@ -12,11 +14,14 @@ import {
   changeLabel,
   changeTone,
   changeToneClass,
+  type Change,
   type Occurrence,
 } from '@/features/calendar/model'
 import { teacherNames } from '@/features/routine/model'
-import { formatDayLong, formatTime } from '@/lib/time'
+import { formatClock, formatDayLong, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
+
+const NOON = 12 * 60
 
 const kindLabel: Record<Occurrence['kind'], string> = {
   class: 'Class',
@@ -58,82 +63,127 @@ export function OccurrenceDetailsDialog({
   )
 }
 
-function Details({ occurrence: o, exam }: OccurrenceDetails) {
-  const isClass = o.kind === 'class'
+/** '9:00 – 10:15 AM', '11:30 AM – 12:45 PM', '9:00 AM', or 'All day'. */
+function timeOf(o: Occurrence) {
+  if (o.start === null) return 'All day'
   const start = actualStart(o)
-  const time =
-    o.start === null
-      ? 'All day'
-      : o.end !== null && o.end !== o.start
-        ? `${formatTime(start)} – ${formatTime(o.end)}`
-        : formatTime(start)
-  // A class is named after its course; an exam or deadline has its own name.
-  const course = o.course && (isClass ? o.course.code : `${o.course.code} · ${o.course.title}`)
-  const notes = exam?.notes ?? o.notes
+  if (o.end === null || o.end === o.start) return formatTime(start)
+  const sameHalf = start < NOON === o.end < NOON
+  return `${sameHalf ? formatClock(start) : formatTime(start)} – ${formatTime(o.end)}`
+}
+
+/** The room and time above are already the new ones, so these say what's different. */
+function changeText(change: Change) {
+  if (change.kind === 'room') return `New room, was ${change.from}`
+  if (change.kind === 'late') return `${String(change.minutes)} min late`
+  return changeLabel(change)
+}
+
+/**
+ * What and where, the exam if there is one, when and who, then anything out of the ordinary.
+ * The values speak for themselves: icons mark them, and labels are only for screen readers.
+ */
+function Details({ occurrence: o, exam: examInClass }: OccurrenceDetails) {
+  const exam = examInClass ?? (o.kind === 'exam' ? o : undefined)
+  // Classes and exams go by their course. A deadline or event has a name of its own.
+  const byCourse = o.course !== null && (o.kind === 'class' || o.kind === 'exam')
+  const context = byCourse || exam ? null : (o.course?.title ?? kindLabel[o.kind])
 
   return (
     <>
-      <DialogHeader>
-        <p
-          className={cn(
-            'text-xs font-semibold',
-            exam || o.kind === 'exam' ? 'text-status-exam' : 'text-accent',
+      <DialogHeader className="gap-2 text-left">
+        <DialogDescription className="flex flex-wrap gap-x-2 pr-8 text-xs">
+          {o.course && <span className="text-foreground">{o.course.code}</span>}
+          {context && <span>{context}</span>}
+          {o.sectionName && <span>Section {o.sectionName}</span>}
+        </DialogDescription>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4">
+          <DialogTitle className="text-xl leading-6 tracking-tight text-pretty wrap-break-word">
+            {byCourse ? o.course?.title : o.title}
+          </DialogTitle>
+          {o.room && (
+            <p
+              className={cn(
+                'font-semibold tracking-tight whitespace-nowrap',
+                o.room.length > 6 ? 'text-xl leading-6' : 'text-3xl leading-6',
+              )}
+            >
+              <span className="sr-only">Room </span>
+              {o.room}
+            </p>
           )}
-        >
-          {exam ? `${exam.title} in this class` : kindLabel[o.kind]}
-        </p>
-        <DialogTitle className="text-xl text-pretty">{o.title}</DialogTitle>
-        <DialogDescription>{course ?? formatDayLong(o.date)}</DialogDescription>
+        </div>
       </DialogHeader>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
-        <Row label="When">
-          {formatDayLong(o.date)}
-          <span className="block text-muted-foreground tabular-nums">{time}</span>
-        </Row>
-        {o.room && <Row label="Room">{o.room}</Row>}
-        {o.teacher && (
-          <Row label={teacherNames(o.teacher).length > 1 ? 'Teachers' : 'Teacher'}>
-            {teacherNames(o.teacher).map((name) => (
-              <span key={name} className="block">
-                {name}
-              </span>
-            ))}
-          </Row>
-        )}
-        {o.sectionName && <Row label="For">{o.sectionName}</Row>}
-        {o.change && (
-          <Row label="Status">
-            <span className={cn('font-semibold', changeToneClass[changeTone(o.change)])}>
-              {changeLabel(o.change)}
-            </span>
-            {o.changeNote && <span className="block text-muted-foreground">{o.changeNote}</span>}
-          </Row>
-        )}
-      </dl>
-      {(notes || !isClass || exam) && (
-        <section>
-          <h3 className="text-xs font-semibold text-muted-foreground">
-            {isClass && !exam ? 'Notes' : 'Details'}
-          </h3>
-          <p
-            className={cn(
-              'mt-1 text-sm text-pretty whitespace-pre-line',
-              !notes && 'text-muted-foreground',
-            )}
+
+      {exam && (
+        <div className="rounded-lg bg-status-exam/10 p-3">
+          <Line
+            icon={PencilLine}
+            label={byCourse ? 'Exam' : undefined}
+            className="font-semibold text-status-exam"
           >
-            {notes ?? 'No details yet'}
-          </p>
-        </section>
+            {/* Without a course, the exam's own name is already the title. */}
+            {byCourse ? exam.title : 'Exam'}
+          </Line>
+          {exam.notes ? (
+            <LinkifiedText text={exam.notes} className="mt-1 pl-6 text-sm text-pretty" />
+          ) : (
+            <p className="mt-1 pl-6 text-sm text-muted-foreground">No syllabus yet</p>
+          )}
+        </div>
       )}
+
+      <div className="space-y-2 text-muted-foreground">
+        <Line icon={Clock} className="font-semibold text-foreground">
+          {timeOf(o)}
+        </Line>
+        <Line icon={Calendar}>{formatDayLong(o.date)}</Line>
+        {o.teacher && (
+          <Line icon={User} label="Teacher">
+            {teacherNames(o.teacher).join(', ')}
+          </Line>
+        )}
+      </div>
+
+      {o.change && (
+        <div>
+          <Line
+            icon={CircleAlert}
+            className={cn('font-semibold', changeToneClass[changeTone(o.change)])}
+          >
+            {changeText(o.change)}
+          </Line>
+          {o.changeNote && (
+            <p className="mt-1 pl-6 text-sm text-muted-foreground">{o.changeNote}</p>
+          )}
+        </div>
+      )}
+
+      {o.notes && o !== exam && <LinkifiedText text={o.notes} className="text-sm text-pretty" />}
     </>
   )
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** One fact with its icon; the icons share a column, and wrapped text stays clear of it. */
+function Line({
+  icon: Icon,
+  label,
+  className,
+  children,
+}: {
+  icon: LucideIcon
+  /** Says what the value is where the icon can't be seen. */
+  label?: string
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </>
+    <p className={cn('flex gap-2 text-sm', className)}>
+      <Icon className="h-5 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0">
+        {label && <span className="sr-only">{label}: </span>}
+        {children}
+      </span>
+    </p>
   )
 }
