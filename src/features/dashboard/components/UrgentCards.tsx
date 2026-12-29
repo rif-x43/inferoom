@@ -1,7 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { actualStart, type Occurrence } from '@/features/calendar/model'
-import { cardPalette, SHAPE, STRIP, straightTiles } from '@/features/dashboard/cardArt'
 import { MORPH } from '@/features/dashboard/components/CardArtwork'
 import { formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
@@ -10,46 +9,16 @@ import { cn } from '@/lib/utils'
 const GAP = 12
 /** A card's border, top and bottom or left and right. */
 const BORDER = 2
-const SCALE = 40 / STRIP
-
-/** The class card's tiles, out of focus behind the whole card. */
-function Glow({ o }: { o: Occurrence }) {
-  const palette = cardPalette(o.course?.color ?? 'indigo')
-  return (
-    <span
-      className="absolute -top-10 left-0 opacity-20"
-      aria-hidden="true"
-      style={{ filter: 'blur(14px) saturate(1.4)' }}
-    >
-      {straightTiles(o.course?.code ?? o.title)
-        .shapes.filter((tile) => !tile.wide)
-        .map((tile, i) => (
-          <span
-            key={i}
-            className="absolute"
-            style={{
-              width: SHAPE * SCALE,
-              height: SHAPE * SCALE,
-              left: (tile.x - SHAPE / 2) * SCALE,
-              top: (tile.y - SHAPE / 2) * SCALE,
-              rotate: `${String(tile.turn)}deg`,
-              background: palette[tile.ink],
-              borderRadius: tile.round ? '50%' : '100% 0 0 0',
-            }}
-          />
-        ))}
-    </span>
-  )
-}
 
 /** Keeps the number with its word: 'Problem / set 3', never a lone '3'. */
 const keepNumber = (name: string) => name.replace(/ (\S{1,2})$/, '\u00a0$1')
 
-/** 'Due 11:59 PM' is always today; an exam says which of the two days it's on. */
+/** 'Due 5:00 PM', 'Due tomorrow, 5:00 PM', 'Today, 8:00 AM', 'Tomorrow, 8:00 AM'. */
 function whenOf(o: Occurrence, today: string) {
   const time = o.start === null ? null : formatTime(actualStart(o))
-  if (o.kind === 'deadline') return time ? `Due ${time}` : 'Due today'
-  const day = o.date === today ? 'Today' : 'Tomorrow'
+  const isToday = o.date === today
+  if (o.kind === 'deadline' && isToday) return time ? `Due ${time}` : 'Due today'
+  const day = o.kind === 'deadline' ? 'Due tomorrow' : isToday ? 'Today' : 'Tomorrow'
   return time ? `${day}, ${time}` : day
 }
 
@@ -64,18 +33,17 @@ function shareRow(room: number, a: number, b: number): [number, number] {
   return [width, room - width]
 }
 
-/** What a card says while it shares the row. */
+/** What a card says while it shares the row. A deadline tomorrow leaves its time for later. */
 function ShortText({ o, today, more }: { o: Occurrence; today: string; more: number }) {
+  const dueTomorrow = o.kind === 'deadline' && o.date !== today
   return (
     <>
-      <span className="block text-xs">{whenOf(o, today)}</span>
-      <span className="mt-2 flex justify-between gap-2 text-xs">
-        <span>{o.course?.code}</span>
-        {more > 0 && <span>+{more}</span>}
+      <span className="flex justify-between gap-1 text-xs whitespace-nowrap text-muted-foreground">
+        <span>{dueTomorrow ? 'Due tomorrow' : whenOf(o, today)}</span>
+        {more > 0 && <span className="text-faint">+{more}</span>}
       </span>
-      <span className="block text-xl leading-6 font-semibold tracking-tight text-pretty wrap-break-word">
-        {keepNumber(o.title)}
-      </span>
+      <span className="mt-2 block min-h-4 text-xs text-muted-foreground">{o.course?.code}</span>
+      <span className="block text-base text-pretty wrap-break-word">{keepNumber(o.title)}</span>
     </>
   )
 }
@@ -85,9 +53,9 @@ function FullText({ o, today }: { o: Occurrence; today: string }) {
   const byCourse = o.course !== null && o.kind === 'exam'
   return (
     <>
-      <span className="block text-xs">{whenOf(o, today)}</span>
-      <span className="mt-2 block min-h-4 text-xs">{o.course?.code}</span>
-      <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4 text-xl leading-6 font-semibold tracking-tight">
+      <span className="block text-xs text-muted-foreground">{whenOf(o, today)}</span>
+      <span className="mt-2 block min-h-4 text-xs text-muted-foreground">{o.course?.code}</span>
+      <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4 text-base">
         <span className="text-pretty wrap-break-word">
           {keepNumber((byCourse ? o.course?.title : null) ?? o.title)}
         </span>
@@ -100,7 +68,7 @@ function FullText({ o, today }: { o: Occurrence; today: string }) {
 type Sizes = { width: number; heights: Record<string, number>; widths: Record<string, number> }
 
 /**
- * What can't wait: deadlines today and exams today or tomorrow, as small cards sharing a row under
+ * What can't wait: deadlines and exams today or tomorrow, as small plain cards sharing a row under
  * the class card. Several of a kind share one card. Tapping it gives it the full width and lists
  * them; the other card moves below.
  */
@@ -202,7 +170,7 @@ export function UrgentCards({
         return (
           <section
             key={c.kind}
-            aria-label={c.kind === 'exam' ? 'Exams' : 'Due today'}
+            aria-label={c.kind === 'exam' ? 'Exams' : 'Deadlines'}
             className="absolute top-0 left-0"
             style={{
               width: at.w,
@@ -215,13 +183,12 @@ export function UrgentCards({
               className="relative overflow-hidden rounded-xl border bg-card transition-colors hover:border-border-strong"
               style={{ height: at.h, transition: move('height') }}
             >
-              <Glow o={c.first} />
               {pair && (
                 <>
                   <div
                     data-part={`${c.kind}-natural`}
                     aria-hidden="true"
-                    className="invisible absolute top-0 left-0 w-max px-4 whitespace-nowrap"
+                    className="invisible absolute top-0 left-0 w-max pr-3 pl-4 whitespace-nowrap"
                   >
                     <ShortText o={c.first} today={today} more={more} />
                   </div>
@@ -229,7 +196,7 @@ export function UrgentCards({
                     data-part={`${c.kind}-short`}
                     aria-hidden="true"
                     className={cn(
-                      'absolute top-0 left-0 px-4 py-3 transition-opacity duration-200',
+                      'absolute top-0 left-0 py-3 pr-3 pl-4 transition-opacity duration-200',
                       full && 'opacity-0',
                     )}
                     style={{ width: (shares[i] ?? width) - BORDER }}
@@ -275,26 +242,12 @@ export function UrgentCards({
               {more > 0 && (
                 <span
                   className={cn(
-                    'absolute top-9 right-4 grid text-xs transition-opacity duration-200',
-                    !full && 'opacity-0',
+                    'absolute top-3 right-4 text-xs text-faint transition-opacity duration-200',
+                    (!full || open) && 'opacity-0',
                   )}
                   aria-hidden="true"
                 >
-                  <span
-                    className={cn(
-                      'col-start-1 row-start-1 text-right transition-opacity duration-200',
-                      open && 'opacity-0',
-                    )}
-                  >
-                    +{more}
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      'col-start-1 row-start-1 size-4 justify-self-end transition-[opacity,rotate] duration-300',
-                      open ? 'rotate-180' : 'opacity-0',
-                    )}
-                    strokeWidth={1.75}
-                  />
+                  +{more}
                 </span>
               )}
               {/* The whole card while closed; opened, only the arrow, so the rows can be tapped. */}
@@ -313,9 +266,20 @@ export function UrgentCards({
                 }}
                 className={cn(
                   'absolute cursor-pointer rounded-xl',
-                  open ? 'top-5 right-0 size-12' : 'inset-0',
+                  open ? 'top-0 right-0 size-14' : 'inset-0',
                 )}
-              />
+              >
+                {more > 0 && (
+                  <ChevronDown
+                    className={cn(
+                      'absolute top-2 right-2 size-6 transition-[opacity,rotate] duration-300',
+                      open ? 'rotate-180' : 'opacity-0',
+                    )}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
             </div>
           </section>
         )
