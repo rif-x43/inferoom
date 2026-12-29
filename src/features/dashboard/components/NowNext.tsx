@@ -1,176 +1,209 @@
-import { BookOpen, CalendarClock, Clock, UserRound, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   actualStart,
-  changeLabel,
+  changeShortLabel,
   changeTone,
-  changeToneClass,
   type Occurrence,
 } from '@/features/calendar/model'
-import { courseColorClasses, teacherNames } from '@/features/routine/model'
-import { daysBetween, formatDayShort, formatDuration, formatTime } from '@/lib/time'
+import { cardPalette, STRIP, type CardPalette, type CardState } from '@/features/dashboard/cardArt'
+import { CardArtwork, MORPH } from '@/features/dashboard/components/CardArtwork'
+import {
+  daysBetween,
+  formatDayShort,
+  formatDuration,
+  formatTime,
+  WEEKDAY_LONG,
+  weekdayOf,
+} from '@/lib/time'
 import { cn } from '@/lib/utils'
 
-/** The class happening now (with progress) or the next one; otherwise a status and the next class on a later day. */
-export function NowNext({
-  current,
-  next,
-  nowMinutes,
-  fallback,
-  upcoming,
-  today,
-}: {
-  current: Occurrence | null
-  next: Occurrence | null
-  nowMinutes: number
-  fallback: string
-  /** The first class on a later day, shown under the status when today has none left. */
-  upcoming: Occurrence | undefined
-  today: string
-}) {
-  const o = current ?? next
-  if (!o) {
-    if (!upcoming) {
-      return (
-        <section className="rounded-lg border bg-card p-5">
-          <p className="text-xl font-semibold">{fallback}</p>
-        </section>
-      )
-    }
-    const days = daysBetween(today, upcoming.date)
-    return (
-      <section className="rounded-lg border bg-card p-5">
-        <div className="flex items-start justify-between gap-8">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">
-              <span className="text-accent">{fallback}</span>
-              <span className="text-muted-foreground"> · Next class</span>
-            </p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight text-pretty">
-              {upcoming.title}
-            </p>
-            <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-              {upcoming.course && (
-                <Detail icon={BookOpen} className="font-semibold text-foreground">
-                  {upcoming.course.code}
-                </Detail>
-              )}
-              <Detail icon={CalendarClock} className="tabular-nums">
-                {days === 1 ? 'Tomorrow' : formatDayShort(upcoming.date)},{' '}
-                {formatTime(actualStart(upcoming))}
-              </Detail>
-            </div>
-          </div>
-          {upcoming.room && (
-            <div className="shrink-0 text-right">
-              <p className="text-xs text-muted-foreground">Room</p>
-              <p className="text-3xl font-semibold tracking-tight tabular-nums">{upcoming.room}</p>
-            </div>
-          )}
-        </div>
-      </section>
-    )
-  }
+/** 'Tomorrow, 8:00 AM', 'Sunday, 8:00 AM', or 'Sun 10, 8:00 AM' from a week away. */
+function dayAndTime(o: Occurrence, today: string) {
+  const days = daysBetween(today, o.date)
+  const day =
+    days === 1 ? 'Tomorrow' : days < 7 ? WEEKDAY_LONG[weekdayOf(o.date)] : formatDayShort(o.date)
+  return `${String(day)}, ${formatTime(actualStart(o))}`
+}
 
-  const start = actualStart(o)
-  const end = o.end ?? start
-  const progress = current ? Math.min(1, (nowMinutes - start) / Math.max(1, end - start)) : 0
-  // The class on now takes its course's colour; the next one stays a plain card.
-  const tint = current && o.course ? courseColorClasses[o.course.color] : null
+/** A status colour pulled towards the text colour, so it reads over any artwork (4.5:1). */
+const onGlass = (token: string) => `color-mix(in oklab, var(${token}) 55%, var(--foreground))`
 
+/** Folds away smoothly when it isn't the one to read. */
+function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <section
-      className={cn('rounded-lg border p-5', tint ? tint.block : 'bg-card')}
-      aria-label={current ? 'Current class' : 'Next class'}
+    <span
+      className={cn(
+        'grid transition-[grid-template-rows,opacity] duration-500',
+        open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0',
+      )}
+      style={{ transitionTimingFunction: MORPH }}
+      aria-hidden={!open}
     >
-      <div className="flex items-start justify-between gap-8">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm font-semibold">
-            {tint && <span className={cn('size-dot rounded-full', tint.dot)} aria-hidden="true" />}
-            <span className={tint ? 'text-foreground' : 'text-accent'}>
-              {current
-                ? `Now · ${formatDuration(end - nowMinutes)} left`
-                : `Next · in ${formatDuration(start - nowMinutes)}`}
-            </span>
-          </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-pretty">{o.title}</p>
-          <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-            {o.course && (
-              <Detail icon={BookOpen} className="font-semibold text-foreground">
-                {o.course.code}
-              </Detail>
-            )}
-            <Detail icon={Clock} className="tabular-nums">
-              {formatTime(start)} – {formatTime(end)}
-            </Detail>
-            {o.teacher && (
-              <Detail icon={UserRound}>
-                {teacherNames(o.teacher).map((name) => (
-                  <span key={name} className="block">
-                    {name}
-                  </span>
-                ))}
-              </Detail>
-            )}
-          </div>
-          {o.change && (
-            <p className={cn('mt-2 text-sm font-semibold', changeToneClass[changeTone(o.change)])}>
-              {changeLabel(o.change)}
-            </p>
-          )}
-        </div>
-        {o.room && (
-          <div className="shrink-0 text-right">
-            <p className="text-xs text-muted-foreground">Room</p>
-            <p className="text-3xl font-semibold tracking-tight tabular-nums">{o.room}</p>
-          </div>
-        )}
-      </div>
-      {current && (
-        <div
-          className={cn(
-            'mt-5 h-1 overflow-hidden rounded-full',
-            tint ? 'bg-foreground/10' : 'bg-muted',
-          )}
-          role="progressbar"
-          aria-label="Class progress"
-          aria-valuenow={Math.round(progress * 100)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className={cn('h-full rounded-full', tint ? tint.rule : 'bg-accent')}
-            style={{ width: `${String(progress * 100)}%` }}
-          />
-        </div>
-      )}
-      {current && next && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          Then {next.course?.code ?? next.title} at {formatTime(actualStart(next))}
-          {next.room && ` in ${next.room}`}
-        </p>
-      )}
-    </section>
+      <span className="block overflow-hidden">
+        {/* Room for the tails of g and y, which reach below the last line. */}
+        <span className="block pb-1">{children}</span>
+      </span>
+    </span>
   )
 }
 
-/** One line of the card's details, icon first. The icon box is one text line tall, so a
- * list of teachers keeps the icon on the first name. */
-function Detail({
-  icon: Icon,
-  className,
-  children,
-}: {
-  icon: LucideIcon
-  className?: string
-  children: ReactNode
-}) {
+/** The line between artwork and glass: a hairline, or during class how much of it is over. */
+function TimeBar({ palette, progress }: { palette: CardPalette; progress: number | null }) {
+  const track = `color-mix(in srgb, ${palette.bar} 25%, transparent)`
   return (
-    <p className={cn('flex gap-2', className)}>
-      <span className="flex h-5 shrink-0 items-center">
-        <Icon className="size-4" aria-hidden="true" />
+    <span className="absolute inset-x-4 top-0 block" aria-hidden="true">
+      <span
+        className="absolute inset-x-0 top-0 h-px transition-opacity duration-300"
+        style={{ opacity: progress === null ? 1 : 0, background: track }}
+      />
+      <span
+        className="absolute inset-x-0 top-0 overflow-hidden transition-opacity duration-300"
+        style={{ height: 3, opacity: progress === null ? 0 : 1, background: track }}
+      >
+        <span
+          className="block h-full rounded-r-full motion-reduce:transition-none!"
+          style={{
+            background: palette.bar,
+            transform: `translateX(${String(((progress ?? 0) - 1) * 100)}%)`,
+            transition: `transform 900ms ${MORPH} ${progress === null ? '0ms' : '200ms'}`,
+          }}
+        />
       </span>
-      <span className="min-w-0">{children}</span>
-    </p>
+    </span>
+  )
+}
+
+/**
+ * The dashboard's class card: the class on now, else the next one today. With none left it says
+ * so, and when the next one is. Tapping it opens the rest (time, teachers).
+ *
+ * Spacing: 8 px inside a group (code and name), 16 px between groups and around the card, as the
+ * eye sees it. The classes are smaller because every line brings some space of its own.
+ */
+export function NowNext({
+  current,
+  next,
+  upcoming,
+  exam,
+  nowMinutes,
+  today,
+  rest,
+  onOpen,
+}: {
+  current: Occurrence | null
+  next: Occurrence | null
+  /** The first class on a later day, for when today has none left. */
+  upcoming: Occurrence | undefined
+  /** A CT or quiz held in the class shown. */
+  exam: Occurrence | undefined
+  nowMinutes: number
+  today: string
+  /** What to say when today has no class left, and whether it had any. */
+  rest: { title: string; hadClasses: boolean }
+  onOpen: (occurrence: Occurrence) => void
+}) {
+  const shown = current ?? next
+  // The last class stays readable while it folds away.
+  const [last, setLast] = useState(shown)
+  if (shown && shown !== last) setLast(shown)
+  const o = shown ?? upcoming
+  const state: CardState = current ? 'on' : next ? 'idle' : rest.hadClasses ? 'done' : 'free'
+  const palette = cardPalette(o?.course?.color ?? 'indigo')
+  const start = o ? actualStart(o) : 0
+  const end = o?.end ?? start
+  const progress = current ? Math.min(1, (nowMinutes - start) / Math.max(1, end - start)) : null
+  const late = state === 'idle' && o?.change?.kind === 'late'
+  const wait = formatDuration(start - nowMinutes)
+  // Late is already the status; anything else that changed gets a tag.
+  const tag =
+    o?.change && o.change.kind !== 'late'
+      ? {
+          text: o.change.kind === 'room' ? 'New room' : changeShortLabel(o.change),
+          color: onGlass(
+            changeTone(o.change) === 'changed' ? '--status-changed-text' : '--muted-foreground',
+          ),
+        }
+      : null
+
+  const content = (
+    <>
+      <CardArtwork code={o?.course?.code ?? o?.title ?? ''} palette={palette} state={state} />
+      <span
+        className="relative -mx-4 -mb-4 block px-8 pt-3 pb-6 backdrop-blur-lg backdrop-saturate-150"
+        style={{ background: 'color-mix(in oklab, var(--card) 62%, transparent)' }}
+      >
+        <TimeBar palette={palette} progress={progress} />
+        <Fold open={shown !== null}>
+          <span className="flex gap-4 text-xs">
+            <span>
+              {current && <span className="font-semibold">Now, </span>}
+              {late && (
+                <span className="font-semibold" style={{ color: onGlass('--status-changed-text') }}>
+                  Late,{' '}
+                </span>
+              )}
+              {current
+                ? `${formatDuration(end - nowMinutes)} left`
+                : late
+                  ? `in ${wait}`
+                  : `In ${wait}`}
+            </span>
+            {(exam ?? tag) && (
+              <span className="ml-auto flex gap-2 text-right font-semibold">
+                {tag && <span style={{ color: tag.color }}>{tag.text}</span>}
+                {exam && <span style={{ color: onGlass('--status-exam') }}>{exam.title}</span>}
+              </span>
+            )}
+          </span>
+          {(shown ?? last)?.course && (
+            <span className="mt-2 block text-xs">{(shown ?? last)?.course?.code}</span>
+          )}
+          <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4">
+            <span className="text-xl leading-6 font-semibold tracking-tight text-pretty wrap-break-word">
+              {(shown ?? last)?.title}
+            </span>
+            {o?.room && (
+              <span
+                className={cn(
+                  'font-semibold tracking-tight whitespace-nowrap',
+                  // A room number stands out; a long name like 'Auditorium' leaves the title space.
+                  o.room.length > 6 ? 'text-xl leading-6' : 'text-3xl leading-4',
+                )}
+              >
+                {o.room}
+              </span>
+            )}
+          </span>
+        </Fold>
+        <Fold open={shown === null}>
+          <span className="block text-xl leading-6 font-semibold tracking-tight">{rest.title}</span>
+          {upcoming && <span className="mt-1 block text-xs">{dayAndTime(upcoming, today)}</span>}
+        </Fold>
+      </span>
+    </>
+  )
+
+  const frame =
+    '@container relative block w-full overflow-hidden rounded-xl border bg-card text-left'
+  return (
+    <section aria-label={current ? 'Current class' : 'Next class'}>
+      {o ? (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            onOpen(o)
+          }}
+          className={cn(frame, 'cursor-pointer transition-colors hover:border-border-strong')}
+          style={{ paddingTop: STRIP }}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className={frame} style={{ paddingTop: STRIP }}>
+          {content}
+        </div>
+      )}
+    </section>
   )
 }

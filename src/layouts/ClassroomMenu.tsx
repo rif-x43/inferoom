@@ -5,8 +5,7 @@ import { ClassroomAvatar } from '@/components/ClassroomAvatar'
 import { SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { LeaveClassroomButton } from '@/features/classrooms/components/LeaveClassroomButton'
-import { useMySections } from '@/features/classrooms/hooks/useClassrooms'
-import { sectionLabel } from '@/features/routine/model'
+import { SectionPicker } from '@/features/routine/components/SectionPicker'
 import { canModerate, isAdmin, roleLabel } from '@/lib/roles'
 
 type MenuProps = {
@@ -18,17 +17,11 @@ type MenuProps = {
 
 /**
  * Phones: the sheet behind the classroom name in the top bar. It holds what the desktop
- * sidebar's More page holds (info, members, settings, leave), then the classroom switcher.
+ * sidebar's More page holds (info, members, settings, leave), your section, then the
+ * classroom switcher.
  */
 export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
-  const sections = useMySections()
-  const section = sections.data?.[classroom.id]
   const members = `${classroom.member_count} ${classroom.member_count === 1 ? 'member' : 'members'}`
-  const meta = [
-    roleLabel[classroom.role],
-    section === null ? 'No section picked' : section && sectionLabel(section),
-    members,
-  ].filter(Boolean)
 
   return (
     <div className="space-y-6">
@@ -36,12 +29,14 @@ export function ClassroomMenu({ classroom, onNavigate, children }: MenuProps) {
         <ClassroomAvatar classroom={classroom} className="size-11" />
         <div className="min-w-0 flex-1 space-y-1">
           <SheetTitle className="text-xl text-pretty">{classroom.name}</SheetTitle>
-          <SheetDescription>{meta.join(' · ')}</SheetDescription>
+          <SheetDescription>{`${roleLabel[classroom.role]} · ${members}`}</SheetDescription>
         </div>
       </SheetHeader>
       {classroom.description && (
         <p className="text-sm text-pretty text-muted-foreground">{classroom.description}</p>
       )}
+
+      <SectionPicker classroomId={classroom.id} />
 
       <nav className="divide-y rounded-2xl border" aria-label="Classroom options">
         <MenuLink to={`/c/${classroom.id}/members`} icon={Users} onClick={onNavigate}>

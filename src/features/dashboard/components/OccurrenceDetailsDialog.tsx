@@ -121,7 +121,7 @@ function Details({ occurrence: o, exam }: OccurrenceDetails) {
               !notes && 'text-muted-foreground',
             )}
           >
-            {notes ?? 'Nothing added yet. Your CR can add the syllabus or topics.'}
+            {notes ?? 'No details yet'}
           </p>
         </section>
       )}
