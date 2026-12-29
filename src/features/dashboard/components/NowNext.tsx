@@ -134,7 +134,7 @@ export function NowNext({
       >
         <TimeBar palette={palette} progress={progress} />
         <Fold open={shown !== null}>
-          <span className="flex gap-4 text-xs">
+          <span className="flex gap-4 text-sm">
             <span>
               {current && <span className="font-semibold">Now, </span>}
               {late && (
@@ -156,10 +156,10 @@ export function NowNext({
             )}
           </span>
           {(shown ?? last)?.course && (
-            <span className="mt-2 block text-xs">{(shown ?? last)?.course?.code}</span>
+            <span className="mt-2 block text-sm">{(shown ?? last)?.course?.code}</span>
           )}
           <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4">
-            <span className="text-xl leading-6 font-semibold tracking-tight text-pretty wrap-break-word">
+            <span className="text-2xl leading-7 font-semibold tracking-tight text-pretty wrap-break-word">
               {(shown ?? last)?.title}
             </span>
             {o?.room && (

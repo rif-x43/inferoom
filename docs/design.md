@@ -218,7 +218,7 @@ Every interactive control has hover, pressed, focus-visible, disabled and (where
 
 ## Class card
 
-The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 40 px strip of artwork over a frosted pane. It's the one place where the logo is recoloured and cropped, and where a course's hue is a fill. Each course has its own shades and pattern, set by its colour and code.
+The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 52 px strip of artwork over a frosted pane. It's the one place where the logo is recoloured and cropped, and where a course's hue is a fill. Each course has its own shades and pattern, set by its colour and code.
 
 - **Before class:** the logo rests half outside the right edge, its dot above the glass.
 - **In class:** it rolls onto a tile and giant shapes cut from its curves fan out: straight in dark mode, tilted 30 degrees in light mode, so no edge meets the glass. The line above the glass fills as the class goes on.

@@ -54,7 +54,7 @@ function pickerFor(code: string) {
 }
 
 /** Height of the open strip above the glass, in px. */
-export const STRIP = 40
+export const STRIP = 52
 /** Size of a circle, or of a quarter circle, in px. */
 export const SHAPE = 112
 /** Shapes past this line only show on wider screens, so phones never move them. */

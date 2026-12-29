@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils'
 export const MORPH = 'cubic-bezier(0.32, 0.72, 0, 1)'
 
 const LOGO = 126
-const LOGO_IN_TILE = 34
+const LOGO_IN_TILE = STRIP * 0.85
 /** Where the logo rests: centred on the card's right edge, which cuts it in half. */
-const REST = 'translate(100cqw, 44px)'
+const REST = `translate(100cqw, ${String(STRIP + 4)}px)`
 
 /** Pieces are placed by their centre and moved only with transform and opacity. */
 const centred = (size: number): CSSProperties => ({
