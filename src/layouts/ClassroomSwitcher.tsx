@@ -8,6 +8,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { CreateClassroomDialog } from '@/features/classrooms/components/CreateClassroomDialog'
 import { JoinByCodeDialog } from '@/features/invites/components/JoinByCodeDialog'
+import { SectionPicker } from '@/features/routine/components/SectionPicker'
 import { ClassroomMenu } from '@/layouts/ClassroomMenu'
 import { railCell, railLabel, railRow } from '@/layouts/rail'
 import { roleLabel } from '@/lib/roles'
@@ -23,7 +24,8 @@ type SwitcherProps = {
 
 /**
  * Picks a classroom; on a classroom page it keeps you on the same page. On phones it is
- * part of the classroom menu, which also holds members, settings and leave.
+ * part of the classroom menu, which also holds members, settings and leave. Both hold the
+ * section picker.
  */
 export function ClassroomSwitcher({ classrooms, current, mode, rail = false }: SwitcherProps) {
   const [open, setOpen] = useState(false)
@@ -119,7 +121,12 @@ export function ClassroomSwitcher({ classrooms, current, mode, rail = false }: S
             </span>
           </button>
         </PopoverTrigger>
-        <PopoverContent side={rail ? 'right' : 'bottom'} align="start" className="w-72 p-2">
+        <PopoverContent
+          side={rail ? 'right' : 'bottom'}
+          align="start"
+          className="w-72 space-y-3 p-2 has-[section]:pt-3"
+        >
+          <SectionPicker classroomId={current.id} />
           {list}
         </PopoverContent>
       </Popover>
