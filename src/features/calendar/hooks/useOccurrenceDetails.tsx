@@ -9,6 +9,7 @@ import {
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { SlotDialog, type SlotDraft } from '@/features/routine/components/SlotDialog'
+import { withExamTeacher } from '@/features/routine/model'
 
 type Opened<T> = { open: boolean; value: T | null }
 const closed = { open: false, value: null }
@@ -34,7 +35,7 @@ export function useOccurrenceDetails({
   const [event, setEvent] = useState<Opened<Occurrence>>(closed)
 
   const show = (occurrence: Occurrence, exam?: Occurrence) => {
-    setDetails({ open: true, value: { occurrence, exam } })
+    setDetails({ open: true, value: { occurrence: withExamTeacher(occurrence, schedule), exam } })
   }
   const editSlot = (draft: SlotDraft) => {
     setSlot({ open: true, value: draft })

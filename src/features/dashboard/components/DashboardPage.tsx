@@ -30,6 +30,7 @@ import type { Schedule } from '@/features/routine/api/schedule'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
+import { withExamTeacher } from '@/features/routine/model'
 import { errorMessage } from '@/lib/errors'
 import { canModerate } from '@/lib/roles'
 import { addDays, daysBetween, formatDayLong, formatDayShort, formatTime } from '@/lib/time'
@@ -203,7 +204,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
     void navigate(`${base}/routine?view=day&date=${o.date}`)
   }
   const openDetails = (occurrence: Occurrence, exam?: Occurrence) => {
-    setDetails({ occurrence, exam })
+    setDetails({ occurrence: withExamTeacher(occurrence, schedule), exam })
     setDetailsOpen(true)
   }
 

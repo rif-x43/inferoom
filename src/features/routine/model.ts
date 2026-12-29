@@ -1,6 +1,6 @@
 import { Constants, type Enums } from '@/lib/database.types'
 import type { Occurrence } from '@/features/calendar/model'
-import type { ScheduleSection, ScheduleSlot } from '@/features/routine/api/schedule'
+import type { Schedule, ScheduleSection, ScheduleSlot } from '@/features/routine/api/schedule'
 import { addDays, startOfWeek, toMinutes } from '@/lib/time'
 
 export type CourseColor = Enums<'course_color'>
@@ -292,4 +292,38 @@ export function teacherNames(teacher: string) {
     .split(',')
     .map((name) => name.trim())
     .filter(Boolean)
+}
+
+/**
+ * Who teaches a course to a section on a date, from its routine classes: a class can name its own
+ * teacher in place of the course's usual one. Without a section, everyone who teaches it.
+ */
+export function courseTeachers(
+  schedule: Pick<Schedule, 'courses' | 'sections' | 'routine_slots'>,
+  courseId: string,
+  sectionId: string | null,
+  date: string,
+) {
+  const usual = schedule.courses.find((c) => c.id === courseId)?.teacher ?? null
+  const parentOf = (id: string | null) => schedule.sections.find((s) => s.id === id)?.parent_id
+  const names = schedule.routine_slots
+    .filter(
+      (s) =>
+        s.course_id === courseId &&
+        s.effective_from <= date &&
+        date <= s.effective_to &&
+        (sectionId === null ||
+          s.section_id === null ||
+          s.section_id === sectionId ||
+          s.section_id === parentOf(sectionId) ||
+          parentOf(s.section_id) === sectionId),
+    )
+    .flatMap((s) => teacherNames(s.teacher ?? usual ?? ''))
+  return [...new Set(names)].join(', ') || usual
+}
+
+/** An exam only knows its course's usual teacher; its section's own classes know better. */
+export function withExamTeacher(o: Occurrence, schedule: Schedule): Occurrence {
+  if (o.kind !== 'exam' || !o.course) return o
+  return { ...o, teacher: courseTeachers(schedule, o.course.id, o.sectionId, o.date) }
 }
