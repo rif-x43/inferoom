@@ -16,7 +16,7 @@ export function SectionPicker({ classroomId }: { classroomId: string }) {
   const mySection = useMySection(classroomId)
   const pick = useSetMySection(classroomId)
 
-  if (schedule.isError || mySection.isError) return null
+  if (schedule.isLoadingError || mySection.isLoadingError) return null
   const loading = schedule.isPending || mySection.isPending
   const choices = loading ? [] : leafSections(schedule.data.sections)
   if (!loading && choices.length === 0) return null

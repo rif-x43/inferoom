@@ -78,7 +78,7 @@ export function ClassroomsPage() {
       <PageHeader title="Classrooms" actions={hasAny && <ClassroomActions />} />
       {classrooms.isPending ? (
         <ListSkeleton />
-      ) : classrooms.isError ? (
+      ) : classrooms.isLoadingError ? (
         <ErrorState
           message={errorMessage(classrooms.error)}
           onRetry={() => void classrooms.refetch()}

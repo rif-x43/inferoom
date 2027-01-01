@@ -77,7 +77,7 @@ export function MembersList({ classroomId, canManage }: MembersListProps) {
     )
   }
 
-  if (members.isError) {
+  if (members.isLoadingError) {
     return (
       <ErrorState
         title="Couldn't load members"

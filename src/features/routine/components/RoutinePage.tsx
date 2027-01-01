@@ -31,7 +31,7 @@ export function RoutinePage() {
             <Skeleton className="h-[28rem] rounded-2xl" />
           </div>
         </>
-      ) : schedule.isError || mySection.isError ? (
+      ) : schedule.isLoadingError || mySection.isLoadingError ? (
         <>
           <PageHeader title="Routine" />
           <ErrorState
