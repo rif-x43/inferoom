@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useMatch } from 'react-router'
 import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
+import { useSaveForOffline } from '@/features/offline/hooks/useSaveForOffline'
 import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
 import { ShortcutsDialog } from '@/layouts/ShortcutsDialog'
@@ -28,6 +29,8 @@ export function AppShell() {
   const current = classrooms?.find((c) => c.id === routeClassroomId)
   // The palette still offers the last classroom's pages from the classroom list.
   const recent = current ?? classrooms?.find((c) => c.id === lastClassroomId())
+
+  useSaveForOffline(classrooms, recent?.id)
 
   useEffect(() => {
     if (current) rememberClassroom(current.id)

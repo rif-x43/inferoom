@@ -46,7 +46,7 @@ export function InvitePanel({ classroomId }: { classroomId: string }) {
   const invite = useActiveInvite(classroomId)
 
   if (invite.isPending) return <Skeleton className="h-44 rounded-2xl" />
-  if (invite.isError) {
+  if (invite.isLoadingError) {
     return (
       <ErrorState
         title="Couldn't load the invite"

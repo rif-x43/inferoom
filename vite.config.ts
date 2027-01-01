@@ -82,6 +82,8 @@ export default defineConfig(({ mode }) => {
           dontCacheBustURLsMatching: /(?!)/,
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
+          // The very first visit works offline too, without a reload. Updates still wait to be asked.
+          clientsClaim: true,
           runtimeCaching: [
             {
               urlPattern: ({ request }) => request.destination === 'font',

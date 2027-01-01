@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useUser } from '@/features/auth/hooks/useAuth'
 import {
   fetchProfile,
@@ -21,13 +21,15 @@ export function useMyProfile() {
   })
 }
 
-export function useStudentId(userId: string, enabled = true) {
-  return useQuery({
+export const studentIdQuery = (userId: string) =>
+  queryOptions({
     queryKey: queryKeys.studentId(userId),
     queryFn: () => fetchStudentId(userId),
-    enabled,
     staleTime: 10 * 60_000,
   })
+
+export function useStudentId(userId: string, enabled = true) {
+  return useQuery({ ...studentIdQuery(userId), enabled })
 }
 
 /** Profile edits refetch my profile, member lists (names, bios) and avatar URLs. */

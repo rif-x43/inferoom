@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useUser } from '@/features/auth/hooks/useAuth'
 import {
   createCourse,
@@ -22,19 +22,25 @@ import {
 } from '@/features/routine/api/schedule'
 import { queryKeys } from '@/lib/queryKeys'
 
-export function useSchedule(classroomId: string) {
-  return useQuery({
+export const scheduleQuery = (classroomId: string) =>
+  queryOptions({
     queryKey: queryKeys.classrooms.schedule(classroomId),
     queryFn: () => fetchSchedule(classroomId),
   })
+
+export const mySectionQuery = (classroomId: string, userId: string) =>
+  queryOptions({
+    queryKey: queryKeys.classrooms.mySection(classroomId),
+    queryFn: () => fetchMySection(classroomId, userId),
+  })
+
+export function useSchedule(classroomId: string) {
+  return useQuery(scheduleQuery(classroomId))
 }
 
 export function useMySection(classroomId: string) {
   const user = useUser()
-  return useQuery({
-    queryKey: queryKeys.classrooms.mySection(classroomId),
-    queryFn: () => fetchMySection(classroomId, user.id),
-  })
+  return useQuery(mySectionQuery(classroomId, user.id))
 }
 
 export function useSetMySection(classroomId: string) {

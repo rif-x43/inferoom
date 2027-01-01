@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchActiveInvite,
   inviteMembership,
@@ -10,11 +10,14 @@ import {
 } from '@/features/invites/api/invites'
 import { queryKeys } from '@/lib/queryKeys'
 
-export function useActiveInvite(classroomId: string) {
-  return useQuery({
+export const activeInviteQuery = (classroomId: string) =>
+  queryOptions({
     queryKey: queryKeys.classrooms.invite(classroomId),
     queryFn: () => fetchActiveInvite(classroomId),
   })
+
+export function useActiveInvite(classroomId: string) {
+  return useQuery(activeInviteQuery(classroomId))
 }
 
 export function useRegenerateInvite(classroomId: string) {
