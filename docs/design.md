@@ -219,7 +219,7 @@ Every interactive control has hover, pressed, focus-visible, disabled and (where
 
 ## Class card
 
-The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 52 px strip of artwork over a frosted pane. It's the one place where the logo is recoloured and cropped, and where a course's hue is a fill. Each course has its own shades and pattern, set by its colour and code.
+The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 52 px strip of artwork over a frosted pane. Together with the small cards under it, it's the one place where the logo is recoloured and cropped, and where a course's hue is a fill. Each course has its own shades and pattern, set by its colour and code.
 
 - **Before class:** the logo rests half outside the right edge, its dot above the glass.
 - **In class:** it rolls onto a tile and giant shapes cut from its curves fan out: straight in dark mode, tilted 30 degrees in light mode, so no edge meets the glass. The line above the glass fills as the class goes on.
@@ -233,7 +233,7 @@ The first thing on the dashboard (`NowNext`, `CardArtwork`, `cardArt.ts`): a 52 
 
 Under the class card, each thing appears once (`sections.ts` sorts them, `DashboardOverview` lays them out):
 
-- **Small cards** (`UrgentCards`), only for what can't wait: deadlines and exams today or tomorrow. Plain, with no artwork, colour or bold, so the class card stays the loudest thing. Two kinds share a row, each as wide as its text needs. Several of a kind share a card with a faint "+1" in the corner; tapping it takes the full width and lists them, with an arrow in that corner to close it.
+- **Small cards** (`UrgentCards`), only for what can't wait: deadlines and exams today or tomorrow. No icons, bold or sharp artwork, so the class card stays the loudest thing: only a hint of the logo, close up and in the class card's colour, behind the same glass (`LogoGlass`). Each exam or deadline keeps its own placement. Two kinds share a row, each as wide as its text needs. Several of a kind share a card with a faint "+1" in the corner; tapping it takes the full width and lists them, with an arrow in that corner to close it.
 - **Later today**, or **Tomorrow** once today's classes are over. Cancelled classes stay, struck through and not counted.
 - **Upcoming**: exams, deadlines and changed classes in the next 7 days. If there are none, the next exam within about two months.
 - **Lists** (`FoldingList`, `DashboardRow`) have a quiet heading, a count and a line out to the arrow. They start open; folded, the first row stays, and the device remembers it. No cards, icons, bold or row dividers. Exams go by their course, with the exam's name on the right.

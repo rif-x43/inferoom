@@ -147,3 +147,22 @@ const closeUps = [
 export function closeUpFor(code: string) {
   return closeUps[pickerFor(code).pick(closeUps.length)] ?? closeUps[0]
 }
+
+/**
+ * Where the small cards show the logo: big, turned any way, and with a stretch of its ring always
+ * crossing the card, right of the middle. An exam or deadline keeps its own. x and y are its centre.
+ */
+export function logoHintFor(seed: string) {
+  const { random } = pickerFor(seed)
+  const size = 190 + random() * 130
+  const ring = size * 0.4
+  const angle = random() * 2 * Math.PI
+  const across = 50 + random() * 38
+  const down = 22 + random() * 46
+  return {
+    size,
+    x: `calc(${String(across)}% + ${String(ring * Math.cos(angle))}px)`,
+    y: down + ring * Math.sin(angle),
+    turn: random() * 360,
+  }
+}
