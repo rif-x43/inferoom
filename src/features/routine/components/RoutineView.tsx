@@ -176,7 +176,7 @@ export function RoutineView({
           <Skeleton className="h-control w-full max-w-md rounded-full" />
           <Skeleton className="h-96 rounded-lg" />
         </div>
-      ) : week.isError ? (
+      ) : week.isLoadingError ? (
         <ErrorState
           message={errorMessage(week.error)}
           onRetry={() => {

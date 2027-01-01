@@ -18,7 +18,7 @@ export function ClassroomLayout() {
           <Skeleton className="h-64 rounded-2xl" />
         </div>
       )}
-      {classroom.isError && (
+      {classroom.isLoadingError && (
         <ErrorState
           message={errorMessage(classroom.error)}
           onRetry={() => void classroom.refetch()}

@@ -38,7 +38,7 @@ export function DashboardPage() {
       </div>
     )
   }
-  if (schedule.isError || mySection.isError) {
+  if (schedule.isLoadingError || mySection.isLoadingError) {
     return (
       <div className="space-y-8">
         <PageHeader title={classroom.name} />
@@ -72,7 +72,9 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const [details, setDetails] = useState<OccurrenceDetails | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const now = useZonedNow(schedule.timezone)
-  const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine')
+  const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine', {
+    openWithSaved: true,
+  })
   const all = range.data ?? []
   const plan = planDashboard(all, now)
   const nearExam = nextExam(all, now.date)
@@ -129,7 +131,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
       </div>
     )
   }
-  if (range.isError) {
+  if (range.isLoadingError) {
     return (
       <div className="space-y-8">
         {header}

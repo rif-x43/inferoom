@@ -57,7 +57,7 @@ export function CalendarPage() {
       </div>
     )
   }
-  if (schedule.isError || mySection.isError) {
+  if (schedule.isLoadingError || mySection.isLoadingError) {
     return (
       <div className="space-y-6">
         <PageHeader title="Calendar" />
@@ -248,7 +248,7 @@ function CalendarScreen({
         </div>
       </div>
 
-      {range.isError ? (
+      {range.isLoadingError ? (
         <ErrorState
           message={errorMessage(range.error)}
           onRetry={() => {

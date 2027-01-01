@@ -43,7 +43,7 @@ export function CoursesSectionsPage() {
           <Skeleton className="h-20 rounded-2xl" />
           <Skeleton className="h-64 rounded-lg" />
         </div>
-      ) : schedule.isError ? (
+      ) : schedule.isLoadingError ? (
         <ErrorState
           message={errorMessage(schedule.error)}
           onRetry={() => {
