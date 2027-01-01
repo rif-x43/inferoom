@@ -325,7 +325,6 @@ function Block({
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
-  const dot = past ? 'bg-current' : 'tone-dot'
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
@@ -386,12 +385,14 @@ function Block({
         </span>
       )}
       {(isExam || o.change) && !struck && (
-        <span className="absolute top-2 right-2 size-dot" aria-hidden="true">
-          <span className={cn('absolute inset-0 rounded-full', dot)} />
-          {busy && !past && (
-            <span className={cn('absolute inset-0 animate-breathe rounded-full opacity-25', dot)} />
-          )}
-        </span>
+        // An SVG circle stays round where the browser would round a box to whole pixels.
+        <svg
+          viewBox="0 0 8 8"
+          className={cn('absolute top-1 right-1 size-2', busy && !past && 'animate-breathe')}
+          aria-hidden="true"
+        >
+          <circle cx="4" cy="4" r="3" className={past ? 'fill-current' : 'tone-dot'} />
+        </svg>
       )}
       <span className="sr-only">
         {o.course && label !== code ? `, ${code}` : ''}
