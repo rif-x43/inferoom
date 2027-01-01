@@ -1,8 +1,9 @@
-import { Search } from 'lucide-react'
+import { Search, WifiOff } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
+import { useOffline } from '@/hooks/useOffline'
 import { ClassroomSwitcher } from '@/layouts/ClassroomSwitcher'
 import { UserMenu } from '@/layouts/UserMenu'
 
@@ -15,6 +16,7 @@ type TopBarProps = {
 }
 
 export function MobileTopBar({ classrooms, current, inClassroom, onOpenPalette }: TopBarProps) {
+  const offline = useOffline()
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 pt-safe backdrop-blur-md md:hidden">
       <div className="flex h-14 items-center gap-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]">
@@ -35,6 +37,11 @@ export function MobileTopBar({ classrooms, current, inClassroom, onOpenPalette }
             <ClassroomSwitcher classrooms={classrooms} current={current} mode="phone" />
           )}
         </div>
+        {offline && (
+          <span role="img" aria-label="Offline" className="grid size-control place-items-center">
+            <WifiOff className="size-4" />
+          </span>
+        )}
         <Button variant="ghost" size="icon" aria-label="Search and jump" onClick={onOpenPalette}>
           <Search />
         </Button>
