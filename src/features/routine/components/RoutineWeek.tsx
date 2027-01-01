@@ -387,10 +387,14 @@ function Block({
           width={FOLD}
           height={FOLD}
           viewBox="0 0 14 14"
-          className={cn('absolute top-0 right-0', past ? 'fill-current opacity-60' : 'tone-fold')}
+          className={cn(
+            'absolute top-0 right-0 overflow-visible',
+            past ? 'fill-current opacity-60' : 'tone-fold',
+          )}
           aria-hidden="true"
         >
-          <path d="M0 0V9Q0 14 5 14H14Z" />
+          {/* Fills the corner past the cut, so no sliver of the block shows along the fold. */}
+          <path d="M0 -2V9Q0 14 5 14H16V-2Z" />
         </svg>
       )}
       <span className="sr-only">
