@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { DayHeading } from '@/components/DayHeading'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
