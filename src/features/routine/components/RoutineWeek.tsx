@@ -2,8 +2,6 @@ import type { CSSProperties, MouseEvent } from 'react'
 import {
   attachExamsToClasses,
   changeLabel,
-  changeTone,
-  changeToneClass,
   isStruck,
   placeInLanes,
   type Occurrence,
@@ -46,6 +44,11 @@ function axisOf(timed: Occurrence[], period: number, anchor: number) {
   const last = anchor + Math.ceil((end - anchor) / period) * period
   return { first, last: Math.max(last, first + period) }
 }
+
+/** Something beyond a class as usual: an exam, a deadline, an event or a change. */
+const isSpecial = (o: Occurrence) =>
+  o.kind !== 'holiday' &&
+  (o.kind !== 'class' || (o.change !== null && o.change.kind !== 'cancelled'))
 
 /**
  * '8:00' over 'AM' on the first line and where the half of the day changes; bare times
@@ -159,6 +162,7 @@ export function RoutineWeek({
         {days.map(({ date, onDate, placed, copies, examFor }) => {
           const isToday = date === today.date
           const holiday = onDate.find((o) => o.kind === 'holiday')
+          const busy = onDate.filter(isSpecial).length > 1
           return (
             <div
               key={date}
@@ -184,6 +188,7 @@ export function RoutineWeek({
                     key={item.key}
                     tone={copy.tone}
                     past={date < today.date}
+                    busy={busy}
                     o={copy.o}
                     exam={examFor.get(copy.o.key)}
                     style={{
@@ -219,14 +224,15 @@ export function RoutineWeek({
 /**
  * A class in the grid: its course number ('2201'), in its group's colour and its course's
  * shade. Days already over sit back in a dark tint; when three or more groups show, the
- * block names its group too. Room, teacher and any change open in the class dialog; the
- * block marks a change with a dot and an exam with an outline.
+ * block names its group too. Room, teacher and any change open in the class dialog; a
+ * corner dot says there is an exam or a change.
  */
 function Block({
   o,
   exam,
   tone,
   past,
+  busy,
   style,
   narrow,
   named,
@@ -238,6 +244,8 @@ function Block({
   tone: Tone
   /** On a day that is already over. */
   past: boolean
+  /** The day has more than one exam, deadline, event or change: the dot breathes. */
+  busy: boolean
   style: CSSProperties
   /** Shares its time with parallel classes: the number runs down the block instead. */
   narrow: boolean
@@ -247,7 +255,7 @@ function Block({
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
-  const change = o.change ? changeTone(o.change) : null
+  const dot = past ? 'bg-current' : 'tone-dot'
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
@@ -273,7 +281,6 @@ function Block({
         // Vertical text reads bottom to top: stack the name under the number that way.
         narrow && 'flex-col-reverse',
         toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
-        isExam && 'ring-2 ring-status-exam ring-inset',
         struck && 'line-through opacity-40',
       )}
       style={style}
@@ -305,14 +312,13 @@ function Block({
           {tone.label}
         </span>
       )}
-      {change && !struck && (
-        <span
-          className={cn(
-            'absolute top-1 right-1 size-dot rounded-full bg-current',
-            changeToneClass[change],
+      {(isExam || o.change) && !struck && (
+        <span className="absolute top-2 right-2 size-dot" aria-hidden="true">
+          <span className={cn('absolute inset-0 rounded-full', dot)} />
+          {busy && !past && (
+            <span className={cn('absolute inset-0 animate-breathe rounded-full opacity-25', dot)} />
           )}
-          aria-hidden="true"
-        />
+        </span>
       )}
       <span className="sr-only">
         {o.course && label !== code ? `, ${code}` : ''}

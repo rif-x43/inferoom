@@ -2,19 +2,25 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
-import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { Schedule } from '@/features/routine/api/schedule'
-import { RoutineView, type RoutineViewMode } from '@/features/routine/components/RoutineView'
-import { SectionBadge } from '@/features/routine/components/SectionBadge'
-import { SectionFilterMenu } from '@/features/routine/components/SectionFilterMenu'
-import { routineTones, visibleSections } from '@/features/routine/model'
+import { GroupPicker } from '@/features/routine/components/GroupPicker'
+import { RoutineView } from '@/features/routine/components/RoutineView'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
 import { useMySection, useSchedule } from '@/features/routine/hooks/useSchedule'
 import { useSectionPrompt } from '@/features/routine/hooks/useSectionPrompt'
+import { routineTones, visibleSections } from '@/features/routine/model'
+import {
+  isRoutineView,
+  savedRoutineView,
+  savedSections,
+  saveRoutineView,
+  saveSections,
+} from '@/features/routine/preferences'
 import { errorMessage } from '@/lib/errors'
-import { canModerate, roleLabel } from '@/lib/roles'
+import { canModerate } from '@/lib/roles'
 
 export function RoutinePage() {
   const classroom = useCurrentClassroom()
@@ -61,17 +67,19 @@ function RoutineScreen({
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const viewParam = searchParams.get('view')
-  // Members live in the day view; editors usually work on the whole week.
-  const view: RoutineViewMode =
-    viewParam === 'day' || viewParam === 'week' ? viewParam : editable ? 'week' : 'day'
+  // The view last used; before that, members get the day and editors the whole week.
+  const view = isRoutineView(viewParam)
+    ? viewParam
+    : (savedRoutineView() ?? (editable ? 'week' : 'day'))
   const hasSections = schedule.sections.length > 0
   const mySection = schedule.sections.find((s) => s.id === mySectionId)
-  // Everyone starts on their own group (whole-batch classes only, before they pick one).
-  // Until they touch the filter the view follows the badge.
-  const [picked, setPicked] = useState<string[] | null>(null)
-  const initial = mySection ? [mySection.id] : []
-  const shown = picked ?? initial
-  const toneOf = routineTones(schedule.sections, shown)
+  const mine = mySection?.id ?? null
+  // The groups last picked here, else the member's own (whole-batch classes only without one).
+  const [pick, setPick] = useState<{ mine: string | null; picked: string[] } | null>(null)
+  const saved = (pick?.mine === mine ? pick.picked : savedSections(classroom.id, mine))?.filter(
+    (id) => schedule.sections.some((s) => s.id === id),
+  )
+  const shown = saved?.length ? saved : mine ? [mine] : []
   const picker = useSectionPrompt(classroom.id, hasSections, mySection !== undefined)
 
   const setParam = (key: 'view' | 'date', value: string | null) => {
@@ -87,62 +95,60 @@ function RoutineScreen({
   const dateParam = searchParams.get('date')
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : null
 
-  // Role and section as badges, like the dashboard; the section badge changes it.
-  const badges = (
-    <div className="mt-2 flex items-center justify-end gap-2">
-      <Badge variant="secondary">{roleLabel[classroom.role]}</Badge>
-      {hasSections && (
-        <SectionBadge
-          classroomId={classroom.id}
-          sections={schedule.sections}
-          mySection={mySection}
-        />
-      )}
-    </div>
-  )
-
-  const filterControl = hasSections ? (
-    <SectionFilterMenu
-      sections={schedule.sections}
-      mySection={mySection}
-      picked={shown}
-      initial={initial}
-      onChange={setPicked}
-    />
-  ) : undefined
-
-  const routine = (
-    <RoutineView
-      classroomId={classroom.id}
-      schedule={schedule}
-      visibleSections={hasSections ? visibleSections(schedule.sections, shown) : null}
-      toneOf={toneOf}
-      fullCodes={shown.length <= 1}
-      filterControl={filterControl}
-      editable={editable}
-      view={view}
-      date={date}
-      onViewChange={(next) => {
-        setParam('view', next)
-      }}
-      onDateChange={(next) => {
-        setParam('date', next)
-      }}
-      onAddCourses={() => {
-        void navigate(`/c/${classroom.id}/courses`)
-      }}
-    />
-  )
-
   return (
     <>
-      <PageHeader title="Routine" context={badges} />
-      {routine}
+      <RoutineView
+        classroomId={classroom.id}
+        schedule={schedule}
+        visibleSections={hasSections ? visibleSections(schedule.sections, shown) : null}
+        toneOf={routineTones(schedule.sections, shown)}
+        fullCodes={shown.length <= 1}
+        groupPicker={
+          hasSections && (
+            <GroupPicker
+              sections={schedule.sections}
+              picked={shown}
+              mine={mine}
+              onChange={(picked) => {
+                setPick({ mine, picked })
+                saveSections(classroom.id, mine, picked)
+              }}
+            />
+          )
+        }
+        notice={
+          hasSections &&
+          !mySection && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                picker.onOpenChange(true)
+              }}
+            >
+              Select your section
+            </Button>
+          )
+        }
+        editable={editable}
+        view={view}
+        date={date}
+        onViewChange={(next) => {
+          saveRoutineView(next)
+          setParam('view', next)
+        }}
+        onDateChange={(next) => {
+          setParam('date', next)
+        }}
+        onAddCourses={() => {
+          void navigate(`/c/${classroom.id}/courses`)
+        }}
+      />
       {hasSections && (
         <SectionPickerDialog
           classroomId={classroom.id}
           sections={schedule.sections}
-          mySectionId={mySection?.id ?? null}
+          mySectionId={mine}
           open={picker.open}
           onOpenChange={picker.onOpenChange}
         />

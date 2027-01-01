@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { SegmentedControl } from '@/components/SegmentedControl'
+import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states/EmptyState'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
@@ -12,17 +12,12 @@ import type { Occurrence } from '@/features/calendar/model'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
+import { ViewSwitch } from '@/features/routine/components/ViewSwitch'
 import { periodAnchorOf, workingDaysOf, type Tone } from '@/features/routine/model'
+import type { RoutineViewMode } from '@/features/routine/preferences'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
-
-export type RoutineViewMode = 'day' | 'week'
-
-const VIEW_OPTIONS = [
-  { value: 'day', label: 'Day' },
-  { value: 'week', label: 'Week' },
-] as const
 
 type RoutineViewProps = {
   classroomId: string
@@ -33,8 +28,10 @@ type RoutineViewProps = {
   toneOf: (o: Occurrence) => Tone[]
   /** One group shows: week blocks have room for the full code ('CSE 2201'). */
   fullCodes: boolean
-  /** The section filter control, shown in the toolbar when the classroom has sections. */
-  filterControl?: ReactNode
+  /** Picks whose classes show, when the classroom has sections. */
+  groupPicker?: ReactNode
+  /** Shown under the header: something the member still has to do. */
+  notice?: ReactNode
   editable: boolean
   view: RoutineViewMode
   /** null = today. */
@@ -50,7 +47,8 @@ export function RoutineView({
   visibleSections,
   toneOf,
   fullCodes,
-  filterControl,
+  groupPicker,
+  notice,
   editable,
   view,
   date: dateParam,
@@ -59,31 +57,68 @@ export function RoutineView({
   onAddCourses,
 }: RoutineViewProps) {
   const now = useZonedNow(schedule.timezone)
-  const date = dateParam ?? now.date
-  const weekStart = startOfWeek(date, schedule.week_start)
+  const shows = (o: Occurrence) =>
+    visibleSections === null || o.sectionId === null || visibleSections.has(o.sectionId)
+  const allSlots = schedule.routine_slots
+  const workingDays = workingDaysOf(allSlots)
+  const works = (d: string) => workingDays.has(weekdayOf(d))
+  // A day off shows only when something is on it; a holiday on one is no news.
+  const busy = (rows: Occurrence[] | undefined, d: string) =>
+    (rows ?? []).some((o) => o.date === d && o.kind !== 'holiday' && shows(o))
+
+  // On a day off with nothing on it, the routine opens on the next working day.
+  const offToday = !works(now.date)
+  const thisWeek = startOfWeek(now.date, schedule.week_start)
+  const todayRange = useCalendarRange(
+    offToday ? [classroomId] : [],
+    thisWeek,
+    addDays(thisWeek, 6),
+    'all',
+  )
+  const home =
+    offToday && todayRange.data && !busy(todayRange.data, now.date)
+      ? (weekAfter(now.date).find(works) ?? now.date)
+      : now.date
+  const asked = dateParam ?? home
+  const weekStart = startOfWeek(asked, schedule.week_start)
   const weekEnd = addDays(weekStart, 6)
   // One fetch for every section; the filter only hides rows, so switching it is instant.
   const week = useCalendarRange([classroomId], weekStart, weekEnd, 'all')
-  const shows = (o: Occurrence) =>
-    visibleSections === null || o.sectionId === null || visibleSections.has(o.sectionId)
+  const occurrences = (week.data ?? []).filter(shows)
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter(
+    (d) => works(d) || busy(week.data, d),
+  )
+  // A link or an arrow may name a day that isn't shown: take the next one that is.
+  const date =
+    week.data && !dates.includes(asked)
+      ? (dates.find((d) => d > asked) ?? dates.at(-1) ?? asked)
+      : asked
 
   // Tapping a class shows its details, in both views; editors edit from there.
   const details = useOccurrenceDetails({ classroomId, schedule, editable })
 
   // Day view steps a day at a time, week view a week; T is today in both.
-  const step = view === 'day' ? 1 : 7
   const goTo = (next: string) => {
-    onDateChange(next === now.date ? null : next)
+    onDateChange(next === home ? null : next)
+  }
+  const inWeek = (d: string) => d >= weekStart && d <= weekEnd
+  const step = (by: 1 | -1) => {
+    if (view === 'week') {
+      goTo(addDays(date, 7 * by))
+      return
+    }
+    const ahead = weekAfter(date, by)
+    goTo(ahead.find((d) => dates.includes(d) || (works(d) && !inWeek(d))) ?? addDays(date, by))
   }
   useKeyShortcuts({
     t: () => {
       onDateChange(null)
     },
     ArrowLeft: () => {
-      goTo(addDays(date, -step))
+      step(-1)
     },
     ArrowRight: () => {
-      goTo(addDays(date, step))
+      step(1)
     },
     d: () => {
       onViewChange('day')
@@ -92,84 +127,63 @@ export function RoutineView({
       onViewChange('week')
     },
   })
-  const allSlots = schedule.routine_slots
 
   if (allSlots.length === 0 && !(editable && schedule.courses.length > 0)) {
-    return editable ? (
-      <EmptyState
-        title="Set up the routine"
-        message="Start with your courses: code, title and a colour. Then place each class on the week."
-        action={<Button onClick={onAddCourses}>Add courses</Button>}
-      />
-    ) : (
-      <EmptyState
-        title="No routine yet"
-        message="Your CR hasn't added the routine yet. It'll show up here as soon as they do."
-      />
+    return (
+      <>
+        <PageHeader title="Routine" />
+        {editable ? (
+          <EmptyState
+            title="Set up the routine"
+            message="Start with your courses: code, title and a colour. Then place each class on the week."
+            action={<Button onClick={onAddCourses}>Add courses</Button>}
+          />
+        ) : (
+          <EmptyState
+            title="No routine yet"
+            message="Your CR hasn't added the routine yet. It'll show up here as soon as they do."
+          />
+        )}
+      </>
     )
   }
 
-  const occurrences = (week.data ?? []).filter(shows)
-  const workingDays = workingDaysOf(allSlots)
-  const busyDates = new Set(occurrences.map((o) => o.date))
-  const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter(
-    (d) => workingDays.has(weekdayOf(d)) || busyDates.has(d) || d === date,
-  )
-
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <SegmentedControl
-          label="View"
-          options={VIEW_OPTIONS}
-          value={view}
-          onChange={onViewChange}
-        />
-        {/* Phones: the week nav takes its own row under the view switch and icons. */}
-        <div className="flex items-center max-sm:order-last max-sm:w-full max-sm:justify-center">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Previous week"
-            aria-keyshortcuts={view === 'week' ? 'ArrowLeft' : undefined}
-            onClick={() => {
-              goTo(addDays(date, -7))
-            }}
-          >
-            <ChevronLeft />
-          </Button>
-          <span className="min-w-28 text-center text-sm font-semibold tabular-nums">
-            {formatDateRange(weekStart, weekEnd)}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Next week"
-            aria-keyshortcuts={view === 'week' ? 'ArrowRight' : undefined}
-            onClick={() => {
-              goTo(addDays(date, 7))
-            }}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
+    <div className="space-y-6">
+      <PageHeader title="Routine" />
+
+      <div className="flex items-center gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Previous week"
+          aria-keyshortcuts={view === 'week' ? 'ArrowLeft' : undefined}
+          onClick={() => {
+            goTo(addDays(date, -7))
+          }}
+        >
+          <ChevronLeft />
+        </Button>
+        <span className="min-w-28 text-center text-sm font-semibold tabular-nums">
+          {formatDateRange(weekStart, weekEnd)}
+        </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Next week"
+          aria-keyshortcuts={view === 'week' ? 'ArrowRight' : undefined}
+          onClick={() => {
+            goTo(addDays(date, 7))
+          }}
+        >
+          <ChevronRight />
+        </Button>
         <div className="ml-auto flex items-center gap-1">
-          {filterControl}
-          {editable && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground max-sm:size-8"
-              aria-label="Add class"
-              onClick={() => {
-                details.editSlot({ weekday: weekdayOf(date), startMinutes: 8 * 60 })
-              }}
-            >
-              <Plus />
-            </Button>
-          )}
+          <ViewSwitch value={view} onChange={onViewChange} />
+          {groupPicker}
         </div>
       </div>
+      {notice}
 
       {week.isPending ? (
         <div className="space-y-3" aria-busy="true" aria-label="Loading routine">
@@ -213,13 +227,26 @@ export function RoutineView({
         />
       )}
 
-      {editable && view === 'week' && (
-        <p className="text-sm text-muted-foreground">
-          Tap an empty time to add a class, or a class to see and edit it.
-        </p>
+      {editable && (
+        <div className="flex justify-end">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              details.editSlot({ weekday: weekdayOf(date), startMinutes: 8 * 60 })
+            }}
+          >
+            <Plus />
+            Add class
+          </Button>
+        </div>
       )}
 
       {details.dialogs}
     </div>
   )
+}
+
+/** The seven days after a date (or before it, nearest first). */
+function weekAfter(date: string, by: 1 | -1 = 1) {
+  return Array.from({ length: 7 }, (_, i) => addDays(date, (i + 1) * by))
 }

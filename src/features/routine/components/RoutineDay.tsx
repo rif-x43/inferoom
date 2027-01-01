@@ -127,7 +127,7 @@ export function RoutineDay({
         )}
 
         {items.length > 0 ? (
-          <ul className="divide-y border-y">
+          <ul>
             {items.map((o) => (
               <OccurrenceRow
                 key={o.key}

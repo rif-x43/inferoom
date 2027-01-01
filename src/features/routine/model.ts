@@ -125,6 +125,12 @@ export function visibleSections(sections: ScheduleSection[], picked: readonly st
   return visible
 }
 
+/** Turns a group on or off; the last one on stays on. */
+export function togglePick(picked: readonly string[], id: string) {
+  if (!picked.includes(id)) return [...picked, id]
+  return picked.length > 1 ? picked.filter((p) => p !== id) : [...picked]
+}
+
 /** The semester the routine runs for: earliest start and latest end of its slots. */
 export function semesterOf(slots: ScheduleSlot[]) {
   const [first, ...rest] = slots

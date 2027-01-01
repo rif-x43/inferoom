@@ -221,6 +221,12 @@
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
 
+  --animate-breathe: breathe 3s ease-in-out infinite;
+  @keyframes breathe {
+    50% {
+      transform: scale(2.4);
+    }
+  }
   --radius-*: initial;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -433,6 +439,10 @@ html.theme-reveal::view-transition-new(root) {
   }
   .tone-mark {
     background-color: oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h));
+  }
+  /* Inside a live block: its own hue, deeper. */
+  .tone-dot {
+    background-color: oklch(0.46 0.17 var(--tone-h));
   }
   .tone-g2 {
     --tone-h: var(--group-2-h);

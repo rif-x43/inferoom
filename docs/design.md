@@ -204,7 +204,7 @@ Every interactive control has hover, pressed, focus-visible, disabled and (where
 | Component         | File                                          | Notes                                                                                                                                    |
 | ----------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Button            | `components/ui/button.tsx`                    | Pill. `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`. `loading` keeps the width and shows a spinner                   |
-| Segmented control | `components/SegmentedControl.tsx`             | Radio group. Day/Week, filter chips, theme                                                                                               |
+| Segmented control | `components/SegmentedControl.tsx`             | Radio group. Theme, pick-one form fields                                                                                                 |
 | List row          | `components/ListRow.tsx`                      | The one row: leading column, 3 px course rule, title, meta, trailing. `past` fades, `current` uses the accent, `struck` for cancelled    |
 | Section header    | `components/SectionHeader.tsx`                | `text-sm` semibold, faint count, optional action                                                                                         |
 | Page header       | `components/PageHeader.tsx`                   | Title, context, actions                                                                                                                  |
