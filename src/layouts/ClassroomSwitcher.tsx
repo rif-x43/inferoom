@@ -74,7 +74,7 @@ export function ClassroomSwitcher({ classrooms, current, mode, rail = false }: S
           onClick={() => {
             setOpen(true)
           }}
-          className="flex min-h-control min-w-0 items-center gap-1 rounded-full px-2 font-semibold transition-colors hover:bg-hover active:bg-pressed"
+          className="flex min-h-control max-w-full items-center gap-1 rounded-full px-2 font-semibold transition-colors hover:bg-hover active:bg-pressed"
           aria-label={`${current.name}. Classroom menu`}
           aria-haspopup="dialog"
         >
