@@ -235,7 +235,7 @@ Under the class card, each thing appears once (`sections.ts` sorts them, `Dashbo
 - **Small cards** (`UrgentCards`), only for what can't wait: deadlines and exams today or tomorrow. Plain, with no artwork, colour or bold, so the class card stays the loudest thing. Two kinds share a row, each as wide as its text needs. Several of a kind share a card with a faint "+1" in the corner; tapping it takes the full width and lists them, with an arrow in that corner to close it.
 - **Later today**, or **Tomorrow** once today's classes are over. Cancelled classes stay, struck through and not counted.
 - **Upcoming**: exams, deadlines and changed classes in the next 7 days. If there are none, the next exam within about two months.
-- **Lists** (`FoldingList`, `DashboardRow`) have a quiet heading, a count and a line out to the arrow. They start open; folded, the first row stays. No cards, icons, bold or row dividers. Exams go by their course, with the exam's name on the right.
+- **Lists** (`FoldingList`, `DashboardRow`) have a quiet heading, a count and a line out to the arrow. They start open; folded, the first row stays, and the device remembers it. No cards, icons, bold or row dividers. Exams go by their course, with the exam's name on the right.
 
 ## Lint
 

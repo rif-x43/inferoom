@@ -52,6 +52,7 @@ export function DashboardOverview({
           <div className="mt-8">
             <FoldingList
               key={dayList.title}
+              list="day"
               title={dayList.title}
               count={dayList.count}
               rows={dayList.items.map((o) => {
@@ -77,6 +78,7 @@ export function DashboardOverview({
       {upcoming.length > 0 && (
         <aside className="min-w-0">
           <FoldingList
+            list="upcoming"
             title="Upcoming"
             count={plan.upcoming.length > 0 ? plan.upcomingCount : upcoming.length}
             rows={upcoming.map((o) => ({

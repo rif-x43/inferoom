@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { MORPH } from '@/features/dashboard/components/CardArtwork'
+import { isListFolded, saveListFolded, type DashboardList } from '@/layouts/shellState'
 import { cn } from '@/lib/utils'
 
 type Row = { key: string; node: ReactNode }
@@ -80,10 +81,20 @@ function Deck({
 
 /**
  * One kind of thing on the dashboard: its name, how many, a line out to the arrow that folds it,
- * and its rows. Folded, only the first row stays.
+ * and its rows. Folded, only the first row stays, and it's still folded when you come back.
  */
-export function FoldingList({ title, count, rows }: { title: string; count: number; rows: Row[] }) {
-  const [open, setOpen] = useState(true)
+export function FoldingList({
+  list,
+  title,
+  count,
+  rows,
+}: {
+  list: DashboardList
+  title: string
+  count: number
+  rows: Row[]
+}) {
+  const [open, setOpen] = useState(() => !isListFolded(list))
   const [moves, setMoves] = useState(false)
   return (
     <section>
@@ -99,6 +110,7 @@ export function FoldingList({ title, count, rows }: { title: string; count: numb
             onClick={() => {
               setMoves(true)
               setOpen(!open)
+              saveListFolded(list, open)
             }}
             className="relative cursor-pointer after:absolute after:-inset-3"
           >
