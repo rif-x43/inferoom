@@ -22,6 +22,7 @@ export function DashboardOverview({
   onOpen: (occurrence: Occurrence, exam?: Occurrence) => void
 }) {
   const { dayList } = plan
+  const cardClass = plan.current ?? plan.next ?? plan.upcomingClass
   const upcoming = plan.upcoming.length > 0 || !farExam ? plan.upcoming : [farExam]
   return (
     <div className="grid gap-8 wide:grid-cols-[minmax(0,1fr)_20rem] wide:gap-12">
@@ -45,7 +46,12 @@ export function DashboardOverview({
         />
         {plan.urgent.length > 0 && (
           <div className="mt-3">
-            <UrgentCards groups={plan.urgent} today={now.date} onOpen={onOpen} />
+            <UrgentCards
+              groups={plan.urgent}
+              color={cardClass?.course?.color ?? 'indigo'}
+              today={now.date}
+              onOpen={onOpen}
+            />
           </div>
         )}
         {dayList && (

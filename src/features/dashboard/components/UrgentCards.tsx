@@ -2,6 +2,8 @@ import { ChevronDown } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { actualStart, type Occurrence } from '@/features/calendar/model'
 import { MORPH } from '@/features/dashboard/components/CardArtwork'
+import { LogoGlass } from '@/features/dashboard/components/LogoGlass'
+import type { CourseColor } from '@/features/routine/model'
 import { formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
@@ -68,17 +70,20 @@ function FullText({ o, today }: { o: Occurrence; today: string }) {
 type Sizes = { width: number; heights: Record<string, number>; widths: Record<string, number> }
 
 /**
- * What can't wait: deadlines and exams today or tomorrow, as small plain cards sharing a row under
- * the class card. Several of a kind share one card. Tapping it gives it the full width and lists
+ * What can't wait: deadlines and exams today or tomorrow, as small quiet cards sharing a row under
+ * the class card, of the same glass. Several of a kind share one card. Tapping it gives it the full width and lists
  * them; the other card moves below.
  */
 export function UrgentCards({
   groups,
+  color,
   today,
   onOpen,
 }: {
   /** One group per kind, none of them empty. */
   groups: Occurrence[][]
+  /** The class card's. */
+  color: CourseColor
   today: string
   onOpen: (occurrence: Occurrence) => void
 }) {
@@ -183,6 +188,7 @@ export function UrgentCards({
               className="relative overflow-hidden rounded-xl border bg-card transition-colors hover:border-border-strong"
               style={{ height: at.h, transition: move('height') }}
             >
+              <LogoGlass seed={c.first.key} color={color} />
               {pair && (
                 <>
                   <div
