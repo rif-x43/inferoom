@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils'
 /** Vertical scale: a 50-minute class is 60 px, room enough for its code and room. */
 const MINUTE_PX = 1.2
 
+/** The folded corner of a class with an exam or a change, in px. */
+const FOLD = 14
+const FOLDED = `polygon(0 0, calc(100% - ${String(FOLD)}px) 0, 100% ${String(FOLD)}px, 100% 100%, 0 100%)`
+
 type RoutineWeekProps = {
   dates: string[]
   occurrences: Occurrence[]
@@ -45,11 +49,6 @@ function axisOf(timed: Occurrence[], period: number, anchor: number) {
   const last = anchor + Math.ceil((end - anchor) / period) * period
   return { first, last: Math.max(last, first + period) }
 }
-
-/** Something beyond a class as usual: an exam, a deadline, an event or a change. */
-const isSpecial = (o: Occurrence) =>
-  o.kind !== 'holiday' &&
-  (o.kind !== 'class' || (o.change !== null && o.change.kind !== 'cancelled'))
 
 /**
  * '8:00' over 'AM' on the first line and where the half of the day changes; bare times
@@ -229,12 +228,11 @@ function DayColumn({
 }) {
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
   const holiday = onDate.find((o) => o.kind === 'holiday')
-  const busy = onDate.filter(isSpecial).length > 1
   const past = date < today.date
   const blocks = placed.flatMap(({ item, lane, lanes }) => {
     const copy = copies.get(item.key)
     if (!copy) return []
-    const block = { ...copy, exam: examFor.get(copy.o.key), past, busy, lane, lanes }
+    const block = { ...copy, exam: examFor.get(copy.o.key), past, lane, lanes }
     return [{ key: item.key, ...block }]
   })
   const { leaving, moved } = useLinger(blocks)
@@ -289,14 +287,13 @@ function DayColumn({
  * A class in the grid: its course number ('2201'), in its group's colour and its course's
  * shade. Days already over sit back in a dark tint; when three or more groups show, the
  * block names its group too. Room, teacher and any change open in the class dialog; a
- * corner dot says there is an exam or a change.
+ * folded corner says there is an exam or a change.
  */
 function Block({
   o,
   exam,
   tone,
   past,
-  busy,
   leaving,
   entering,
   style,
@@ -310,8 +307,6 @@ function Block({
   tone: Tone
   /** On a day that is already over. */
   past: boolean
-  /** The day has more than one exam, deadline, event or change: the dot breathes. */
-  busy: boolean
   /** No longer shown: fades out where it was. */
   leaving: boolean
   /** Comes in after the page opened: fades in. */
@@ -325,6 +320,7 @@ function Block({
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
+  const folded = (isExam || o.change !== null) && !struck
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
@@ -348,6 +344,8 @@ function Block({
       title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
         'absolute z-0 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center text-xs leading-none transition-all duration-500 ease-morph hover:brightness-110',
+        // Inside the block: the cut corner would clip a ring around it.
+        'focus-visible:-outline-offset-2 focus-visible:outline-current',
         // Vertical text reads bottom to top: stack the name under the number that way.
         narrow && 'flex-col-reverse',
         toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
@@ -355,7 +353,7 @@ function Block({
         entering && 'starting:scale-90 starting:opacity-0',
         leaving && 'scale-90 opacity-0 duration-300',
       )}
-      style={style}
+      style={folded ? { ...style, clipPath: FOLDED } : style}
     >
       {named && !narrow && o.course ? (
         // 'CSE' over '2201': the full code fits a phone column on two short lines.
@@ -384,14 +382,15 @@ function Block({
           {tone.label}
         </span>
       )}
-      {(isExam || o.change) && !struck && (
-        // An SVG circle stays round where the browser would round a box to whole pixels.
+      {folded && (
         <svg
-          viewBox="0 0 8 8"
-          className={cn('absolute top-1 right-1 size-2', busy && !past && 'animate-breathe')}
+          width={FOLD}
+          height={FOLD}
+          viewBox="0 0 14 14"
+          className={cn('absolute top-0 right-0', past ? 'fill-current opacity-60' : 'tone-fold')}
           aria-hidden="true"
         >
-          <circle cx="4" cy="4" r="3" className={past ? 'fill-current' : 'tone-dot'} />
+          <path d="M0 0V9Q0 14 5 14H14Z" />
         </svg>
       )}
       <span className="sr-only">

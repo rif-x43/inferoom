@@ -230,12 +230,6 @@
       transform: translateX(var(--turn-x, 0)) scale(var(--turn-scale, 1));
     }
   }
-  --animate-breathe: breathe 2.4s ease-in-out infinite;
-  @keyframes breathe {
-    50% {
-      opacity: 0.3;
-    }
-  }
   --radius-*: initial;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -449,10 +443,9 @@ html.theme-reveal::view-transition-new(root) {
   .tone-mark {
     background-color: oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h));
   }
-  /* On a live block: a light shade of its own colour, edged so it holds on the palest blocks. */
-  .tone-dot {
-    fill: oklch(min(0.96, var(--live-l) + 0.14) 0.08 var(--tone-h));
-    stroke: oklch(0.5 0.14 var(--tone-h) / 0.45);
+  /* A live block's folded corner: a deep shade of its own colour. */
+  .tone-fold {
+    fill: oklch(0.5 0.14 var(--tone-h));
   }
   .tone-g2 {
     --tone-h: var(--group-2-h);
