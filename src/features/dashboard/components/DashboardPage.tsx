@@ -14,6 +14,7 @@ import {
   OccurrenceDetailsDialog,
   type OccurrenceDetails,
 } from '@/features/dashboard/components/OccurrenceDetailsDialog'
+import { useDashboardRange } from '@/features/dashboard/hooks/useDashboardRange'
 import { nextExam, planDashboard } from '@/features/dashboard/sections'
 import type { Schedule } from '@/features/routine/api/schedule'
 import { SectionPickerDialog } from '@/features/routine/components/SectionPickerDialog'
@@ -72,9 +73,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const [details, setDetails] = useState<OccurrenceDetails | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const now = useZonedNow(schedule.timezone)
-  const range = useCalendarRange([classroom.id], now.date, addDays(now.date, 13), 'mine', {
-    openWithSaved: true,
-  })
+  const range = useDashboardRange(classroom.id, now.date)
   const all = range.data ?? []
   const plan = planDashboard(all, now)
   const nearExam = nextExam(all, now.date)

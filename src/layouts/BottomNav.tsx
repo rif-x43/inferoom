@@ -14,7 +14,7 @@ export function BottomNav({ classroom }: { classroom: MyClassroom }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pr-safe pb-safe pl-safe backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t glass pr-safe pb-safe pl-safe md:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1 py-1">
         {phoneTabs(classroom).map(({ to, label, icon: Icon, end, badge }) => {

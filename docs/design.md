@@ -9,7 +9,7 @@ Tokens live in [`src/styles/index.css`](../src/styles/index.css). The living ref
 - **One accent.** Indigo marks what matters now: the current class, the selected item, the primary action. Everything else is neutral.
 - **Two channels that never mix.** A course is a hue: a 3 px rule or a 6 px dot, next to its code. A status is a word, with at most three colours. No course hue comes near a status colour.
 - **Colour is a marker, not a fill.** No filled blocks of colour behind text.
-- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login. The exceptions are the dashboard's class card and the small cards under it (see Class card and Dashboard).
+- **Calm over clever.** No gradients in the app, no decoration, no bounce. The 3D and gradient brand moments stay on landing and login. The exceptions are the dashboard's class card, the small cards under it (see Class card and Dashboard) and the glass navigation (see Sidebar).
 - **Few words.** Short titles, no explaining sentences unless someone would be stuck without them.
 - **No hidden meaning.** Text wraps instead of truncating when the cut-off part would carry information (a course code, a room, a time).
 - **Both themes are first-class.** System is the default. Every component is checked in light and dark.
@@ -183,6 +183,7 @@ Colour distance (OKLab ΔE). Status colours must stay 0.08 apart from each other
 
 One easing: `ease-standard`, `cubic-bezier(0.2, 0, 0, 1)`. 150 ms for popovers, menus and state changes; 200 ms for sheets, sidebar width and view changes. Only these move: sheets, popovers, the sidebar, view and range changes, and list items being inserted or removed. Nothing bounces. `prefers-reduced-motion` turns transitions and animations off globally.
 
+- **Glass navigation** (`glass` in `index.css`): the class card's frosted pane. The phone's bottom nav blurs the page that scrolls under it. The sidebar floats 8 px off the edges over the class card's artwork (`RailArtwork`), in the colour of the class the card shows; indigo without one. Phones don't load that artwork.
 - **Sidebar:** the DOM is the same in the rail and the full sidebar. Only the width animates; rows fill it, icons sit in a control-sized cell at a fixed x (`px-rail-pad`), and labels fade. A rail row is a circle. The logo is the toggle on wide screens: the lockup is clipped to its mark in the rail and widens into the wordmark.
 - **Theme switch:** picking Light or Dark reveals the new theme in a circle growing from the logo's mark (View Transitions, 450 ms, the one motion longer than 200 ms). Without View Transitions, with reduced motion, or when the OS changes the theme, it switches at once.
 

@@ -304,6 +304,12 @@
 }
 
 /* Safe-area helpers for notched phones and the future Capacitor shell. */
+/* The class card's frosted pane, for the navigation. Needs something behind it to blur. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
