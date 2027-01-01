@@ -13,11 +13,13 @@ import type { Schedule } from '@/features/routine/api/schedule'
 import { RoutineDay } from '@/features/routine/components/RoutineDay'
 import { RoutineWeek } from '@/features/routine/components/RoutineWeek'
 import { ViewSwitch } from '@/features/routine/components/ViewSwitch'
+import { useTurn } from '@/features/routine/hooks/useMotion'
 import { periodAnchorOf, workingDaysOf, type Tone } from '@/features/routine/model'
 import type { RoutineViewMode } from '@/features/routine/preferences'
 import { errorMessage } from '@/lib/errors'
 import { addDays, formatDateRange, startOfWeek, weekdayOf } from '@/lib/time'
 import { useKeyShortcuts } from '@/lib/shortcuts'
+import { cn } from '@/lib/utils'
 
 type RoutineViewProps = {
   classroomId: string
@@ -96,6 +98,8 @@ export function RoutineView({
 
   // Tapping a class shows its details, in both views; editors edit from there.
   const details = useOccurrenceDetails({ classroomId, schedule, editable })
+
+  const viewTurn = useTurn(view)
 
   // Day view steps a day at a time, week view a week; T is today in both.
   const goTo = (next: string) => {
@@ -197,34 +201,42 @@ export function RoutineView({
             void week.refetch()
           }}
         />
-      ) : view === 'day' ? (
-        <RoutineDay
-          date={date}
-          dates={dates}
-          occurrences={occurrences}
-          today={now}
-          onSelectDate={goTo}
-          toneOf={toneOf}
-          onOpen={details.show}
-        />
       ) : (
-        <RoutineWeek
-          dates={dates}
-          occurrences={occurrences}
-          today={now}
-          period={schedule.routine_period}
-          anchor={periodAnchorOf(allSlots)}
-          toneOf={toneOf}
-          fullCodes={fullCodes}
-          onOpen={details.show}
-          onAdd={
-            editable
-              ? (d, startMinutes) => {
-                  details.editSlot({ weekday: weekdayOf(d), startMinutes })
-                }
-              : undefined
-          }
-        />
+        <div
+          key={view}
+          className={cn(viewTurn !== 0 && 'animate-turn')}
+          style={{ '--turn-scale': '0.97' }}
+        >
+          {view === 'day' ? (
+            <RoutineDay
+              date={date}
+              dates={dates}
+              occurrences={occurrences}
+              today={now}
+              onSelectDate={goTo}
+              toneOf={toneOf}
+              onOpen={details.show}
+            />
+          ) : (
+            <RoutineWeek
+              dates={dates}
+              occurrences={occurrences}
+              today={now}
+              period={schedule.routine_period}
+              anchor={periodAnchorOf(allSlots)}
+              toneOf={toneOf}
+              fullCodes={fullCodes}
+              onOpen={details.show}
+              onAdd={
+                editable
+                  ? (d, startMinutes) => {
+                      details.editSlot({ weekday: weekdayOf(d), startMinutes })
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </div>
       )}
 
       {editable && (

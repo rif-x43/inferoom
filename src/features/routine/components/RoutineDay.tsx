@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { DayHeading } from '@/components/DayHeading'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import {
   type Occurrence,
 } from '@/features/calendar/model'
 import { DayLabel } from '@/features/routine/components/DayLabel'
+import { useLinger, useTurn } from '@/features/routine/hooks/useMotion'
 import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
 import { formatClock, formatDayLong, formatTime, WEEKDAY_LONG, weekdayOf } from '@/lib/time'
@@ -41,6 +43,7 @@ export function RoutineDay({
   toneOf,
   onOpen,
 }: RoutineDayProps) {
+  const turn = useTurn(date)
   const isToday = date === today.date
   const nowMinutes = isToday ? today.minutes : null
   const onDate = occurrences.filter((o) => o.date === date)
@@ -92,9 +95,19 @@ export function RoutineDay({
       <div
         role="radiogroup"
         aria-label="Day"
-        className="grid"
+        className="relative grid"
         style={{ gridTemplateColumns: `repeat(${String(dates.length)}, minmax(0, 1fr))` }}
       >
+        {dates.includes(date) && (
+          <span
+            className="absolute inset-y-0 left-0 rounded-xl bg-selected transition-transform duration-500 ease-morph"
+            style={{
+              width: `${String(100 / dates.length)}%`,
+              transform: `translateX(${String(dates.indexOf(date) * 100)}%)`,
+            }}
+            aria-hidden="true"
+          />
+        )}
         {dates.map((d) => (
           <button
             key={d}
@@ -105,8 +118,8 @@ export function RoutineDay({
               onSelectDate(d)
             }}
             className={cn(
-              'cursor-pointer rounded-xl py-2 text-center transition-colors',
-              d === date ? 'bg-selected' : 'hover:bg-hover',
+              'relative cursor-pointer rounded-xl py-2 text-center transition-colors',
+              d !== date && 'hover:bg-hover',
             )}
           >
             <DayLabel date={d} today={today.date} />
@@ -114,7 +127,12 @@ export function RoutineDay({
         ))}
       </div>
 
-      <section aria-label={formatDayLong(date)} className="space-y-3">
+      <section
+        key={date}
+        aria-label={formatDayLong(date)}
+        className={cn('space-y-3', turn !== 0 && 'animate-turn')}
+        style={{ '--turn-x': `${String(turn * 32)}px` }}
+      >
         {holiday ? (
           <DayHeading title="Holiday" subtitle={holiday.title} />
         ) : (
@@ -127,22 +145,26 @@ export function RoutineDay({
         )}
 
         {items.length > 0 ? (
-          <ul>
-            {items.map((o) => (
-              <OccurrenceRow
-                key={o.key}
-                occurrence={o}
-                exam={examFor.get(o.key)}
-                nowMinutes={nowMinutes}
-                brief
-                withCode
-                markerClass={marker(o)}
-                onClick={() => {
-                  onOpen(o, examFor.get(o.key))
-                }}
-              />
-            ))}
-          </ul>
+          <FadingRows
+            rows={items.map((o) => ({
+              key: o.key,
+              // What's due comes after the day's classes.
+              at: (o.start ?? 0) + (o.kind === 'deadline' ? 24 * 60 : 0),
+              node: (
+                <OccurrenceRow
+                  occurrence={o}
+                  exam={examFor.get(o.key)}
+                  nowMinutes={nowMinutes}
+                  brief
+                  withCode
+                  markerClass={marker(o)}
+                  onClick={() => {
+                    onOpen(o, examFor.get(o.key))
+                  }}
+                />
+              ),
+            }))}
+          />
         ) : (
           <NoClasses
             date={date}
@@ -154,6 +176,31 @@ export function RoutineDay({
       </section>
     </div>
   )
+}
+
+type Row = { key: string; at: number; node: ReactNode }
+
+/** The day's rows in time order. When the filter changes, rows open up and close in place. */
+function FadingRows({ rows }: { rows: Row[] }) {
+  const { leaving, moved } = useLinger(rows)
+  const shown = [
+    ...rows.map((row) => ({ ...row, gone: false })),
+    ...leaving.map((row) => ({ ...row, gone: true })),
+  ].sort((a, b) => a.at - b.at)
+  return shown.map(({ key, node, gone }) => (
+    <div
+      key={key}
+      inert={gone}
+      className={cn(
+        'grid transition-all ease-morph',
+        gone ? 'grid-rows-[0fr] opacity-0 duration-300' : 'grid-rows-[1fr] duration-500',
+        moved && 'starting:grid-rows-[0fr] starting:opacity-0',
+      )}
+    >
+      {/* Wide enough for the row's hover. */}
+      <ul className="-mx-2 overflow-hidden px-2">{node}</ul>
+    </div>
+  ))
 }
 
 /** The first later date in the week that has a class, for the empty state's shortcut. */

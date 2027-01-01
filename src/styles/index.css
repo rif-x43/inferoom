@@ -221,6 +221,15 @@
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
 
+  /* The dashboard's easing (MORPH in CardArtwork): fast off the mark, a long soft landing. */
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-turn: turn 480ms var(--ease-morph) backwards;
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: translateX(var(--turn-x, 0)) scale(var(--turn-scale, 1));
+    }
+  }
   --animate-breathe: breathe 3s ease-in-out infinite;
   @keyframes breathe {
     50% {
@@ -440,9 +449,11 @@ html.theme-reveal::view-transition-new(root) {
   .tone-mark {
     background-color: oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h));
   }
-  /* Inside a live block: its own hue, deeper. */
+  /* On a live block: its own colour a fixed step stronger, so it is as quiet on every shade. */
   .tone-dot {
-    background-color: oklch(0.46 0.17 var(--tone-h));
+    background-color: oklch(
+      calc(var(--live-l) - var(--shade) * var(--live-l-step) - 0.19) 0.17 var(--tone-h)
+    );
   }
   .tone-g2 {
     --tone-h: var(--group-2-h);

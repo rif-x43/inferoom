@@ -7,8 +7,9 @@ import {
   type Occurrence,
 } from '@/features/calendar/model'
 import { DayLabel } from '@/features/routine/components/DayLabel'
+import { useLinger, useTurn } from '@/features/routine/hooks/useMotion'
 import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
-import { formatClock, formatSpan } from '@/lib/time'
+import { formatClock, formatSpan, weekdayOf } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 /** Vertical scale: a 50-minute class is 60 px, room enough for its code and room. */
@@ -76,6 +77,7 @@ export function RoutineWeek({
   const height = (last - first) * MINUTE_PX
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
   const ticks = Array.from({ length: (last - first) / period + 1 }, (_, i) => first + i * period)
+  const turn = useTurn(dates[0] ?? '')
   const showNow = dates.includes(today.date) && today.minutes >= first && today.minutes <= last
 
   const days = dates.map((date) => {
@@ -88,10 +90,12 @@ export function RoutineWeek({
     )
     // A class several shown groups attend shows once per group, side by side, each in
     // its own colour.
-    const copies = new Map<string, { o: Occurrence; tone: Tone }>()
+    const copies = new Map<string, Copy>()
     const split = blocks.flatMap((o) =>
       toneOf(o).map((tone) => {
-        const key = `${o.key}~${String(tone.group)}`
+        // By its place on the routine, so the same class stays put from week to week.
+        const place = o.slotId && o.change?.kind !== 'rescheduled' ? o.slotId : o.key
+        const key = `${place}~${String(tone.group)}`
         copies.set(key, { o, tone })
         return { ...o, key }
       }),
@@ -123,8 +127,12 @@ export function RoutineWeek({
       >
         {/* Day headers */}
         <div />
-        {days.map(({ date }) => (
-          <p key={date} className="min-w-0 pb-3 text-center">
+        {days.map(({ date }, i) => (
+          <p
+            key={date}
+            className={cn('min-w-0 pb-3 text-center', turn !== 0 && 'animate-turn')}
+            style={turnStyle(turn, i)}
+          >
             <DayLabel date={date} today={today.date} />
           </p>
         ))}
@@ -159,64 +167,120 @@ export function RoutineWeek({
           </div>
         </div>
 
-        {days.map(({ date, onDate, placed, copies, examFor }) => {
-          const isToday = date === today.date
-          const holiday = onDate.find((o) => o.kind === 'holiday')
-          const busy = onDate.filter(isSpecial).length > 1
-          return (
-            <div
-              key={date}
-              className={cn(
-                'relative min-w-0',
-                holiday && 'rounded-md bg-tint-holiday',
-                onAdd && 'cursor-copy',
-              )}
-              style={{ height, ...gridlines }}
-              onClick={addAt(date)}
-            >
-              {holiday && (
-                <span className="pointer-events-none absolute inset-x-0 top-0 p-3 text-center text-sm">
-                  <span className="block font-semibold">Holiday</span>
-                  <span className="text-muted-foreground">{holiday.title}</span>
-                </span>
-              )}
-              {placed.map(({ item, lane, lanes }) => {
-                const copy = copies.get(item.key)
-                if (!copy) return null
-                return (
-                  <Block
-                    key={item.key}
-                    tone={copy.tone}
-                    past={date < today.date}
-                    busy={busy}
-                    o={copy.o}
-                    exam={examFor.get(copy.o.key)}
-                    style={{
-                      top: y(item.start ?? 0) + 1,
-                      height: ((item.end ?? 0) - (item.start ?? 0)) * MINUTE_PX - 2,
-                      left: `calc(${String((lane / lanes) * 100)}% + 2px)`,
-                      width: `calc(${String(100 / lanes)}% - 4px)`,
-                    }}
-                    narrow={lanes > 1}
-                    named={fullCodes}
-                    onOpen={onOpen}
-                  />
-                )
-              })}
-              {showNow && (
-                <span
-                  className={cn(
-                    'pointer-events-none absolute inset-x-0 z-10 -translate-y-1/2',
-                    isToday ? 'h-0.5 bg-accent' : 'h-px bg-accent/30',
-                  )}
-                  style={{ top: y(today.minutes) }}
-                  aria-hidden="true"
-                />
-              )}
-            </div>
-          )
-        })}
+        {days.map(({ date, ...day }) => (
+          <DayColumn
+            key={weekdayOf(date)}
+            {...day}
+            date={date}
+            today={today}
+            first={first}
+            height={height}
+            gridlines={gridlines}
+            showNow={showNow}
+            named={fullCodes}
+            onAdd={onAdd && addAt(date)}
+            onOpen={onOpen}
+          />
+        ))}
       </div>
+    </div>
+  )
+}
+
+/** Day labels come in from the side of the week they belong to, one after the other. */
+const turnStyle = (turn: number, i: number) =>
+  ({
+    '--turn-x': `${String(turn * 16)}px`,
+    animationDelay: `${String((turn < 0 ? -i : i) * 24 + (turn < 0 ? 120 : 0))}ms`,
+  }) as CSSProperties
+
+type Copy = { o: Occurrence; tone: Tone }
+
+/** One day's classes. Classes that come, go or make room for each other do it in motion. */
+function DayColumn({
+  date,
+  onDate,
+  placed,
+  copies,
+  examFor,
+  today,
+  first,
+  height,
+  gridlines,
+  showNow,
+  named,
+  onAdd,
+  onOpen,
+}: {
+  date: string
+  onDate: Occurrence[]
+  placed: { item: Occurrence; lane: number; lanes: number }[]
+  copies: Map<string, Copy>
+  examFor: Map<string, Occurrence>
+  today: { date: string; minutes: number }
+  /** Minutes at the top of the grid. */
+  first: number
+  height: number
+  gridlines: CSSProperties
+  showNow: boolean
+  named: boolean
+  onAdd?: (event: MouseEvent<HTMLDivElement>) => void
+  onOpen: (o: Occurrence, exam?: Occurrence) => void
+}) {
+  const y = (minutes: number) => (minutes - first) * MINUTE_PX
+  const holiday = onDate.find((o) => o.kind === 'holiday')
+  const busy = onDate.filter(isSpecial).length > 1
+  const past = date < today.date
+  const blocks = placed.flatMap(({ item, lane, lanes }) => {
+    const copy = copies.get(item.key)
+    if (!copy) return []
+    const block = { ...copy, exam: examFor.get(copy.o.key), past, busy, lane, lanes }
+    return [{ key: item.key, ...block }]
+  })
+  const { leaving, moved } = useLinger(blocks)
+  return (
+    <div
+      className={cn(
+        'relative min-w-0',
+        holiday && 'rounded-md bg-tint-holiday',
+        onAdd && 'cursor-copy',
+      )}
+      style={{ height, ...gridlines }}
+      onClick={onAdd}
+    >
+      {holiday && (
+        <span className="pointer-events-none absolute inset-x-0 top-0 p-3 text-center text-sm">
+          <span className="block font-semibold">Holiday</span>
+          <span className="text-muted-foreground">{holiday.title}</span>
+        </span>
+      )}
+      {[...leaving, ...blocks].map(({ key, lane, lanes, ...block }, i) => (
+        <Block
+          key={key}
+          {...block}
+          leaving={i < leaving.length}
+          entering={moved}
+          style={{
+            top: y(block.o.start ?? 0) + 1,
+            height: ((block.o.end ?? 0) - (block.o.start ?? 0)) * MINUTE_PX - 2,
+            left: `calc(${String((lane / lanes) * 100)}% + 2px)`,
+            width: `calc(${String(100 / lanes)}% - 4px)`,
+          }}
+          narrow={lanes > 1}
+          named={named}
+          onOpen={onOpen}
+        />
+      ))}
+      {showNow && (
+        <span
+          className={cn(
+            'pointer-events-none absolute inset-x-0 z-10 -translate-y-1/2',
+            date === today.date ? 'h-0.5 bg-accent' : 'h-px bg-accent/30',
+          )}
+          style={{ top: y(today.minutes) }}
+          aria-hidden="true"
+        />
+      )}
     </div>
   )
 }
@@ -233,6 +297,8 @@ function Block({
   tone,
   past,
   busy,
+  leaving,
+  entering,
   style,
   narrow,
   named,
@@ -246,6 +312,10 @@ function Block({
   past: boolean
   /** The day has more than one exam, deadline, event or change: the dot breathes. */
   busy: boolean
+  /** No longer shown: fades out where it was. */
+  leaving: boolean
+  /** Comes in after the page opened: fades in. */
+  entering: boolean
   style: CSSProperties
   /** Shares its time with parallel classes: the number runs down the block instead. */
   narrow: boolean
@@ -272,16 +342,19 @@ function Block({
   return (
     <button
       type="button"
+      inert={leaving}
       onClick={() => {
         onOpen(o, exam)
       }}
       title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(
-        'absolute z-0 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center text-xs leading-none transition-[filter] hover:brightness-110',
+        'absolute z-0 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center text-xs leading-none transition-all duration-500 ease-morph hover:brightness-110',
         // Vertical text reads bottom to top: stack the name under the number that way.
         narrow && 'flex-col-reverse',
         toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
         struck && 'line-through opacity-40',
+        entering && 'starting:scale-90 starting:opacity-0',
+        leaving && 'scale-90 opacity-0 duration-300',
       )}
       style={style}
     >

@@ -41,6 +41,7 @@ export function GroupPicker({ sections, picked, mine, onChange }: GroupPickerPro
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        side="top"
         align="end"
         className="w-auto rounded-2xl bg-card/60 p-1 backdrop-blur-lg backdrop-saturate-150"
       >
