@@ -40,7 +40,7 @@ export function ProfilePage() {
           <Skeleton className="h-control w-full" />
           <Skeleton className="h-control w-full" />
         </div>
-      ) : profile.isError || studentId.isError ? (
+      ) : profile.isLoadingError || studentId.isLoadingError ? (
         <ErrorState
           message={errorMessage(profile.error ?? studentId.error)}
           onRetry={() => {

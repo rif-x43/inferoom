@@ -1,14 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { MyClassroom } from '@/features/classrooms/api/classrooms'
 import { fetchMembers, removeMember, setMemberRole } from '@/features/members/api/members'
 import { queryKeys } from '@/lib/queryKeys'
 import type { ClassroomRole } from '@/lib/roles'
 
-export function useMembers(classroomId: string) {
-  return useQuery({
+export const membersQuery = (classroomId: string) =>
+  queryOptions({
     queryKey: queryKeys.classrooms.members(classroomId),
     queryFn: () => fetchMembers(classroomId),
   })
+
+export function useMembers(classroomId: string) {
+  return useQuery(membersQuery(classroomId))
 }
 
 export function useSetMemberRole(classroomId: string) {

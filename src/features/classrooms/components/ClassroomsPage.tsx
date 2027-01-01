@@ -67,7 +67,7 @@ function sortClassrooms(classrooms: MyClassroom[], sort: ClassroomSort) {
 export function ClassroomsPage() {
   const user = useUser()
   const classrooms = useMyClassrooms()
-  const hasAny = classrooms.isSuccess && classrooms.data.length > 0
+  const hasAny = classrooms.data !== undefined && classrooms.data.length > 0
 
   if (classrooms.isSuccess && !hasAny && !isOnboarded(user.id)) {
     return <Navigate to="/welcome" replace />

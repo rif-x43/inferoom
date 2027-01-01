@@ -78,12 +78,13 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
   const plan = planDashboard(all, now)
   const nearExam = nextExam(all, now.date)
   // Nothing in the next few days: look further, so the next exam is always in sight.
-  const lookFurther = range.isSuccess && plan.upcoming.length === 0 && !nearExam
+  const lookFurther = range.data !== undefined && plan.upcoming.length === 0 && !nearExam
   const later = useCalendarRange(
     lookFurther ? [classroom.id] : [],
     addDays(now.date, 14),
     addDays(now.date, 60),
     'mine',
+    { partial: true },
   )
 
   const hasSections = schedule.sections.length > 0

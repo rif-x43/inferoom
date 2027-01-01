@@ -285,7 +285,7 @@ flowchart TB
   B -- yes --> C["Shell from disk<br/>no network"]
   B -- no --> N["Download the shell<br/>228 kB gzipped"]
   N --> C
-  C --> D{"Saved query cache<br/>fresh and same build?"}
+  C --> D{"Saved query cache<br/>on this phone?"}
   D -- yes --> E["Render today at once<br/>from the phone"]
   D -- no --> F["Skeletons"]
   E --> G{"Data older<br/>than 60 s?"}
@@ -300,7 +300,9 @@ flowchart TB
   class A,B,C,D,E,F,G,H,I,J,K,L,N brand
 ```
 
-The cache is versioned by build, so a deploy that changes a query's shape starts clean instead of rendering stale structures. When a deploy replaces a lazy chunk while a tab is open, the app moves the service worker to the newest version and reloads once, never in a loop.
+Going offline never leaves a page empty. While the app is open, `saveForOffline` keeps every page of each classroom on the device: this month's and next month's calendar for all sections, routine, announcements, members and courses. Ranges and filters that were never opened are cut from that copy (`savedRows`). Unopened pages can be up to 30 minutes old in the classroom in use, 3 hours in the others and a day for members and next month, which keeps the download small. A refresh that fails offline never replaces saved data.
+
+The saved cache has its own version (`SAVED_SHAPE` in `queryClient.ts`): raise it in any change that alters the shape of a query's data. It is not tied to the build, because a new version can take over while the phone is offline. When a deploy replaces a lazy chunk while a tab is open, the app moves the service worker to the newest version and reloads once, never in a loop.
 
 <br>
 

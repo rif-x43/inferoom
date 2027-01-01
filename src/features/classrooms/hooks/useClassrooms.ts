@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createClassroom,
   deleteClassroom,
@@ -20,12 +20,14 @@ export function useMyClassrooms() {
   return useQuery({ queryKey: queryKeys.classrooms.mine(), queryFn: fetchMyClassrooms })
 }
 
-export function useMySections() {
-  const user = useUser()
-  return useQuery({
+export const mySectionsQuery = (userId: string) =>
+  queryOptions({
     queryKey: queryKeys.classrooms.mySections(),
-    queryFn: () => fetchMySections(user.id),
+    queryFn: () => fetchMySections(userId),
   })
+
+export function useMySections() {
+  return useQuery(mySectionsQuery(useUser().id))
 }
 
 export function useClassroom(classroomId: string) {
