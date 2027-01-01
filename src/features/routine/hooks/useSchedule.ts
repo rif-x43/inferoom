@@ -44,6 +44,9 @@ export function useSetMySection(classroomId: string) {
     onSuccess: (_data, sectionId) => {
       queryClient.setQueryData(queryKeys.classrooms.mySection(classroomId), sectionId)
       void queryClient.invalidateQueries({ queryKey: queryKeys.classrooms.mySections() })
+      // The server picks "my" classes by section. Waiting for them means the new group's
+      // classes are on screen by the time it says you're in.
+      return queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all })
     },
   })
 }
