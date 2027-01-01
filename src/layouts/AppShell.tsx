@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useMatch } from 'react-router'
-import { OfflineBanner } from '@/components/OfflineBanner'
 import { useMyClassrooms } from '@/features/classrooms/hooks/useClassrooms'
 import { BottomNav } from '@/layouts/BottomNav'
 import { MobileTopBar } from '@/layouts/MobileTopBar'
@@ -86,7 +85,6 @@ export function AppShell() {
           inClassroom={routeClassroomId !== undefined}
           onOpenPalette={openPalette}
         />
-        <OfflineBanner />
         <main
           id="main"
           tabIndex={-1}

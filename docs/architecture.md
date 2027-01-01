@@ -293,7 +293,7 @@ flowchart TB
   G -- yes --> H
   G -- no --> I["Done · zero requests"]
   H --> J{"Network error?"}
-  J -- yes --> K["Retry up to 3 times<br/>offline banner"]
+  J -- yes --> K["Retry up to 3 times<br/>offline icon"]
   J -- "no (RLS, validation)" --> L["Show the error<br/>no pointless retries"]
 
   classDef brand fill:#1E1B4B,stroke:#6366F1,color:#FFFFFF

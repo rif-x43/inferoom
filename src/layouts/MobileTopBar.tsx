@@ -37,10 +37,9 @@ export function MobileTopBar({ classrooms, current, inClassroom, onOpenPalette }
             <ClassroomSwitcher classrooms={classrooms} current={current} mode="phone" />
           )}
         </div>
+        {/* Not a button, so no tap area: as far from Search as Search is from the avatar. */}
         {offline && (
-          <span role="img" aria-label="Offline" className="grid size-control place-items-center">
-            <WifiOff className="size-4" />
-          </span>
+          <WifiOff role="img" aria-label="Offline" className="mr-1 ml-2 size-4 shrink-0" />
         )}
         <Button variant="ghost" size="icon" aria-label="Search and jump" onClick={onOpenPalette}>
           <Search />
