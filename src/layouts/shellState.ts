@@ -6,6 +6,7 @@ const SIDEBAR_KEY = 'inferoom:sidebar-collapsed'
 const LAST_CLASSROOM_KEY = 'inferoom:last-classroom'
 const OPENED_KEY = 'inferoom:classroom-opened'
 const SORT_KEY = 'inferoom:classroom-sort'
+const FOLDED_KEY = 'inferoom:dashboard-folded'
 
 function read(key: string) {
   try {
@@ -81,6 +82,19 @@ export function savedClassroomSort(): ClassroomSort {
 
 export function saveClassroomSort(sort: ClassroomSort) {
   write(SORT_KEY, sort)
+}
+
+/** The dashboard's lists that can be folded: the rest of the day, and the next days. */
+export type DashboardList = 'day' | 'upcoming'
+
+const foldedLists = new Set((read(FOLDED_KEY) ?? '').split(','))
+
+export const isListFolded = (list: DashboardList) => foldedLists.has(list)
+
+export function saveListFolded(list: DashboardList, folded: boolean) {
+  if (folded) foldedLists.add(list)
+  else foldedLists.delete(list)
+  write(FOLDED_KEY, [...foldedLists].filter(Boolean).join(','))
 }
 
 let shortcutsOpen = false
