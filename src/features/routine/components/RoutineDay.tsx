@@ -1,20 +1,19 @@
 import type { ReactNode } from 'react'
-import { DayHeading } from '@/components/DayHeading'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
-import { OccurrenceRow } from '@/features/calendar/components/OccurrenceRow'
 import {
+  actualStart,
   attachExamsToClasses,
   byTime,
-  keyDataLine,
-  summarizeDay,
+  isStruck,
   type Occurrence,
 } from '@/features/calendar/model'
+import { DashboardRow } from '@/features/dashboard/components/DashboardRow'
 import { DayLabel } from '@/features/routine/components/DayLabel'
 import { useLinger, useTurn } from '@/features/routine/hooks/useMotion'
 import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
-import { formatClock, formatDayLong, formatTime, WEEKDAY_LONG, weekdayOf } from '@/lib/time'
+import { formatClock, formatDayLong, WEEKDAY_LONG, weekdayOf } from '@/lib/time'
 
 type RoutineDayProps = {
   date: string
@@ -31,8 +30,8 @@ type RoutineDayProps = {
 }
 
 /**
- * One day: the week's days to pick from, how long the day runs and how many classes it
- * holds, then the day's classes, exams and deadlines. Tapping one opens its details.
+ * One day: the week's days to pick from, then that day's classes, exams and deadlines as the
+ * dashboard lists them. What's over is faded. Tapping one opens its details.
  */
 export function RoutineDay({
   date,
@@ -44,8 +43,6 @@ export function RoutineDay({
   onOpen,
 }: RoutineDayProps) {
   const turn = useTurn(date)
-  const isToday = date === today.date
-  const nowMinutes = isToday ? today.minutes : null
   const onDate = occurrences.filter((o) => o.date === date)
   const holiday = onDate.find((o) => o.kind === 'holiday')
   // Classes and exams in time order, a CT folded into the class it's held in; then what's
@@ -53,41 +50,16 @@ export function RoutineDay({
   const { items: timed, examFor } = attachExamsToClasses(
     onDate
       .filter((o) => o.start !== null && (o.kind === 'class' || o.kind === 'exam'))
+      // A holiday cancels the day's classes: it says so once, not on every row.
+      .filter((o) => !(o.change?.kind === 'cancelled' && o.change.holiday !== null))
       .sort(byTime),
   )
   const items = [...timed, ...onDate.filter((o) => o.kind === 'deadline').sort(byTime)]
-  // "4 classes, 1 quiz": the day's load, then when it runs.
-  const examLine = keyDataLine(
-    onDate.filter((o) => o.kind === 'exam'),
-    ', ',
-  )
-  const summary = summarizeDay(
-    timed.filter((o) => o.kind === 'class'),
-    nowMinutes,
-  )
 
-  // From the first class or exam to the last one's end.
-  const exams = timed.filter((o) => o.kind === 'exam' && o.start !== null)
-  const starts = [summary.first, ...exams.map((o) => o.start)].filter((m) => m !== null)
-  const ends = [summary.last, ...exams.map((o) => o.end ?? o.start)].filter((m) => m !== null)
-  const span =
-    starts.length > 0 && ends.length > 0
-      ? { first: Math.min(...starts), last: Math.max(...ends) }
-      : null
-  const heading = [
-    summary.count > 0 && `${String(summary.count)} ${summary.count === 1 ? 'class' : 'classes'}`,
-    examLine,
-  ]
-    .filter(Boolean)
-    .join(', ')
-
-  // Classes carry their groups' colours, a stripe each, as in the week; exams and
-  // deadlines keep theirs.
+  // Rows carry their groups' colours, a stripe each, as in the week.
   const marker = (o: Occurrence) => {
-    const tones = o.kind === 'class' && !examFor.has(o.key) ? toneOf(o) : []
-    return tones.length > 0
-      ? tones.map((t) => toneClasses('mark', t, courseShade(o.course?.code)))
-      : undefined
+    const tones = toneOf(o).map((t) => toneClasses('mark', t, courseShade(o.course?.code)))
+    return tones.length > 0 ? tones : undefined
   }
 
   return (
@@ -130,20 +102,9 @@ export function RoutineDay({
       <section
         key={date}
         aria-label={formatDayLong(date)}
-        className={cn('space-y-3', turn !== 0 && 'animate-turn')}
+        className={cn(turn !== 0 && 'animate-turn')}
         style={{ '--turn-x': `${String(turn * 32)}px` }}
       >
-        {holiday ? (
-          <DayHeading title="Holiday" subtitle={holiday.title} />
-        ) : (
-          heading && (
-            <DayHeading
-              title={heading}
-              subtitle={span ? `${formatTime(span.first)} – ${formatTime(span.last)}` : null}
-            />
-          )
-        )}
-
         {items.length > 0 ? (
           <FadingRows
             rows={items.map((o) => ({
@@ -151,13 +112,11 @@ export function RoutineDay({
               // What's due comes after the day's classes.
               at: (o.start ?? 0) + (o.kind === 'deadline' ? 24 * 60 : 0),
               node: (
-                <OccurrenceRow
+                <DashboardRow
                   occurrence={o}
                   exam={examFor.get(o.key)}
-                  nowMinutes={nowMinutes}
-                  brief
-                  withCode
-                  markerClass={marker(o)}
+                  phase={phaseOf(o, today)}
+                  marker={marker(o)}
                   onClick={() => {
                     onOpen(o, examFor.get(o.key))
                   }}
@@ -176,6 +135,16 @@ export function RoutineDay({
       </section>
     </div>
   )
+}
+
+/** Over, on now, or still to come. */
+function phaseOf(o: Occurrence, today: { date: string; minutes: number }) {
+  if (o.date !== today.date) return o.date < today.date ? 'past' : undefined
+  if (o.start === null) return undefined
+  const start = actualStart(o)
+  const end = o.end ?? start
+  if (end <= today.minutes) return 'past'
+  return start <= today.minutes && !isStruck(o) ? 'now' : undefined
 }
 
 type Row = { key: string; at: number; node: ReactNode }
