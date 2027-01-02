@@ -25,6 +25,11 @@ export const queryKeys = {
     range: (classroomIds: readonly string[], from: string, to: string, filter: string) =>
       ['calendar', [...classroomIds].sort().join(','), from, to, filter] as const,
   },
+  /** Not under 'calendar': every key there is a range of dates. */
+  breaks: {
+    all: ['breaks'] as const,
+    classroom: (classroomId: string) => ['breaks', classroomId] as const,
+  },
   announcements: {
     all: ['announcements'] as const,
     classroom: (classroomId: string) => ['announcements', classroomId] as const,

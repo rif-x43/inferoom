@@ -1,6 +1,7 @@
 import type { Database } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 import { expectAffected } from '@/lib/supabaseResult'
+import { zonedParts } from '@/lib/time'
 
 type RawRow = Database['public']['Functions']['calendar_range']['Returns'][number]
 
@@ -76,6 +77,34 @@ export async function deleteEvent(id: string) {
   const { data, error } = await supabase.from('calendar_events').delete().eq('id', id).select('id')
   if (error) throw error
   expectAffected(data, 'Only moderators and admins can delete events.')
+}
+
+// Breaks ----------------------------------------------------------------------
+
+/** Days in a row without classes for the whole batch: a PL, an exam week, the semester break. */
+export type Break = { id: string; title: string; notes: string | null; from: string; to: string }
+
+/** Stored as holidays; a single day off is just a holiday and stays in the calendar. */
+export async function fetchBreaks(classroomId: string, timezone: string): Promise<Break[]> {
+  const { data, error } = await supabase
+    .from('calendar_events')
+    .select('id, title, notes, starts_at, ends_at')
+    .eq('classroom_id', classroomId)
+    .eq('kind', 'holiday')
+    .eq('all_day', true)
+    .neq('status', 'cancelled')
+    .is('section_id', null)
+    .order('starts_at')
+  if (error) throw error
+  return data
+    .map(({ id, title, notes, starts_at, ends_at }) => ({
+      id,
+      title,
+      notes,
+      from: zonedParts(starts_at, timezone).date,
+      to: zonedParts(ends_at ?? starts_at, timezone).date,
+    }))
+    .filter((b) => b.to > b.from)
 }
 
 // Class changes ---------------------------------------------------------------

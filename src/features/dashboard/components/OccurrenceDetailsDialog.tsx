@@ -80,7 +80,9 @@ function Details({ occurrence: o, exam: examInClass, due = [] }: OccurrenceDetai
   const exam = examInClass ?? (o.kind === 'exam' ? o : undefined)
   // Classes and exams go by their course. A deadline or event has a name of its own.
   const byCourse = o.course !== null && (o.kind === 'class' || o.kind === 'exam')
-  const context = byCourse || exam ? null : (o.course?.title ?? kindLabel[o.kind])
+  const severalDays = o.endDate > o.date
+  const label = o.kind === 'holiday' && severalDays ? 'Break' : kindLabel[o.kind]
+  const context = byCourse || exam ? null : (o.course?.title ?? label)
 
   return (
     <>
@@ -108,7 +110,10 @@ function Details({ occurrence: o, exam: examInClass, due = [] }: OccurrenceDetai
         <Line icon={Clock} className="font-semibold text-foreground">
           {timeSpanOf(o)}
         </Line>
-        <Line icon={Calendar}>{formatDayLong(o.date)}</Line>
+        <Line icon={Calendar}>
+          {formatDayLong(o.date)}
+          {severalDays && ` – ${formatDayLong(o.endDate)}`}
+        </Line>
         {o.teacher && (
           <Line icon={User} label="Teacher">
             {teacherNames(o.teacher).join(', ')}

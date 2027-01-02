@@ -7,6 +7,7 @@ import {
   addMonths,
   formatDate,
   formatDayLong,
+  formatDayMedium,
   formatMonth,
   monthGridDates,
   orderedWeekdays,
@@ -63,7 +64,8 @@ export function DatePicker({
           aria-invalid={aria['aria-invalid']}
           className={cn(bare ? bareFieldClass : fieldClass, !value && 'text-muted-foreground')}
         >
-          <span className="truncate">{shown}</span>
+          {/* A popup's row has little room, and its month shows the year. */}
+          <span className="truncate">{bare && value ? formatDayMedium(value) : shown}</span>
           {bare ? (
             <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
           ) : (

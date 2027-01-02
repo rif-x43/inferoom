@@ -207,6 +207,17 @@ const turnStyle = (turn: number, i: number) =>
 
 type Copy = { o: Occurrence; tone: Tone }
 
+/** The tallest free stretch of a column, so a break's name stays clear of the exams in it. */
+function widestGap(taken: (readonly [number, number])[], height: number) {
+  let widest = { top: 0, height: 0 }
+  let free = 0
+  for (const [top, bottom] of [...taken, [height, height] as const].sort((a, b) => a[0] - b[0])) {
+    if (top - free > widest.height) widest = { top: free, height: top - free }
+    free = Math.max(free, bottom)
+  }
+  return { top: widest.top, bottom: height - widest.top - widest.height }
+}
+
 /** One day's classes. Classes that come, go or make room for each other do it in motion. */
 function DayColumn({
   date,
@@ -269,8 +280,14 @@ function DayColumn({
     >
       {holiday && (
         // Runs up the column on a phone, where a day is narrower than most names.
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 text-center text-sm text-muted-foreground max-md:rotate-180 max-md:[writing-mode:vertical-rl]">
-          <span className="sr-only">Holiday: </span>
+        <span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 text-center text-sm text-muted-foreground max-md:rotate-180 max-md:[writing-mode:vertical-rl]"
+          style={widestGap(
+            blocks.map((b) => [y(b.o.start ?? 0), y(b.end)] as const),
+            height,
+          )}
+        >
+          <span className="sr-only">No classes: </span>
           <span className="line-clamp-2 max-h-full max-w-full">{holiday.title}</span>
         </span>
       )}

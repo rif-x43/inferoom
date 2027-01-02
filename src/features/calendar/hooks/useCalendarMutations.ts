@@ -10,12 +10,17 @@ import {
 } from '@/features/calendar/api/calendar'
 import { queryKeys } from '@/lib/queryKeys'
 
-/** Every calendar write refetches whatever ranges are cached. */
+/** Every calendar write refetches whatever ranges are cached, and the breaks. */
 function useCalendarMutation<TVariables>(mutationFn: (variables: TVariables) => Promise<void>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all }),
+    onSettled: () =>
+      Promise.all(
+        [queryKeys.calendar.all, queryKeys.breaks.all].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   })
 }
 

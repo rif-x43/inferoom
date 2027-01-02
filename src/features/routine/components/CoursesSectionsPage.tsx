@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import type { Schedule } from '@/features/routine/api/schedule'
+import { BreaksRow } from '@/features/routine/components/BreaksRow'
 import { CoursesPanel } from '@/features/routine/components/CoursesPanel'
 import { SectionsPanel } from '@/features/routine/components/SectionsPanel'
 import { PeriodDialog } from '@/features/routine/components/PeriodDialog'
@@ -65,7 +66,7 @@ export function CoursesSectionsPage() {
   )
 }
 
-/** The routine's two settings, one quiet row each, Edit beside them. */
+/** The routine's settings, one quiet row each, Edit beside them. */
 function Setup({
   classroomId,
   schedule,
@@ -106,6 +107,7 @@ function Setup({
           </span>
         )}
       </SetupRow>
+      <BreaksRow classroomId={classroomId} schedule={schedule} />
       <SetupRow
         label="Class period"
         onEdit={

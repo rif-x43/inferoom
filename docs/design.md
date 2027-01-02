@@ -63,7 +63,7 @@ A word first. Three colours at most:
 | Changed: room, time, late, moved | One amber. `status-changed` for dots and rules, `status-changed-text` for the word (darker in light so it meets AA) |
 | Exam                             | `status-exam` (the accent): "CT2 · CSE2203"                                                                         |
 | Deadline                         | No colour: "**Due** · Assignment 3" in the foreground                                                               |
-| Holiday                          | No colour: whole cell in `tint-holiday` plus the word                                                               |
+| Holiday or break                 | No colour: whole cell in `tint-holiday` plus its name                                                               |
 
 ### Course palette
 
