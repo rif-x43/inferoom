@@ -1,27 +1,27 @@
-import { Calendar, CircleAlert, Clock, PencilLine, User, type LucideIcon } from 'lucide-react'
+import {
+  AlarmClock,
+  Calendar,
+  CircleAlert,
+  Clock,
+  PencilLine,
+  User,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { LinkifiedText } from '@/components/LinkifiedText'
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
+import { OccurrenceHeader } from '@/features/calendar/components/OccurrenceHeader'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  actualStart,
   changeLabel,
   changeTone,
   changeToneClass,
   type Change,
+  timeSpanOf,
   type Occurrence,
 } from '@/features/calendar/model'
 import { teacherNames } from '@/features/routine/model'
-import { formatClock, formatDayLong, formatTime } from '@/lib/time'
+import { formatDayLong, formatTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
-
-const NOON = 12 * 60
 
 const kindLabel: Record<Occurrence['kind'], string> = {
   class: 'Class',
@@ -35,6 +35,8 @@ export type OccurrenceDetails = {
   occurrence: Occurrence
   /** A CT or quiz held in this class period. */
   exam?: Occurrence
+  /** What's due for this class's course that day. */
+  due?: Occurrence[]
 }
 
 /**
@@ -63,15 +65,6 @@ export function OccurrenceDetailsDialog({
   )
 }
 
-/** '9:00 – 10:15 AM', '11:30 AM – 12:45 PM', '9:00 AM', or 'All day'. */
-function timeOf(o: Occurrence) {
-  if (o.start === null) return 'All day'
-  const start = actualStart(o)
-  if (o.end === null || o.end === o.start) return formatTime(start)
-  const sameHalf = start < NOON === o.end < NOON
-  return `${sameHalf ? formatClock(start) : formatTime(start)} – ${formatTime(o.end)}`
-}
-
 /** The room and time above are already the new ones, so these say what's different. */
 function changeText(change: Change) {
   if (change.kind === 'room') return `New room, was ${change.from}`
@@ -83,7 +76,7 @@ function changeText(change: Change) {
  * What and where, the exam if there is one, when and who, then anything out of the ordinary.
  * The values speak for themselves: icons mark them, and labels are only for screen readers.
  */
-function Details({ occurrence: o, exam: examInClass }: OccurrenceDetails) {
+function Details({ occurrence: o, exam: examInClass, due = [] }: OccurrenceDetails) {
   const exam = examInClass ?? (o.kind === 'exam' ? o : undefined)
   // Classes and exams go by their course. A deadline or event has a name of its own.
   const byCourse = o.course !== null && (o.kind === 'class' || o.kind === 'exam')
@@ -91,29 +84,7 @@ function Details({ occurrence: o, exam: examInClass }: OccurrenceDetails) {
 
   return (
     <>
-      <DialogHeader className="gap-2 text-left">
-        <DialogDescription className="flex flex-wrap gap-x-2 pr-8 text-xs">
-          {o.course && <span className="text-foreground">{o.course.code}</span>}
-          {context && <span>{context}</span>}
-          {o.sectionName && <span>Section {o.sectionName}</span>}
-        </DialogDescription>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline-last gap-x-4">
-          <DialogTitle className="text-xl leading-6 tracking-tight text-pretty wrap-break-word">
-            {byCourse ? o.course?.title : o.title}
-          </DialogTitle>
-          {o.room && (
-            <p
-              className={cn(
-                'font-semibold tracking-tight whitespace-nowrap',
-                o.room.length > 6 ? 'text-xl leading-6' : 'text-3xl leading-6',
-              )}
-            >
-              <span className="sr-only">Room </span>
-              {o.room}
-            </p>
-          )}
-        </div>
-      </DialogHeader>
+      <OccurrenceHeader occurrence={o} context={context} byCourse={byCourse} />
 
       {exam && (
         <div className="rounded-lg bg-status-exam/10 p-3">
@@ -135,7 +106,7 @@ function Details({ occurrence: o, exam: examInClass }: OccurrenceDetails) {
 
       <div className="space-y-2 text-muted-foreground">
         <Line icon={Clock} className="font-semibold text-foreground">
-          {timeOf(o)}
+          {timeSpanOf(o)}
         </Line>
         <Line icon={Calendar}>{formatDayLong(o.date)}</Line>
         {o.teacher && (
@@ -144,6 +115,13 @@ function Details({ occurrence: o, exam: examInClass }: OccurrenceDetails) {
           </Line>
         )}
       </div>
+
+      {due.map((d) => (
+        <Line key={d.key} icon={AlarmClock} label="Due" className="font-semibold text-status-exam">
+          {d.title}
+          {d.start !== null && `, ${formatTime(d.start)}`}
+        </Line>
+      ))}
 
       {o.change && (
         <div>

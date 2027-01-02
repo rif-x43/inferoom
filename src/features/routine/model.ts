@@ -131,8 +131,16 @@ export function togglePick(picked: readonly string[], id: string) {
   return picked.length > 1 ? picked.filter((p) => p !== id) : [...picked]
 }
 
-/** The semester the routine runs for: earliest start and latest end of its slots. */
-export function semesterOf(slots: ScheduleSlot[]) {
+/** A class on one date only (Repeats: None), stored as a slot that starts and ends that day. */
+export const isSingleClass = (s: Pick<ScheduleSlot, 'effective_from' | 'effective_to'>) =>
+  s.effective_from === s.effective_to
+
+/** The classes that repeat: what the week, its hours and the semester are read from. */
+export const repeatingSlots = (slots: ScheduleSlot[]) => slots.filter((s) => !isSingleClass(s))
+
+/** The semester the routine runs for: earliest start and latest end of its repeating classes. */
+export function semesterOf(all: ScheduleSlot[]) {
+  const slots = repeatingSlots(all)
   const [first, ...rest] = slots
   if (!first) return null
   let from = first.effective_from
@@ -164,12 +172,14 @@ export function firstClassDate(
 const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4]
 
 /** Weekdays that have classes on the routine. */
-export function workingDaysOf(slots: ScheduleSlot[]) {
+export function workingDaysOf(all: ScheduleSlot[]) {
+  const slots = repeatingSlots(all)
   return new Set(slots.length > 0 ? slots.map((s) => s.weekday) : DEFAULT_WORKING_DAYS)
 }
 
 /** Where the week view's time lines start counting: the routine's earliest class, else 8 AM. */
-export function periodAnchorOf(slots: ScheduleSlot[]) {
+export function periodAnchorOf(all: ScheduleSlot[]) {
+  const slots = repeatingSlots(all)
   return slots.length > 0 ? Math.min(...slots.map((s) => toMinutes(s.start_time))) : 8 * 60
 }
 

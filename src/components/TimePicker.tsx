@@ -1,6 +1,6 @@
-import { Clock } from 'lucide-react'
+import { ChevronDown, Clock } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { fieldClass } from '@/components/DatePicker'
+import { bareFieldClass, fieldClass } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatTime, toMinutes, toTimeValue } from '@/lib/time'
@@ -13,6 +13,8 @@ type TimePickerProps = {
   onChange: (time: string) => void
   /** Minutes between choices. */
   step?: number
+  /** Plain text without a box or icon, for a popup's own rows. */
+  bare?: boolean
   'aria-label'?: string
   'aria-invalid'?: boolean
 }
@@ -20,7 +22,14 @@ type TimePickerProps = {
 const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 /** A field that opens hour, minute and AM/PM columns, styled like the other inputs. */
-export function TimePicker({ id, value, onChange, step = 5, ...aria }: TimePickerProps) {
+export function TimePicker({
+  id,
+  value,
+  onChange,
+  step = 5,
+  bare = false,
+  ...aria
+}: TimePickerProps) {
   const [open, setOpen] = useState(false)
   const minutes = toMinutes(value || '00:00')
   const hour24 = Math.floor(minutes / 60) % 24
@@ -45,10 +54,14 @@ export function TimePicker({ id, value, onChange, step = 5, ...aria }: TimePicke
           type="button"
           aria-label={aria['aria-label']}
           aria-invalid={aria['aria-invalid']}
-          className={cn(fieldClass, !value && 'text-muted-foreground')}
+          className={cn(bare ? bareFieldClass : fieldClass, !value && 'text-muted-foreground')}
         >
           <span className="truncate">{value ? formatTime(minutes) : 'Pick a time'}</span>
-          <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {bare ? (
+            <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
+          ) : (
+            <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-2">

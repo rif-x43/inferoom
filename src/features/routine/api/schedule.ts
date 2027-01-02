@@ -137,7 +137,8 @@ export type DateRange = { from: string; to: string }
 
 /**
  * Moves the semester: every slot that started on the old first day gets the new one,
- * and likewise for the last day. Slots added mid-semester keep their own start.
+ * and likewise for the last day. Slots added mid-semester keep their own start, and single
+ * classes (first day = last day) keep their date.
  * Two requests, ordered so each row stays valid (end >= start) in between.
  */
 export async function updateSemester(classroomId: string, current: DateRange, next: DateRange) {
@@ -147,12 +148,14 @@ export async function updateSemester(classroomId: string, current: DateRange, ne
       .update({ effective_from: next.from })
       .eq('classroom_id', classroomId)
       .eq('effective_from', current.from)
+      .gt('effective_to', current.from)
   const moveTo = () =>
     supabase
       .from('routine_slots')
       .update({ effective_to: next.to })
       .eq('classroom_id', classroomId)
       .eq('effective_to', current.to)
+      .lt('effective_from', current.to)
 
   const steps = next.to > current.to ? [moveTo, moveFrom] : [moveFrom, moveTo]
   for (const step of steps) {

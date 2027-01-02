@@ -230,6 +230,12 @@
       transform: translateX(var(--turn-x, 0)) scale(var(--turn-scale, 1));
     }
   }
+  --animate-nudge: nudge 1.6s ease-in-out infinite;
+  @keyframes nudge {
+    50% {
+      transform: translateY(4px);
+    }
+  }
   --radius-*: initial;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -421,6 +427,15 @@ html.theme-reveal::view-transition-new(root) {
  * tone-g1..g6 picks the group, tone-s0..s3 the course shade.
  */
 @layer components {
+  /* A line just under typed text, while the input keeps its full height to tap. */
+  .typing-line {
+    --line: var(--input);
+    background: linear-gradient(var(--line), var(--line)) no-repeat 0
+      calc(50% + var(--line-y, 0.875rem)) / 100% 1px;
+  }
+  .typing-line:focus {
+    --line: var(--accent);
+  }
   .tone-live,
   .tone-past,
   .tone-mark {

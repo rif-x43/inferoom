@@ -64,9 +64,16 @@ export function RoutineView({
   const allSlots = schedule.routine_slots
   const workingDays = workingDaysOf(allSlots)
   const works = (d: string) => workingDays.has(weekdayOf(d))
-  // A day off shows only when something is on it; a holiday on one is no news.
+  // A day off shows only when something is on it; a holiday on one is no news, and the week
+  // has no block for a deadline.
   const busy = (rows: Occurrence[] | undefined, d: string) =>
-    (rows ?? []).some((o) => o.date === d && o.kind !== 'holiday' && shows(o))
+    (rows ?? []).some(
+      (o) =>
+        o.date === d &&
+        o.kind !== 'holiday' &&
+        !(view === 'week' && o.kind === 'deadline') &&
+        shows(o),
+    )
 
   // On a day off with nothing on it, the routine opens on the next working day.
   const offToday = !works(now.date)
@@ -230,7 +237,7 @@ export function RoutineView({
               onAdd={
                 editable
                   ? (d, startMinutes) => {
-                      details.editSlot({ weekday: weekdayOf(d), startMinutes })
+                      details.editSlot({ date: d, startMinutes })
                     }
                   : undefined
               }
@@ -244,7 +251,7 @@ export function RoutineView({
           <Button
             variant="secondary"
             onClick={() => {
-              details.editSlot({ weekday: weekdayOf(date), startMinutes: 8 * 60 })
+              details.editSlot({ date, startMinutes: 8 * 60 })
             }}
           >
             <Plus />

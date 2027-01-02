@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 
 type ConfirmDeleteButtonProps = {
   label: string
+  /** Only the bin; the label is for screen readers. */
+  iconOnly?: boolean
   title: string
   description: string
   pending: boolean
@@ -23,6 +25,7 @@ type ConfirmDeleteButtonProps = {
 
 export function ConfirmDeleteButton({
   label,
+  iconOnly = false,
   title,
   description,
   pending,
@@ -32,9 +35,15 @@ export function ConfirmDeleteButton({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" className="rounded-full text-destructive">
+        <Button
+          type="button"
+          variant="ghost"
+          size={iconOnly ? 'icon' : 'default'}
+          className="rounded-full text-destructive"
+          aria-label={label}
+        >
           <Trash2 />
-          {label}
+          {!iconOnly && label}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="rounded-2xl">

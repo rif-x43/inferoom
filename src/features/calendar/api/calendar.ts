@@ -84,6 +84,13 @@ export type ClassChangeInput =
   | { kind: 'cancelled'; note: string | null }
   | { kind: 'room_changed'; new_room: string; note: string | null }
   | { kind: 'late'; late_minutes: number; note: string | null }
+  | {
+      kind: 'rescheduled'
+      new_date: string
+      new_start: string
+      new_end: string
+      note: string | null
+    }
 
 /**
  * One change per class occurrence: setting a new one replaces the old. Not an upsert:
@@ -100,9 +107,9 @@ export async function setClassChange(
     kind: change.kind,
     new_room: change.kind === 'room_changed' ? change.new_room : null,
     late_minutes: change.kind === 'late' ? change.late_minutes : null,
-    new_date: null,
-    new_start: null,
-    new_end: null,
+    new_date: change.kind === 'rescheduled' ? change.new_date : null,
+    new_start: change.kind === 'rescheduled' ? change.new_start : null,
+    new_end: change.kind === 'rescheduled' ? change.new_end : null,
     note: change.note,
   }
   const updated = await supabase

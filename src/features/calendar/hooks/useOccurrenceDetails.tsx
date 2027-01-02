@@ -34,8 +34,11 @@ export function useOccurrenceDetails({
   const [change, setChange] = useState<Opened<Occurrence>>(closed)
   const [event, setEvent] = useState<Opened<Occurrence>>(closed)
 
-  const show = (occurrence: Occurrence, exam?: Occurrence) => {
-    setDetails({ open: true, value: { occurrence: withExamTeacher(occurrence, schedule), exam } })
+  const show = (occurrence: Occurrence, exam?: Occurrence, due?: Occurrence[]) => {
+    setDetails({
+      open: true,
+      value: { occurrence: withExamTeacher(occurrence, schedule), exam, due },
+    })
   }
   const editSlot = (draft: SlotDraft) => {
     setSlot({ open: true, value: draft })
@@ -116,6 +119,7 @@ export function useOccurrenceDetails({
           <ClassChangeDialog
             classroomId={classroomId}
             occurrence={change.value}
+            weekStart={schedule.week_start}
             open={change.open}
             onOpenChange={(open) => {
               setChange((d) => ({ ...d, open }))
