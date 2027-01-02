@@ -479,7 +479,7 @@ function SlotForm({
           </div>
         )}
         <Button type="submit" disabled={!valid} loading={save.isPending}>
-          {existing ? 'Save' : 'Add class'}
+          {existing ? 'Save' : 'Add'}
         </Button>
       </DialogFooter>
     </form>

@@ -255,7 +255,7 @@ export function RoutineView({
             }}
           >
             <Plus />
-            Add class
+            Add
           </Button>
         </div>
       )}
