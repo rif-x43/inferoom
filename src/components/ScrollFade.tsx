@@ -3,10 +3,19 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * The part of a popup that scrolls when it has to. While there is more below, the end fades
- * out under an arrow that nudges downwards.
+ * The part of a popup (or a column) that scrolls when it has to. While there is more below, the
+ * end fades out under an arrow that nudges downwards.
  */
-export function ScrollFade({ children, className }: { children: ReactNode; className?: string }) {
+export function ScrollFade({
+  children,
+  className,
+  fadeFrom = 'from-popover',
+}: {
+  children: ReactNode
+  className?: string
+  /** The surface it sits on. */
+  fadeFrom?: 'from-popover' | 'from-background'
+}) {
   const end = useRef<HTMLSpanElement>(null)
   const [more, setMore] = useState(false)
   useEffect(() => {
@@ -33,7 +42,8 @@ export function ScrollFade({ children, className }: { children: ReactNode; class
       </div>
       <div
         className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-linear-to-t from-popover to-transparent transition-opacity duration-300',
+          'pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-linear-to-t to-transparent transition-opacity duration-300',
+          fadeFrom,
           !more && 'opacity-0',
         )}
         aria-hidden="true"

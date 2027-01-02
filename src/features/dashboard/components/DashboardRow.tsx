@@ -55,6 +55,8 @@ export function DashboardRow({
   const byCourse = o.course !== null && o.kind === 'exam'
   const trailing = byCourse ? o.title : o.kind === 'deadline' ? o.course?.code : o.room
   const note = withNote ? exam?.notes || o.changeNote || o.notes : null
+  // One line: its line breaks become commas.
+  const oneLine = note?.trim().replace(/[\s,]*\n[\s,]*/g, ', ')
   return (
     <ListRow
       onClick={onClick}
@@ -75,7 +77,7 @@ export function DashboardRow({
         </span>
       }
       title={byCourse ? o.course?.title : o.title}
-      meta={note ? <span className="block truncate">{note}</span> : undefined}
+      meta={oneLine ? <span className="block truncate">{oneLine}</span> : undefined}
       trailing={trailing ?? undefined}
       trailingMeta={
         o.change ? (

@@ -92,7 +92,8 @@ export function MonthGrid({
                   tap(e, date)
                 }}
                 className={cn(
-                  'relative isolate flex min-h-15 cursor-pointer touch-manipulation flex-col items-center gap-1 px-1 py-2 transition-colors hover:bg-hover md:min-h-19',
+                  // Beside the day's list, six weeks fit the window's height.
+                  'relative isolate flex min-h-16 cursor-pointer touch-manipulation flex-col items-center gap-1 px-1 py-2 transition-colors hover:bg-hover md:min-h-21 wide:min-h-[clamp(3.25rem,calc((100dvh-16.5rem)/6),5.25rem)]',
                   // The selected day's fill fades out on one day and in on the other.
                   'before:absolute before:inset-0 before:-z-10 before:bg-selected before:transition-[opacity,scale] before:duration-300',
                   active ? 'hover:bg-transparent' : 'before:scale-80 before:opacity-0',
