@@ -79,6 +79,7 @@ The files in `supabase/tests/` are SQL scripts you paste into the Supabase SQL e
 | `rls_account_deletion.sql`    | Deleting an account and what happens to its classrooms |
 | `classroom_avatars.sql`       | Avatar storage access                                  |
 | `routine_alternate_weeks.sql` | Labs that repeat every other week                      |
+| `routine_titles_labels.sql`   | Classes without a course, and class labels             |
 | `function_privileges.sql`     | No function is callable without an explicit grant      |
 
 ## Deploy
