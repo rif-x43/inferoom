@@ -5,7 +5,9 @@ import {
   actualStart,
   attachExamsToClasses,
   byTime,
+  holidayOn,
   isStruck,
+  offForHoliday,
   type Occurrence,
 } from '@/features/calendar/model'
 import { DashboardRow } from '@/features/dashboard/components/DashboardRow'
@@ -44,14 +46,14 @@ export function RoutineDay({
 }: RoutineDayProps) {
   const turn = useTurn(date)
   const onDate = occurrences.filter((o) => o.date === date)
-  const holiday = onDate.find((o) => o.kind === 'holiday')
+  const holiday = holidayOn(occurrences, date)
   // Classes and exams in time order, a CT folded into the class it's held in; then what's
   // due that day. Other events live on the calendar.
   const { items: timed, examFor } = attachExamsToClasses(
     onDate
       .filter((o) => o.start !== null && (o.kind === 'class' || o.kind === 'exam'))
       // A holiday cancels the day's classes: it says so once, not on every row.
-      .filter((o) => !(o.change?.kind === 'cancelled' && o.change.holiday !== null))
+      .filter((o) => !(holiday && offForHoliday(o)))
       .sort(byTime),
   )
   const items = [...timed, ...onDate.filter((o) => o.kind === 'deadline').sort(byTime)]
@@ -128,7 +130,7 @@ export function RoutineDay({
           <NoClasses
             date={date}
             holiday={holiday?.title ?? null}
-            next={nextClassDay(occurrences, date)}
+            next={nextBusyDay(occurrences, date)}
             onSelectDate={onSelectDate}
           />
         )}
@@ -172,15 +174,17 @@ function FadingRows({ rows }: { rows: Row[] }) {
   ))
 }
 
-/** The first later date in the week that has a class, for the empty state's shortcut. */
-function nextClassDay(occurrences: Occurrence[], after: string) {
+/** The first later date in the week with a class or an exam, for the empty state's shortcut. */
+function nextBusyDay(occurrences: Occurrence[], after: string) {
   const later = occurrences
-    .filter((o) => o.kind === 'class' && o.date > after && o.change?.kind !== 'cancelled')
+    .filter((o) => (o.kind === 'class' || o.kind === 'exam') && o.date > after && !isStruck(o))
     .sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b))
   const [first] = later
   if (!first) return null
-  const count = later.filter((o) => o.date === first.date).length
-  return { date: first.date, count, start: first.start ?? 0 }
+  const count = later.filter((o) => o.date === first.date && o.kind === 'class').length
+  // In a break there are only exams.
+  const what = count === 0 ? first.title : count === 1 ? '1 class' : `${String(count)} classes`
+  return { date: first.date, what, start: first.start ?? 0 }
 }
 
 function NoClasses({
@@ -191,7 +195,7 @@ function NoClasses({
 }: {
   date: string
   holiday: string | null
-  next: { date: string; count: number; start: number } | null
+  next: { date: string; what: string; start: number } | null
   onSelectDate: (date: string) => void
 }) {
   return (
@@ -200,7 +204,7 @@ function NoClasses({
       title={holiday ? `No classes: ${holiday}` : `No classes on ${WEEKDAY_LONG[weekdayOf(date)]}`}
       message={
         next
-          ? `${WEEKDAY_LONG[weekdayOf(next.date)]} has ${String(next.count)} ${next.count === 1 ? 'class' : 'classes'}, from ${formatClock(next.start)}.`
+          ? `${WEEKDAY_LONG[weekdayOf(next.date)]} has ${next.what}, from ${formatClock(next.start)}.`
           : 'Nothing else on the routine this week.'
       }
       action={

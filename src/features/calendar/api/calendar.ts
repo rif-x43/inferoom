@@ -1,6 +1,7 @@
 import type { Database } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 import { expectAffected } from '@/lib/supabaseResult'
+import { zonedParts } from '@/lib/time'
 
 type RawRow = Database['public']['Functions']['calendar_range']['Returns'][number]
 
@@ -78,12 +79,47 @@ export async function deleteEvent(id: string) {
   expectAffected(data, 'Only moderators and admins can delete events.')
 }
 
+// Breaks ----------------------------------------------------------------------
+
+/** Days in a row without classes for the whole batch: a PL, an exam week, the semester break. */
+export type Break = { id: string; title: string; notes: string | null; from: string; to: string }
+
+/** Stored as holidays; a single day off is just a holiday and stays in the calendar. */
+export async function fetchBreaks(classroomId: string, timezone: string): Promise<Break[]> {
+  const { data, error } = await supabase
+    .from('calendar_events')
+    .select('id, title, notes, starts_at, ends_at')
+    .eq('classroom_id', classroomId)
+    .eq('kind', 'holiday')
+    .eq('all_day', true)
+    .neq('status', 'cancelled')
+    .is('section_id', null)
+    .order('starts_at')
+  if (error) throw error
+  return data
+    .map(({ id, title, notes, starts_at, ends_at }) => ({
+      id,
+      title,
+      notes,
+      from: zonedParts(starts_at, timezone).date,
+      to: zonedParts(ends_at ?? starts_at, timezone).date,
+    }))
+    .filter((b) => b.to > b.from)
+}
+
 // Class changes ---------------------------------------------------------------
 
 export type ClassChangeInput =
   | { kind: 'cancelled'; note: string | null }
   | { kind: 'room_changed'; new_room: string; note: string | null }
   | { kind: 'late'; late_minutes: number; note: string | null }
+  | {
+      kind: 'rescheduled'
+      new_date: string
+      new_start: string
+      new_end: string
+      note: string | null
+    }
 
 /**
  * One change per class occurrence: setting a new one replaces the old. Not an upsert:
@@ -100,9 +136,9 @@ export async function setClassChange(
     kind: change.kind,
     new_room: change.kind === 'room_changed' ? change.new_room : null,
     late_minutes: change.kind === 'late' ? change.late_minutes : null,
-    new_date: null,
-    new_start: null,
-    new_end: null,
+    new_date: change.kind === 'rescheduled' ? change.new_date : null,
+    new_start: change.kind === 'rescheduled' ? change.new_start : null,
+    new_end: change.kind === 'rescheduled' ? change.new_end : null,
     note: change.note,
   }
   const updated = await supabase

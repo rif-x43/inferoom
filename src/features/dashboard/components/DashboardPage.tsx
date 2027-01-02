@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useZonedNow } from '@/hooks/useZonedNow'
 import { useCurrentClassroom } from '@/features/classrooms/hooks/useCurrentClassroom'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
-import type { Occurrence } from '@/features/calendar/model'
+import { holidayOn, type Occurrence } from '@/features/calendar/model'
 import { DashboardOverview } from '@/features/dashboard/components/DashboardOverview'
 import {
   OccurrenceDetailsDialog,
@@ -175,7 +175,7 @@ function Dashboard({ schedule, mySectionId }: { schedule: Schedule; mySectionId:
       <DashboardOverview
         plan={plan}
         farExam={nearExam ?? (lookFurther ? nextExam(later.data ?? [], now.date) : undefined)}
-        holiday={all.find((o) => o.date === now.date && o.kind === 'holiday')?.title}
+        holiday={holidayOn(all, now.date)?.title}
         now={now}
         onOpen={openDetails}
       />

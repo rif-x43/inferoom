@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -7,6 +7,7 @@ import {
   addMonths,
   formatDate,
   formatDayLong,
+  formatDayMedium,
   formatMonth,
   monthGridDates,
   orderedWeekdays,
@@ -25,6 +26,8 @@ type DatePickerProps = {
   /** 0 = Sunday; the classroom's first day of the week. */
   weekStart?: number
   placeholder?: string
+  /** Plain text without a box or icon, for a popup's own rows. */
+  bare?: boolean
   'aria-label'?: string
   'aria-invalid'?: boolean
 }
@@ -44,6 +47,7 @@ export function DatePicker({
   min,
   weekStart = 0,
   placeholder = 'Pick a date',
+  bare = false,
   ...aria
 }: DatePickerProps) {
   const [open, setOpen] = useState(false)
@@ -58,10 +62,15 @@ export function DatePicker({
           // A label of its own replaces the text, so it carries the date too.
           aria-label={aria['aria-label'] && `${aria['aria-label']}: ${shown}`}
           aria-invalid={aria['aria-invalid']}
-          className={cn(fieldClass, !value && 'text-muted-foreground')}
+          className={cn(bare ? bareFieldClass : fieldClass, !value && 'text-muted-foreground')}
         >
-          <span className="truncate">{shown}</span>
-          <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {/* A popup's row has little room, and its month shows the year. */}
+          <span className="truncate">{bare && value ? formatDayMedium(value) : shown}</span>
+          {bare ? (
+            <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
+          ) : (
+            <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-3">
@@ -82,6 +91,10 @@ export function DatePicker({
 /** The trigger of a picker field: the same box as <Input>, with an icon at the end. */
 export const fieldClass =
   'flex h-control w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-left text-base tabular-nums transition-colors outline-none hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive data-[state=open]:border-primary'
+
+/** The same trigger as plain text. */
+export const bareFieldClass =
+  'flex h-control min-w-0 cursor-pointer items-center gap-1 rounded-md text-left tabular-nums outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive data-[state=open]:text-accent'
 
 function MonthPicker({
   value,

@@ -63,7 +63,7 @@ A word first. Three colours at most:
 | Changed: room, time, late, moved | One amber. `status-changed` for dots and rules, `status-changed-text` for the word (darker in light so it meets AA) |
 | Exam                             | `status-exam` (the accent): "CT2 · CSE2203"                                                                         |
 | Deadline                         | No colour: "**Due** · Assignment 3" in the foreground                                                               |
-| Holiday                          | No colour: whole cell in `tint-holiday` plus the word                                                               |
+| Holiday or break                 | No colour: whole cell in `tint-holiday` plus its name                                                               |
 
 ### Course palette
 
@@ -73,7 +73,7 @@ Eight cool hues, the same in both themes, at one lightness and chroma per theme:
 | ---- | ----- | ---- | ---- | ---- | ------ | ------ | ---- | ---- |
 | Hue  | 170   | 195  | 220  | 245  | 270    | 300    | 325  | 350  |
 
-The hues skip red (20–40) and amber (60–90), and stay clear of them under protanopia and deuteranopia; that's why the palette starts at 170, not 150. A course shows as a 3 px rule (`w-rule`) in lists and blocks, or a 6 px dot (`size-dot`) in compact spots, always beside its code. In the current routine grid a block gets a 15% tint and a 40% border with `foreground` text.
+The hues skip red (20–40) and amber (60–90), and stay clear of them under protanopia and deuteranopia; that's why the palette starts at 170, not 150. A course shows as a 3 px rule (`w-rule`) in lists and blocks, or a 6 px dot (`size-dot`) in compact spots, always beside its code. In the week routine a block is filled in its group's hue, and a folded corner in a deep shade of it says there is an exam, a deadline or a change.
 
 The database enum `course_color` keeps its original 10 names; `courseSlot` in `features/routine/model.ts` maps each to a hue (lime and rose share hues with emerald and fuchsia). The picker offers one value per hue.
 
@@ -216,6 +216,8 @@ Every interactive control has hover, pressed, focus-visible, disabled and (where
 | Avatar            | `components/UserAvatar.tsx`, `lib/avatar.ts`  | Photo, or initials on one of eight soft tones from the user id (the same tone everywhere)                                                |
 | Role badge        | `components/RoleBadge.tsx`                    | Admin and Moderator only. Members get no badge                                                                                           |
 | Member sheet      | `features/members/components/MemberSheet.tsx` | Avatar, name, role, bio, section, joined date, student ID (admins and moderators only). Never the email                                  |
+| Popup row         | `components/FieldRow.tsx`                     | One fact you can change: icon, then the value. An arrow means choose, a line under it means type. Choices open over the empty right side |
+| Popup scroll      | `components/ScrollFade.tsx`                   | While there is more below, the end fades under an arrow that nudges down                                                                 |
 
 ## Class card
 

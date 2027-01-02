@@ -1,9 +1,10 @@
-import { Loader2 } from 'lucide-react'
+import { Calendar, CalendarRange, Clock, Repeat as RepeatIcon, User, Users } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteButton } from '@/components/ConfirmDeleteButton'
 import { DatePicker } from '@/components/DatePicker'
-import { SegmentedControl } from '@/components/SegmentedControl'
+import { bareInput, bareSelect, FieldRow, RowSelectContent } from '@/components/FieldRow'
+import { ScrollFade } from '@/components/ScrollFade'
 import { TimePicker } from '@/components/TimePicker'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,8 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -23,11 +22,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { EventForm } from '@/features/calendar/components/EventDialog'
+import { KINDS, type Kind, type NewEvent } from '@/features/calendar/eventKinds'
 import type { Schedule, ScheduleSlot } from '@/features/routine/api/schedule'
 import { useDeleteSlot, useSaveSlot } from '@/features/routine/hooks/useSchedule'
 import {
   courseColorClasses,
   firstClassDate,
+  isSingleClass,
+  repeatingSlots,
   sectionLabel,
   semesterOf,
   sortSections,
@@ -36,28 +39,27 @@ import { dbErrorMessage, errorMessage } from '@/lib/errors'
 import {
   addDays,
   daysBetween,
-  formatDate,
+  formatDayShort,
   orderedWeekdays,
   toMinutes,
   toTimeValue,
   WEEKDAY_LONG,
+  weekdayOf,
   zonedToday,
 } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 const WHOLE_BATCH = 'batch'
 const REPEATS = [
+  { value: 'none', label: 'None' },
   { value: 'weekly', label: 'Every week' },
   { value: 'alternate', label: 'Every other week' },
 ] as const
-const CYCLE_WEEKS = [
-  { value: '0', label: 'Week 1' },
-  { value: '1', label: 'Week 2' },
-] as const
+type Repeat = (typeof REPEATS)[number]['value']
 const MAX_SPAN_DAYS = 400
 
 /** What to open the dialog with: an existing slot, or a tapped empty cell. */
-export type SlotDraft = { slot: ScheduleSlot } | { weekday: number; startMinutes: number }
+export type SlotDraft = { slot: ScheduleSlot } | { date: string; startMinutes: number }
 
 type SlotDialogProps = {
   classroomId: string
@@ -70,9 +72,9 @@ type SlotDialogProps = {
 export function SlotDialog({ draft, open, onOpenChange, ...props }: SlotDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-lg">
+      <DialogContent className="sm:max-w-md">
         {draft && (
-          <SlotForm
+          <AddOrEdit
             {...props}
             draft={draft}
             onDone={() => {
@@ -85,10 +87,30 @@ export function SlotDialog({ draft, open, onOpenChange, ...props }: SlotDialogPr
   )
 }
 
+type FormProps = Omit<SlotDialogProps, 'open' | 'onOpenChange' | 'draft'> & {
+  draft: SlotDraft
+  onDone: () => void
+}
+
+/** A class; while adding, its kind can be switched to an exam, a deadline or an event. */
+function AddOrEdit(props: FormProps) {
+  const [event, setEvent] = useState<NewEvent | null>(null)
+  if (!event) return <SlotForm {...props} onPickEvent={setEvent} />
+  return (
+    <EventForm
+      {...props}
+      draft={event}
+      onPickClass={() => {
+        setEvent(null)
+      }}
+    />
+  )
+}
+
 /** The length most classes already have, so a new one usually needs no end-time edit. */
 function usualDuration(slots: ScheduleSlot[]) {
   const counts = new Map<number, number>()
-  for (const s of slots) {
+  for (const s of repeatingSlots(slots)) {
     const length = toMinutes(s.end_time) - toMinutes(s.start_time)
     counts.set(length, (counts.get(length) ?? 0) + 1)
   }
@@ -108,10 +130,8 @@ function SlotForm({
   schedule,
   draft,
   onDone,
-}: Omit<SlotDialogProps, 'open' | 'onOpenChange' | 'draft'> & {
-  draft: SlotDraft
-  onDone: () => void
-}) {
+  onPickEvent,
+}: FormProps & { onPickEvent: (event: NewEvent) => void }) {
   const existing = 'slot' in draft ? draft.slot : undefined
   const semester = semesterOf(schedule.routine_slots)
   const defaultStart = existing
@@ -119,13 +139,15 @@ function SlotForm({
     : 'startMinutes' in draft
       ? draft.startMinutes
       : 480
-  const fallbackFrom = zonedToday(schedule.timezone).date
+  const today = zonedToday(schedule.timezone).date
 
   const [courseId, setCourseId] = useState(existing?.course_id ?? '')
   const [sectionId, setSectionId] = useState(existing?.section_id ?? WHOLE_BATCH)
   const [weekday, setWeekday] = useState(
-    existing?.weekday ?? ('weekday' in draft ? draft.weekday : 0),
+    existing?.weekday ?? weekdayOf('date' in draft ? draft.date : today),
   )
+  // The date of a class that doesn't repeat.
+  const [day, setDay] = useState(existing?.effective_from ?? ('date' in draft ? draft.date : today))
   const [start, setStart] = useState(existing?.start_time.slice(0, 5) ?? toTimeValue(defaultStart))
   const [end, setEnd] = useState(
     existing?.end_time.slice(0, 5) ??
@@ -133,17 +155,18 @@ function SlotForm({
   )
   const [room, setRoom] = useState(existing?.room ?? '')
   const [teacher, setTeacher] = useState(existing?.teacher ?? '')
-  const [from, setFrom] = useState(existing?.effective_from ?? semester?.from ?? fallbackFrom)
-  const [to, setTo] = useState(existing?.effective_to ?? semester?.to ?? addDays(fallbackFrom, 120))
-  const [repeat, setRepeat] = useState<(typeof REPEATS)[number]['value']>(
-    existing?.repeat_weeks === 2 ? 'alternate' : 'weekly',
+  const single = existing !== undefined && isSingleClass(existing)
+  const own = single ? undefined : existing
+  const [from, setFrom] = useState(own?.effective_from ?? semester?.from ?? today)
+  const [to, setTo] = useState(own?.effective_to ?? semester?.to ?? addDays(today, 120))
+  const [repeat, setRepeat] = useState<Repeat>(
+    single ? 'none' : existing?.repeat_weeks === 2 ? 'alternate' : 'weekly',
   )
-  const [cycleWeek, setCycleWeek] = useState<(typeof CYCLE_WEEKS)[number]['value']>(
-    existing?.week_offset === 1 ? '1' : '0',
-  )
+  const [cycleWeek, setCycleWeek] = useState(existing?.week_offset === 1 ? '1' : '0')
+  const repeats = repeat !== 'none'
   const alternate = repeat === 'alternate'
-  const customDates = semester !== null && (from !== semester.from || to !== semester.to)
-  const [showDates, setShowDates] = useState(semester === null || customDates)
+  // Classes run all semester. Only the first one, or one with other dates, shows them.
+  const [ownDates] = useState(semester === null || from !== semester.from || to !== semester.to)
 
   const save = useSaveSlot(classroomId)
   const remove = useDeleteSlot(classroomId)
@@ -163,10 +186,8 @@ function SlotForm({
     courseId !== '' &&
     start !== '' &&
     end !== '' &&
-    from !== '' &&
-    to !== '' &&
     !timeError &&
-    !dateError
+    (repeat === 'none' ? day !== '' : from !== '' && to !== '' && !dateError)
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -177,13 +198,13 @@ function SlotForm({
         input: {
           course_id: courseId,
           section_id: sectionId === WHOLE_BATCH ? null : sectionId,
-          weekday,
+          weekday: repeats ? weekday : weekdayOf(day),
           start_time: start,
           end_time: end,
           room: room.trim() || null,
           teacher: teacher.trim() || null,
-          effective_from: from,
-          effective_to: to,
+          effective_from: repeats ? from : day,
+          effective_to: repeats ? to : day,
           repeat_weeks: alternate ? 2 : 1,
           week_offset: alternate ? Number(cycleWeek) : 0,
         },
@@ -197,160 +218,186 @@ function SlotForm({
     )
   }
 
+  const pickRepeat = (next: string) => {
+    setRepeat(next as Repeat)
+    if (next === 'none') setDay(firstClassDate(today, weekday, schedule.week_start, 1, 0))
+    else if (!repeats) setWeekday(weekdayOf(day))
+  }
+
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <DialogHeader>
-        <DialogTitle className="text-xl">{existing ? 'Edit class' : 'Add a class'}</DialogTitle>
-        <DialogDescription>
-          Repeats every {alternate ? 'other week' : 'week'} for the semester.
-        </DialogDescription>
-      </DialogHeader>
-
-      <div className="space-y-2">
-        <Label htmlFor="slot-course">Course</Label>
-        <Select value={courseId} onValueChange={setCourseId}>
-          <SelectTrigger id="slot-course" className="w-full">
-            <SelectValue placeholder="Pick a course" />
-          </SelectTrigger>
-          <SelectContent>
-            {schedule.courses.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
-                {c.code} · {c.title}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="slot-section">For</Label>
-          <Select value={sectionId} onValueChange={setSectionId}>
-            <SelectTrigger id="slot-section" className="w-full">
-              <SelectValue />
+    <form onSubmit={submit} className="flex max-h-[calc(90dvh-3rem)] flex-col gap-4">
+      <DialogHeader className="gap-1 text-left">
+        {'date' in draft ? (
+          <>
+            <DialogDescription className="sr-only">
+              Everyone in the classroom sees it.
+            </DialogDescription>
+            <Select
+              value="class"
+              onValueChange={(next) => {
+                onPickEvent({
+                  kind: next as Kind,
+                  date: repeats ? draft.date : day,
+                  start,
+                  end,
+                  courseId,
+                  sectionId: sectionId === WHOLE_BATCH ? null : sectionId,
+                  room,
+                })
+              }}
+            >
+              <SelectTrigger
+                aria-label="Kind"
+                className={cn(
+                  bareSelect,
+                  'flex-none self-start text-muted-foreground data-[size=default]:h-8',
+                )}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper" align="start">
+                <SelectItem value="class">Class</SelectItem>
+                {KINDS.map((k) => (
+                  <SelectItem key={k.value} value={k.value}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        ) : (
+          <DialogDescription className="pr-8 text-xs text-foreground">
+            {course?.code}
+          </DialogDescription>
+        )}
+        <DialogTitle className="sr-only">{existing ? 'Edit class' : 'Add a class'}</DialogTitle>
+        {/* As in the details popup: the course, and the room in large across from it. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
+          <Select value={courseId} onValueChange={setCourseId}>
+            <SelectTrigger
+              aria-label="Course"
+              className={cn(
+                bareSelect,
+                'h-auto min-h-control justify-start text-left text-xl leading-6 font-semibold tracking-tight whitespace-normal data-placeholder:text-faint *:data-[slot=select-value]:line-clamp-2',
+              )}
+            >
+              <SelectValue placeholder="Course">{course?.title}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={WHOLE_BATCH}>Whole batch</SelectItem>
-              {sections.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {sectionLabel(s)}
+              {schedule.courses.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
+                  {c.code} · {c.title}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="slot-day">Day</Label>
-          <Select
-            value={String(weekday)}
-            onValueChange={(value) => {
-              setWeekday(Number(value))
-            }}
-          >
-            <SelectTrigger id="slot-day" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {orderedWeekdays(schedule.week_start).map((d) => (
-                <SelectItem key={d} value={String(d)}>
-                  {WEEKDAY_LONG[d]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="slot-start">Starts</Label>
-          <TimePicker id="slot-start" value={start} onChange={setStart} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="slot-end">Ends</Label>
-          <TimePicker
-            id="slot-end"
-            value={end}
-            onChange={setEnd}
-            aria-invalid={timeError !== null}
-          />
-        </div>
-        {timeError && <p className="col-span-2 -mt-1 text-sm text-destructive">{timeError}</p>}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="slot-room">
-            Room <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
-          <Input
-            id="slot-room"
-            placeholder="7A01"
+          <input
+            aria-label="Room"
+            placeholder="Room"
             value={room}
             maxLength={40}
             onChange={(e) => {
               setRoom(e.target.value)
             }}
+            className={cn(
+              bareInput,
+              'w-24 text-right font-semibold tracking-tight [--line-y:1rem]',
+              room.length > 6 ? 'text-base' : 'text-2xl',
+            )}
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="slot-teacher">
-            Teacher <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
-          <Input
-            id="slot-teacher"
-            placeholder={course?.teacher ?? 'Course teacher'}
-            value={teacher}
-            maxLength={80}
-            onChange={(e) => {
-              setTeacher(e.target.value)
-            }}
-          />
-        </div>
-      </div>
+      </DialogHeader>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">Repeats</legend>
-        <div className="flex flex-wrap gap-2">
-          <SegmentedControl label="Repeats" options={REPEATS} value={repeat} onChange={setRepeat} />
-          {alternate && (
-            <SegmentedControl
-              label="Runs in"
-              options={CYCLE_WEEKS}
-              value={cycleWeek}
-              onChange={setCycleWeek}
+      <ScrollFade>
+        <FieldRow icon={Clock} className="font-semibold">
+          <TimePicker bare aria-label="Starts" value={start} onChange={setStart} />
+          <span aria-hidden="true">–</span>
+          <TimePicker
+            bare
+            aria-label="Ends"
+            value={end}
+            onChange={setEnd}
+            aria-invalid={timeError !== null}
+          />
+        </FieldRow>
+        {timeError && <p className="pb-2 pl-7 text-sm text-destructive">{timeError}</p>}
+
+        <FieldRow icon={RepeatIcon}>
+          <Select value={repeat} onValueChange={pickRepeat}>
+            <SelectTrigger aria-label="Repeats" className={bareSelect}>
+              <SelectValue />
+            </SelectTrigger>
+            <RowSelectContent>
+              {REPEATS.map((r) => (
+                <SelectItem key={r.value} value={r.value}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </RowSelectContent>
+          </Select>
+        </FieldRow>
+
+        <FieldRow icon={Calendar}>
+          {repeats ? (
+            <Select
+              value={String(weekday)}
+              onValueChange={(value) => {
+                setWeekday(Number(value))
+              }}
+            >
+              <SelectTrigger aria-label="Day" className={bareSelect}>
+                <SelectValue />
+              </SelectTrigger>
+              <RowSelectContent>
+                {orderedWeekdays(schedule.week_start).map((d) => (
+                  <SelectItem key={d} value={String(d)}>
+                    {WEEKDAY_LONG[d]}
+                  </SelectItem>
+                ))}
+              </RowSelectContent>
+            </Select>
+          ) : (
+            <DatePicker
+              bare
+              aria-label="Date"
+              value={day}
+              weekStart={schedule.week_start}
+              onChange={setDay}
             />
           )}
-        </div>
-        {alternate && from && (
-          <p className="text-sm text-muted-foreground">
-            First class {WEEKDAY_LONG[weekday]},{' '}
-            {formatDate(firstClassDate(from, weekday, schedule.week_start, 2, Number(cycleWeek)))},
-            then every other week. For lab groups that take turns, give the other group Week{' '}
-            {cycleWeek === '0' ? '2' : '1'}.
-          </p>
-        )}
-      </fieldset>
-
-      {showDates ? (
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold">
-            {semester ? 'Runs between' : 'Semester dates'}
-          </legend>
-          {!semester && (
-            <p className="text-xs text-muted-foreground">
-              Set these once. Every new class uses them.
-            </p>
+          {/* Which of the two weeks, by the date of its first class. */}
+          {alternate && from && (
+            <Select value={cycleWeek} onValueChange={setCycleWeek}>
+              <SelectTrigger aria-label="First class" className={cn(bareSelect, 'basis-full')}>
+                <SelectValue />
+              </SelectTrigger>
+              <RowSelectContent>
+                {['0', '1'].map((week) => (
+                  <SelectItem key={week} value={week}>
+                    from{' '}
+                    {formatDayShort(
+                      firstClassDate(from, weekday, schedule.week_start, 2, Number(week)),
+                    )}
+                  </SelectItem>
+                ))}
+              </RowSelectContent>
+            </Select>
           )}
-          <div className="grid grid-cols-2 gap-3">
+        </FieldRow>
+
+        {repeats && ownDates && (
+          <FieldRow icon={CalendarRange}>
             <DatePicker
+              bare
               aria-label="First day"
               value={from}
               weekStart={schedule.week_start}
               onChange={setFrom}
             />
+            <span aria-hidden="true">–</span>
             <DatePicker
+              bare
               aria-label="Last day"
               value={to}
               min={from}
@@ -358,23 +405,41 @@ function SlotForm({
               onChange={setTo}
               aria-invalid={dateError !== null}
             />
-          </div>
-          {dateError && <p className="text-sm text-destructive">{dateError}</p>}
-        </fieldset>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Runs all semester, {formatDate(from)} to {formatDate(to)}.{' '}
-          <button
-            type="button"
-            className="font-semibold text-accent underline-offset-4 hover:underline"
-            onClick={() => {
-              setShowDates(true)
+          </FieldRow>
+        )}
+        {repeats && dateError && <p className="pb-2 pl-7 text-sm text-destructive">{dateError}</p>}
+
+        {sections.length > 0 && (
+          <FieldRow icon={Users}>
+            <Select value={sectionId} onValueChange={setSectionId}>
+              <SelectTrigger aria-label="For" className={bareSelect}>
+                <SelectValue />
+              </SelectTrigger>
+              <RowSelectContent>
+                <SelectItem value={WHOLE_BATCH}>Whole batch</SelectItem>
+                {sections.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {sectionLabel(s)}
+                  </SelectItem>
+                ))}
+              </RowSelectContent>
+            </Select>
+          </FieldRow>
+        )}
+
+        <FieldRow icon={User}>
+          <input
+            aria-label="Teacher"
+            placeholder={course?.teacher ?? 'Teacher'}
+            value={teacher}
+            maxLength={80}
+            onChange={(e) => {
+              setTeacher(e.target.value)
             }}
-          >
-            Change dates
-          </button>
-        </p>
-      )}
+            className={bareInput}
+          />
+        </FieldRow>
+      </ScrollFade>
 
       {save.isError && (
         <p role="alert" className="text-sm text-destructive">
@@ -385,32 +450,36 @@ function SlotForm({
         </p>
       )}
 
-      <DialogFooter className="gap-2 sm:justify-between">
-        {existing ? (
-          <ConfirmDeleteButton
-            label="Delete class"
-            title="Delete this class?"
-            description="It leaves the routine for every week, along with its room changes and cancellations."
-            pending={remove.isPending}
-            onConfirm={() =>
-              remove.mutateAsync(existing.id).then(
-                () => {
-                  toast.success('Class deleted')
-                  onDone()
-                },
-                (error: unknown) => {
-                  toast.error(errorMessage(error))
-                  throw error
-                },
-              )
-            }
-          />
-        ) : (
-          <span />
+      <DialogFooter className="flex-row items-center justify-end sm:justify-end">
+        {existing && (
+          <div className="mr-auto -ml-2">
+            <ConfirmDeleteButton
+              iconOnly
+              label="Delete class"
+              title="Delete this class?"
+              description={
+                isSingleClass(existing)
+                  ? 'It leaves the routine.'
+                  : 'It leaves the routine for every week, along with its changes.'
+              }
+              pending={remove.isPending}
+              onConfirm={() =>
+                remove.mutateAsync(existing.id).then(
+                  () => {
+                    toast.success('Class deleted')
+                    onDone()
+                  },
+                  (error: unknown) => {
+                    toast.error(errorMessage(error))
+                    throw error
+                  },
+                )
+              }
+            />
+          </div>
         )}
-        <Button type="submit" className="rounded-full" disabled={!valid || save.isPending}>
-          {save.isPending && <Loader2 className="animate-spin" />}
-          {existing ? 'Save changes' : 'Add class'}
+        <Button type="submit" disabled={!valid} loading={save.isPending}>
+          {existing ? 'Save' : 'Add'}
         </Button>
       </DialogFooter>
     </form>

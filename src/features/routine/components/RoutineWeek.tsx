@@ -1,8 +1,11 @@
 import type { CSSProperties, MouseEvent } from 'react'
 import {
+  attachDeadlinesToClasses,
   attachExamsToClasses,
   changeLabel,
+  holidayOn,
   isStruck,
+  offForHoliday,
   placeInLanes,
   type Occurrence,
 } from '@/features/calendar/model'
@@ -15,7 +18,7 @@ import { cn } from '@/lib/utils'
 /** Vertical scale: a 50-minute class is 60 px, room enough for its code and room. */
 const MINUTE_PX = 1.2
 
-/** The folded corner of a class with an exam or a change, in px. */
+/** The folded corner of a class with an exam, a deadline or a change, in px. */
 const FOLD = 14
 const FOLDED = `polygon(0 0, calc(100% - ${String(FOLD)}px) 0, 100% ${String(FOLD)}px, 100% 100%, 0 100%)`
 
@@ -33,8 +36,14 @@ type RoutineWeekProps = {
   fullCodes: boolean
   /** Editors tap empty time to add a class. */
   onAdd?: (date: string, startMinutes: number) => void
-  /** Opens a class's details (with the CT or quiz held in it). */
-  onOpen: (o: Occurrence, exam?: Occurrence) => void
+  /** Opens a class's details (with the CT or quiz held in it, and what's due for it). */
+  onOpen: (o: Occurrence, exam?: Occurrence, due?: Occurrence[]) => void
+}
+
+/** When it ends; something without a length is drawn as long as a class. */
+function endOf(o: Occurrence, period: number) {
+  const start = o.start ?? 0
+  return o.end !== null && o.end > start ? o.end : start + period
 }
 
 /** The period lines that cover the week's classes; 8 AM–5 PM worth when it is empty. */
@@ -43,7 +52,7 @@ function axisOf(timed: Occurrence[], period: number, anchor: number) {
   let end = timed.length > 0 ? 0 : 17 * 60
   for (const o of timed) {
     start = Math.min(start, o.start ?? 0)
-    end = Math.max(end, o.end ?? o.start ?? 0)
+    end = Math.max(end, endOf(o, period))
   }
   const first = anchor + Math.floor((start - anchor) / period) * period
   const last = anchor + Math.ceil((end - anchor) / period) * period
@@ -71,7 +80,10 @@ export function RoutineWeek({
   onAdd,
   onOpen,
 }: RoutineWeekProps) {
-  const timed = occurrences.filter((o) => o.start !== null && dates.includes(o.date))
+  // A deadline is a moment, not a block: it folds the corner of its course's class.
+  const timed = occurrences.filter(
+    (o) => o.start !== null && o.kind !== 'deadline' && dates.includes(o.date),
+  )
   const { first, last } = axisOf(timed, period, anchor)
   const height = (last - first) * MINUTE_PX
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
@@ -81,11 +93,10 @@ export function RoutineWeek({
 
   const days = dates.map((date) => {
     const onDate = occurrences.filter((o) => o.date === date)
+    const holiday = holidayOn(occurrences, date)
     // A holiday cancels the day's classes; the label says so, struck blocks would be noise.
     const { items: blocks, examFor } = attachExamsToClasses(
-      onDate.filter(
-        (o) => o.start !== null && !(o.change?.kind === 'cancelled' && o.change.holiday !== null),
-      ),
+      timed.filter((o) => o.date === date && !(holiday && offForHoliday(o))),
     )
     // A class several shown groups attend shows once per group, side by side, each in
     // its own colour.
@@ -96,10 +107,11 @@ export function RoutineWeek({
         const place = o.slotId && o.change?.kind !== 'rescheduled' ? o.slotId : o.key
         const key = `${place}~${String(tone.group)}`
         copies.set(key, { o, tone })
-        return { ...o, key }
+        return { ...o, key, end: endOf(o, period) }
       }),
     )
-    return { date, onDate, placed: placeInLanes(split), copies, examFor }
+    const dueFor = attachDeadlinesToClasses(onDate)
+    return { date, holiday, placed: placeInLanes(split), copies, examFor, dueFor }
   })
 
   const gridlines = {
@@ -195,13 +207,25 @@ const turnStyle = (turn: number, i: number) =>
 
 type Copy = { o: Occurrence; tone: Tone }
 
+/** The tallest free stretch of a column, so a break's name stays clear of the exams in it. */
+function widestGap(taken: (readonly [number, number])[], height: number) {
+  let widest = { top: 0, height: 0 }
+  let free = 0
+  for (const [top, bottom] of [...taken, [height, height] as const].sort((a, b) => a[0] - b[0])) {
+    if (top - free > widest.height) widest = { top: free, height: top - free }
+    free = Math.max(free, bottom)
+  }
+  return { top: widest.top, bottom: height - widest.top - widest.height }
+}
+
 /** One day's classes. Classes that come, go or make room for each other do it in motion. */
 function DayColumn({
   date,
-  onDate,
+  holiday,
   placed,
   copies,
   examFor,
+  dueFor,
   today,
   first,
   height,
@@ -212,10 +236,11 @@ function DayColumn({
   onOpen,
 }: {
   date: string
-  onDate: Occurrence[]
+  holiday: Occurrence | undefined
   placed: { item: Occurrence; lane: number; lanes: number }[]
   copies: Map<string, Copy>
   examFor: Map<string, Occurrence>
+  dueFor: Map<string, Occurrence[]>
   today: { date: string; minutes: number }
   /** Minutes at the top of the grid. */
   first: number
@@ -224,15 +249,22 @@ function DayColumn({
   showNow: boolean
   named: boolean
   onAdd?: (event: MouseEvent<HTMLDivElement>) => void
-  onOpen: (o: Occurrence, exam?: Occurrence) => void
+  onOpen: (o: Occurrence, exam?: Occurrence, due?: Occurrence[]) => void
 }) {
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
-  const holiday = onDate.find((o) => o.kind === 'holiday')
   const past = date < today.date
   const blocks = placed.flatMap(({ item, lane, lanes }) => {
     const copy = copies.get(item.key)
     if (!copy) return []
-    const block = { ...copy, exam: examFor.get(copy.o.key), past, lane, lanes }
+    const block = {
+      ...copy,
+      exam: examFor.get(copy.o.key),
+      due: dueFor.get(copy.o.key),
+      past,
+      lane,
+      lanes,
+      end: item.end ?? 0,
+    }
     return [{ key: item.key, ...block }]
   })
   const { leaving, moved } = useLinger(blocks)
@@ -247,12 +279,19 @@ function DayColumn({
       onClick={onAdd}
     >
       {holiday && (
-        <span className="pointer-events-none absolute inset-x-0 top-0 p-3 text-center text-sm">
-          <span className="block font-semibold">Holiday</span>
-          <span className="text-muted-foreground">{holiday.title}</span>
+        // Runs up the column on a phone, where a day is narrower than most names.
+        <span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 text-center text-sm text-muted-foreground max-md:rotate-180 max-md:[writing-mode:vertical-rl]"
+          style={widestGap(
+            blocks.map((b) => [y(b.o.start ?? 0), y(b.end)] as const),
+            height,
+          )}
+        >
+          <span className="sr-only">No classes: </span>
+          <span className="line-clamp-2 max-h-full max-w-full">{holiday.title}</span>
         </span>
       )}
-      {[...leaving, ...blocks].map(({ key, lane, lanes, ...block }, i) => (
+      {[...leaving, ...blocks].map(({ key, lane, lanes, end, ...block }, i) => (
         <Block
           key={key}
           {...block}
@@ -260,7 +299,7 @@ function DayColumn({
           entering={moved}
           style={{
             top: y(block.o.start ?? 0) + 1,
-            height: ((block.o.end ?? 0) - (block.o.start ?? 0)) * MINUTE_PX - 2,
+            height: (end - (block.o.start ?? 0)) * MINUTE_PX - 2,
             left: `calc(${String((lane / lanes) * 100)}% + 2px)`,
             width: `calc(${String(100 / lanes)}% - 4px)`,
           }}
@@ -287,11 +326,12 @@ function DayColumn({
  * A class in the grid: its course number ('2201'), in its group's colour and its course's
  * shade. Days already over sit back in a dark tint; when three or more groups show, the
  * block names its group too. Room, teacher and any change open in the class dialog; a
- * folded corner says there is an exam or a change.
+ * folded corner says there is an exam, a deadline or a change.
  */
 function Block({
   o,
   exam,
+  due,
   tone,
   past,
   leaving,
@@ -304,6 +344,8 @@ function Block({
   o: Occurrence
   /** A CT or quiz held in this class period. */
   exam: Occurrence | undefined
+  /** What's due for this class's course that day. */
+  due: Occurrence[] | undefined
   tone: Tone
   /** On a day that is already over. */
   past: boolean
@@ -316,11 +358,11 @@ function Block({
   narrow: boolean
   /** Show the full code, 'CSE' over '2201', when one group shows. */
   named: boolean
-  onOpen: (o: Occurrence, exam?: Occurrence) => void
+  onOpen: (o: Occurrence, exam?: Occurrence, due?: Occurrence[]) => void
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
-  const folded = (isExam || o.change !== null) && !struck
+  const folded = (isExam || due !== undefined || o.change !== null) && !struck
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
@@ -329,6 +371,7 @@ function Block({
   const spoken = [
     o.change ? changeLabel(o.change) : null,
     o.kind === 'exam' ? o.title : exam?.title,
+    ...(due ?? []).map((d) => `Due: ${d.title}`),
     o.sectionName,
     o.room,
     o.start !== null && o.end !== null ? formatSpan(o.start, o.end) : null,
@@ -339,7 +382,7 @@ function Block({
       type="button"
       inert={leaving}
       onClick={() => {
-        onOpen(o, exam)
+        onOpen(o, exam, due)
       }}
       title={[code, o.sectionName, o.room].filter(Boolean).join(' · ')}
       className={cn(

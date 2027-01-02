@@ -1,7 +1,14 @@
 import type { Enums } from '@/lib/database.types'
 import type { CalendarRow } from '@/features/calendar/api/calendar'
 import type { CourseColor } from '@/features/routine/model'
-import { addDays, daysBetween, formatClock, formatDayShort, zonedParts } from '@/lib/time'
+import {
+  addDays,
+  daysBetween,
+  formatClock,
+  formatDayShort,
+  formatTime,
+  zonedParts,
+} from '@/lib/time'
 
 export type CalendarKind = Enums<'calendar_event_kind'>
 
@@ -123,9 +130,37 @@ export function isStruck(o: Occurrence) {
   return o.change?.kind === 'cancelled' || o.change?.kind === 'moved'
 }
 
+/** A class that's off because of a holiday, not because someone cancelled it. */
+export const offForHoliday = (o: Occurrence) =>
+  o.change?.kind === 'cancelled' && o.change.holiday !== null
+
+/**
+ * The holiday a date falls on, on any of its days. One for a single section doesn't count
+ * while others still have classes: that day isn't off.
+ */
+export function holidayOn(items: Occurrence[], date: string) {
+  const holiday = items.find(
+    (o) => o.kind === 'holiday' && !isStruck(o) && o.date <= date && date <= o.endDate,
+  )
+  if (!holiday?.sectionId) return holiday
+  const inClass = items.some((o) => o.kind === 'class' && o.date === date && !isStruck(o))
+  return inClass ? undefined : holiday
+}
+
 /** When it actually starts, after a late start. */
 export function actualStart(o: Occurrence) {
   return (o.start ?? 0) + (o.change?.kind === 'late' ? o.change.minutes : 0)
+}
+
+const NOON = 12 * 60
+
+/** When it runs: '9:00 – 10:15 AM', '11:30 AM – 12:45 PM', '9:00 AM', or 'All day'. */
+export function timeSpanOf(o: Occurrence) {
+  if (o.start === null) return 'All day'
+  const start = actualStart(o)
+  if (o.end === null || o.end === o.start) return formatTime(start)
+  const sameHalf = start < NOON === o.end < NOON
+  return `${sameHalf ? formatClock(start) : formatTime(start)} – ${formatTime(o.end)}`
 }
 
 /**
@@ -278,6 +313,28 @@ export function attachExamsToClasses(items: Occurrence[]) {
     }
   }
   return { items: items.filter((o) => !attached.has(o.key)), examFor }
+}
+
+/**
+ * What's due on a day, by the class it belongs to: its course's class, the one running at that
+ * time if there are several. Deadlines without a class that day are left out.
+ */
+export function attachDeadlinesToClasses(items: Occurrence[]) {
+  const dueFor = new Map<string, Occurrence[]>()
+  for (const due of items) {
+    const { start, course } = due
+    if (due.kind !== 'deadline' || !course) continue
+    const classes = items.filter(
+      (c) =>
+        c.kind === 'class' && !isStruck(c) && c.date === due.date && c.course?.id === course.id,
+    )
+    const host =
+      classes.find(
+        (c) => start !== null && (c.start ?? 0) <= start && start <= (c.end ?? c.start ?? 0),
+      ) ?? classes[0]
+    if (host) dueFor.set(host.key, [...(dueFor.get(host.key) ?? []), due])
+  }
+  return dueFor
 }
 
 // Month -----------------------------------------------------------------------
