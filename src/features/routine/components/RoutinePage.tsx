@@ -108,7 +108,6 @@ function RoutineScreen({
             <GroupPicker
               sections={schedule.sections}
               picked={shown}
-              mine={mine}
               onChange={(picked) => {
                 setPick({ mine, picked })
                 saveSections(classroom.id, mine, picked)

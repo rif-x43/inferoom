@@ -1,6 +1,8 @@
 // What the routine remembers on this device. Storage can fail (private mode): the choice then
 // lasts for the visit only.
 
+import { readForClassroom, saveForClassroom } from '@/lib/perClassroom'
+
 export type RoutineViewMode = 'day' | 'week'
 
 const VIEW_KEY = 'inferoom:routine-view'
@@ -29,30 +31,12 @@ export function saveRoutineView(view: RoutineViewMode) {
 /** Groups picked in a classroom, and the group they were picked from. */
 type SavedSections = { mine: string | null; picked: string[] }
 
-function readSections(): Record<string, SavedSections | undefined> {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(SECTIONS_KEY) ?? '{}')
-    return typeof parsed === 'object' && parsed !== null
-      ? (parsed as Record<string, SavedSections | undefined>)
-      : {}
-  } catch {
-    return {}
-  }
-}
-
 /** The groups last picked in this classroom; null once the member has moved to another group. */
 export function savedSections(classroomId: string, mine: string | null) {
-  const saved = readSections()[classroomId]
+  const saved = readForClassroom(SECTIONS_KEY, classroomId) as SavedSections | undefined
   return saved?.mine === mine && Array.isArray(saved.picked) ? saved.picked : null
 }
 
 export function saveSections(classroomId: string, mine: string | null, picked: string[]) {
-  try {
-    localStorage.setItem(
-      SECTIONS_KEY,
-      JSON.stringify({ ...readSections(), [classroomId]: { mine, picked } }),
-    )
-  } catch {
-    // Kept in memory for this visit.
-  }
+  saveForClassroom(SECTIONS_KEY, classroomId, { mine, picked } satisfies SavedSections)
 }

@@ -1,19 +1,16 @@
-import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/states/EmptyState'
 import { Button } from '@/components/ui/button'
+import { DayRows } from '@/features/calendar/components/DayRows'
 import {
-  actualStart,
-  attachExamsToClasses,
   byTime,
   holidayOn,
   isStruck,
   offForHoliday,
   type Occurrence,
 } from '@/features/calendar/model'
-import { DashboardRow } from '@/features/dashboard/components/DashboardRow'
 import { DayLabel } from '@/features/routine/components/DayLabel'
-import { useLinger, useTurn } from '@/features/routine/hooks/useMotion'
-import { courseShade, toneClasses, type Tone } from '@/features/routine/model'
+import { useTurn } from '@/features/routine/hooks/useMotion'
+import type { Tone } from '@/features/routine/model'
 import { cn } from '@/lib/utils'
 import { formatClock, formatDayLong, WEEKDAY_LONG, weekdayOf } from '@/lib/time'
 
@@ -47,22 +44,15 @@ export function RoutineDay({
   const turn = useTurn(date)
   const onDate = occurrences.filter((o) => o.date === date)
   const holiday = holidayOn(occurrences, date)
-  // Classes and exams in time order, a CT folded into the class it's held in; then what's
-  // due that day. Other events live on the calendar.
-  const { items: timed, examFor } = attachExamsToClasses(
-    onDate
-      .filter((o) => o.start !== null && (o.kind === 'class' || o.kind === 'exam'))
-      // A holiday cancels the day's classes: it says so once, not on every row.
-      .filter((o) => !(holiday && offForHoliday(o)))
-      .sort(byTime),
+  // Classes, exams and what's due. Other events live on the calendar.
+  const items = onDate.filter(
+    (o) =>
+      o.kind === 'deadline' ||
+      (o.start !== null &&
+        (o.kind === 'class' || o.kind === 'exam') &&
+        // A holiday cancels the day's classes: it says so once, not on every row.
+        !(holiday && offForHoliday(o))),
   )
-  const items = [...timed, ...onDate.filter((o) => o.kind === 'deadline').sort(byTime)]
-
-  // Rows carry their groups' colours, a stripe each, as in the week.
-  const marker = (o: Occurrence) => {
-    const tones = toneOf(o).map((t) => toneClasses('mark', t, courseShade(o.course?.code)))
-    return tones.length > 0 ? tones : undefined
-  }
 
   return (
     <div className="space-y-5">
@@ -108,24 +98,7 @@ export function RoutineDay({
         style={{ '--turn-x': `${String(turn * 32)}px` }}
       >
         {items.length > 0 ? (
-          <FadingRows
-            rows={items.map((o) => ({
-              key: o.key,
-              // What's due comes after the day's classes.
-              at: (o.start ?? 0) + (o.kind === 'deadline' ? 24 * 60 : 0),
-              node: (
-                <DashboardRow
-                  occurrence={o}
-                  exam={examFor.get(o.key)}
-                  phase={phaseOf(o, today)}
-                  marker={marker(o)}
-                  onClick={() => {
-                    onOpen(o, examFor.get(o.key))
-                  }}
-                />
-              ),
-            }))}
-          />
+          <DayRows items={items} today={today} toneOf={toneOf} onOpen={onOpen} />
         ) : (
           <NoClasses
             date={date}
@@ -137,41 +110,6 @@ export function RoutineDay({
       </section>
     </div>
   )
-}
-
-/** Over, on now, or still to come. */
-function phaseOf(o: Occurrence, today: { date: string; minutes: number }) {
-  if (o.date !== today.date) return o.date < today.date ? 'past' : undefined
-  if (o.start === null) return undefined
-  const start = actualStart(o)
-  const end = o.end ?? start
-  if (end <= today.minutes) return 'past'
-  return start <= today.minutes && !isStruck(o) ? 'now' : undefined
-}
-
-type Row = { key: string; at: number; node: ReactNode }
-
-/** The day's rows in time order. When the filter changes, rows open up and close in place. */
-function FadingRows({ rows }: { rows: Row[] }) {
-  const { leaving, moved } = useLinger(rows)
-  const shown = [
-    ...rows.map((row) => ({ ...row, gone: false })),
-    ...leaving.map((row) => ({ ...row, gone: true })),
-  ].sort((a, b) => a.at - b.at)
-  return shown.map(({ key, node, gone }) => (
-    <div
-      key={key}
-      inert={gone}
-      className={cn(
-        'grid transition-all ease-morph',
-        gone ? 'grid-rows-[0fr] opacity-0 duration-300' : 'grid-rows-[1fr] duration-500',
-        moved && 'starting:grid-rows-[0fr] starting:opacity-0',
-      )}
-    >
-      {/* Wide enough for the row's hover. */}
-      <ul className="-mx-2 overflow-hidden px-2">{node}</ul>
-    </div>
-  ))
 }
 
 /** The first later date in the week with a class or an exam, for the empty state's shortcut. */
