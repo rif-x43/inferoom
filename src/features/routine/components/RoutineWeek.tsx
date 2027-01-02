@@ -252,18 +252,18 @@ function DayColumn({
   onOpen: (o: Occurrence, exam?: Occurrence, due?: Occurrence[]) => void
 }) {
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
-  const past = date < today.date
   const blocks = placed.flatMap(({ item, lane, lanes }) => {
     const copy = copies.get(item.key)
     if (!copy) return []
+    const end = item.end ?? 0
     const block = {
       ...copy,
       exam: examFor.get(copy.o.key),
       due: dueFor.get(copy.o.key),
-      past,
+      past: date < today.date || (date === today.date && end <= today.minutes),
       lane,
       lanes,
-      end: item.end ?? 0,
+      end,
     }
     return [{ key: item.key, ...block }]
   })
@@ -324,7 +324,7 @@ function DayColumn({
 
 /**
  * A class in the grid: its course number ('2201'), in its group's colour and its course's
- * shade. Days already over sit back in a dark tint; when three or more groups show, the
+ * shade. Classes already over sit back in a dark tint; when three or more groups show, the
  * block names its group too. Room, teacher and any change open in the class dialog; a
  * folded corner says there is an exam, a deadline, a change or a label.
  */
@@ -347,7 +347,7 @@ function Block({
   /** What's due for this class's course that day. */
   due: Occurrence[] | undefined
   tone: Tone
-  /** On a day that is already over. */
+  /** Already over, on an earlier day or earlier today. */
   past: boolean
   /** No longer shown: fades out where it was. */
   leaving: boolean
