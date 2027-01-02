@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { DayHeading } from '@/components/DayHeading'
 import { PageHeader } from '@/components/PageHeader'
+import { ScrollFade } from '@/components/ScrollFade'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -250,7 +251,8 @@ function CalendarScreen({
           }}
         />
       ) : (
-        <div className="grid gap-8 wide:grid-cols-[minmax(0,1fr)_22rem] wide:gap-8">
+        // Side by side they fill the window, and only the day's list scrolls.
+        <div className="grid gap-8 wide:min-h-[calc(100dvh-11.5rem)] wide:grid-cols-[minmax(0,1fr)_22rem]">
           <div aria-busy={range.isPending} className="space-y-4">
             <MonthGrid
               month={month}
@@ -282,53 +284,61 @@ function CalendarScreen({
             )}
           </div>
 
-          <section
-            key={selected}
-            aria-label={formatDayLong(selected)}
-            className={cn(
-              'space-y-3 wide:sticky wide:top-6 wide:self-start',
-              dayTurn !== 0 && 'animate-turn',
-            )}
-            style={{ '--turn-x': `${String(dayTurn * 32)}px` }}
-          >
-            {range.isPending ? (
-              <div className="space-y-2">
-                <Skeleton className="h-12 w-48 rounded-md" />
-                <Skeleton className="h-row rounded-md" />
-                <Skeleton className="h-row rounded-md" />
-              </div>
-            ) : (
-              <>
-                <DayHeading
-                  title={
-                    line ||
-                    (onDay.length > dayItems.length
-                      ? 'Nothing for this filter'
-                      : 'Nothing on this day')
-                  }
-                  subtitle={formatDayLong(selected)}
-                />
-                <DayRows
-                  items={dayItems}
-                  today={now}
-                  toneOf={toneOf}
-                  withNotes
-                  onOpen={details.show}
-                />
-                {dayItems.length === 0 && onDay.length > 0 && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      changeFilter({ ...saved, kinds: [] })
-                    }}
+          <div className="relative">
+            <section
+              key={selected}
+              aria-label={formatDayLong(selected)}
+              className={cn(
+                'flex flex-col gap-3 wide:absolute wide:inset-0',
+                dayTurn !== 0 && 'animate-turn',
+              )}
+              style={{ '--turn-x': `${String(dayTurn * 32)}px` }}
+            >
+              {range.isPending ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-12 w-48 rounded-md" />
+                  <Skeleton className="h-row rounded-md" />
+                  <Skeleton className="h-row rounded-md" />
+                </div>
+              ) : (
+                <>
+                  <DayHeading
+                    title={
+                      line ||
+                      (onDay.length > dayItems.length
+                        ? 'Nothing for this filter'
+                        : 'Nothing on this day')
+                    }
+                    subtitle={formatDayLong(selected)}
+                  />
+                  <ScrollFade
+                    fadeFrom="from-background"
+                    className="max-wide:overflow-visible wide:-mr-5 wide:[scrollbar-gutter:stable]"
                   >
-                    Show everything
-                  </Button>
-                )}
-              </>
-            )}
-          </section>
+                    <DayRows
+                      items={dayItems}
+                      today={now}
+                      toneOf={toneOf}
+                      withNotes
+                      onOpen={details.show}
+                    />
+                  </ScrollFade>
+                  {dayItems.length === 0 && onDay.length > 0 && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="self-start"
+                      onClick={() => {
+                        changeFilter({ ...saved, kinds: [] })
+                      }}
+                    >
+                      Show everything
+                    </Button>
+                  )}
+                </>
+              )}
+            </section>
+          </div>
         </div>
       )}
 
