@@ -1,4 +1,6 @@
+import { Users } from 'lucide-react'
 import { Fragment } from 'react'
+import { TintedIcon } from '@/components/TintedIcon'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { ScheduleSection } from '@/features/routine/api/schedule'
@@ -9,21 +11,19 @@ type GroupPickerProps = {
   sections: ScheduleSection[]
   /** Shown lab groups (or sections without groups). Whole-batch classes always show. */
   picked: readonly string[]
-  /** The member's own group: showing just that is the normal state, so the icon stays quiet. */
-  mine: string | null
   onChange: (picked: string[]) => void
 }
 
 /**
- * Whose classes show. The filter icon wears the picked groups' colours; it opens onto every
- * group on one line, sections apart, each tapped on or off while the routine changes behind it.
+ * Whose classes show, on the routine and the calendar. The icon wears the shown groups' colours;
+ * it opens onto every group on one line, sections apart, each tapped on or off while the page
+ * changes behind it.
  */
-export function GroupPicker({ sections, picked, mine, onChange }: GroupPickerProps) {
+export function GroupPicker({ sections, picked, onChange }: GroupPickerProps) {
   const leaves = leafSections(sections)
   const shown = leaves.filter((s) => picked.includes(s.id))
   const hueOf = (id: string) => ({ group: legendHue(sections, picked, id), label: null })
   const hues = [...new Set(shown.map((s) => hueOf(s.id).group))]
-  const filtered = shown.length > 1 || shown.some((s) => s.id !== mine)
   // Groups stay with their section; sections without groups sit together.
   const sets = new Map<string | null, ScheduleSection[]>()
   for (const s of leaves) sets.set(s.parent_id, [...(sets.get(s.parent_id) ?? []), s])
@@ -35,9 +35,15 @@ export function GroupPicker({ sections, picked, mine, onChange }: GroupPickerPro
           variant="ghost"
           size="icon"
           className="text-muted-foreground data-[state=open]:bg-hover"
-          aria-label={`Showing ${shown.map((s) => s.name).join(', ') || 'whole batch'}`}
+          aria-label={`Classes for ${shown.map((s) => s.name).join(', ') || 'whole batch'}`}
         >
-          <FilterIcon hues={filtered ? hues : []} />
+          <TintedIcon
+            icon={Users}
+            tints={hues.map((group) => ({
+              className: toneClasses('mark', { group, label: null }),
+              color: 'oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h))',
+            }))}
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -79,36 +85,5 @@ export function GroupPicker({ sections, picked, mine, onChange }: GroupPickerPro
         </div>
       </PopoverContent>
     </Popover>
-  )
-}
-
-/** Lucide's list-filter, its lines split between the given group hues; plain without any. */
-function FilterIcon({ hues }: { hues: number[] }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-4"
-      fill="none"
-      stroke={hues.length > 0 ? 'url(#routine-groups)' : 'currentColor'}
-      strokeWidth={2}
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <linearGradient id="routine-groups" gradientUnits="userSpaceOnUse" x1="3" x2="21">
-        {hues.flatMap((group, i) =>
-          [i, i + 1].map((edge) => (
-            <stop
-              key={`${String(group)}-${String(edge)}`}
-              offset={edge / hues.length}
-              className={toneClasses('mark', { group, label: null })}
-              style={{
-                stopColor: 'oklch(var(--course-l) calc(var(--course-c) * 1.1) var(--tone-h))',
-              }}
-            />
-          )),
-        )}
-      </linearGradient>
-      <path d="M3 6h18M7 12h10M10 18h4" />
-    </svg>
   )
 }

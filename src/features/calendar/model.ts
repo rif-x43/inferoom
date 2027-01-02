@@ -355,29 +355,24 @@ export function expandAllDay(occurrences: Occurrence[]) {
   })
 }
 
-export const calendarFilters = ['all', 'exams', 'deadlines', 'changes', 'events'] as const
-export type CalendarFilter = (typeof calendarFilters)[number]
+export const calendarKinds = ['exams', 'deadlines', 'changes', 'events'] as const
+export type CalendarKindFilter = (typeof calendarKinds)[number]
 
-/** What the month grid shows: everything but classes that run as planned. */
-export function matchesFilter(o: Occurrence, filter: CalendarFilter) {
-  const changed =
+const isOfKind: Record<CalendarKindFilter, (o: Occurrence) => boolean> = {
+  exams: (o) => o.kind === 'exam',
+  deadlines: (o) => o.kind === 'deadline',
+  // A holiday's own row already says the day's classes are off.
+  changes: (o) =>
     o.kind === 'class' &&
     o.change !== null &&
     o.change.kind !== 'tentative' &&
-    // A holiday's label already says the day's classes are off.
-    !(o.change.kind === 'cancelled' && o.change.holiday !== null)
-  switch (filter) {
-    case 'all':
-      return o.kind !== 'class' || changed
-    case 'exams':
-      return o.kind === 'exam'
-    case 'deadlines':
-      return o.kind === 'deadline'
-    case 'changes':
-      return changed
-    case 'events':
-      return o.kind === 'event' || o.kind === 'holiday'
-  }
+    !(o.change.kind === 'cancelled' && o.change.holiday !== null),
+  events: (o) => o.kind === 'event' || o.kind === 'holiday',
+}
+
+/** Whether an item is one of these kinds; no kinds means all but classes that run as planned. */
+export function matchesKinds(o: Occurrence, kinds: readonly CalendarKindFilter[]) {
+  return (kinds.length > 0 ? kinds : calendarKinds).some((k) => isOfKind[k](o))
 }
 
 /** Grid order: holidays, exams, changes, deadlines, events; then by time. */
@@ -393,85 +388,45 @@ export function byGridRank(a: Occurrence, b: Occurrence) {
   return gridRank[a.kind] - gridRank[b.kind] || byTime(a, b)
 }
 
-/** "3 CTs · 2 quizzes · 1 online · 4 deadlines · 2 holidays" for the dates given. */
-export function keyDataLine(occurrences: Occurrence[], separator = ' · ') {
-  const seen = new Set<string>()
-  const counts = { ct: 0, quiz: 0, online: 0, exam: 0, deadline: 0, holiday: 0 }
-  for (const o of occurrences) {
-    // Multi-day items were expanded; count each once.
-    const id = o.eventId ?? o.key
-    if (seen.has(id)) continue
-    seen.add(id)
-    if (o.change?.kind === 'cancelled' && o.kind !== 'class') continue
-    if (o.kind === 'exam') {
-      if (/^ct\b|class test/i.test(o.title)) counts.ct++
-      else if (/quiz/i.test(o.title)) counts.quiz++
-      else if (/^online\b/i.test(o.title)) counts.online++
-      else counts.exam++
-    } else if (o.kind === 'deadline') counts.deadline++
-    else if (o.kind === 'holiday') counts.holiday++
-  }
-  const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`
-  return [
-    counts.ct && plural(counts.ct, 'CT', 'CTs'),
-    counts.quiz && plural(counts.quiz, 'quiz', 'quizzes'),
-    counts.online && plural(counts.online, 'online', 'online'),
-    counts.exam && plural(counts.exam, 'exam', 'exams'),
-    counts.deadline && plural(counts.deadline, 'deadline', 'deadlines'),
-    counts.holiday && plural(counts.holiday, 'holiday', 'holidays'),
-  ]
-    .filter(Boolean)
-    .join(separator)
+/** What an exam counts as: by its title, as CRs name them. */
+function examName(title: string) {
+  if (/^ct\b|class test/i.test(title)) return 'CT'
+  if (/quiz/i.test(title)) return 'Quiz'
+  if (/^online\b/i.test(title)) return 'Online'
+  return 'Exam'
 }
 
-type SectionRef = { id: string; name: string; parent_id: string | null }
+const COUNTED = [
+  ['CT', 'CTs'],
+  ['Quiz', 'Quizzes'],
+  ['Online', 'Onlines'],
+  ['Exam', 'Exams'],
+  ['Deadline', 'Deadlines'],
+  ['Event', 'Events'],
+  ['Class', 'Classes'],
+] as const
 
 /**
- * The all-sections view says who each item is for. A lab group's item shows the group
- * ("A1"); when every lab group of a section has the same item at the same time and place,
- * the copies become one row for the section ("A"). Section items show the section;
- * whole-batch items carry no label.
+ * A day in one line, what matters most first: "2 CTs, 1 Online, 4 Classes", "Holiday, 1 Exam".
+ * Empty when nothing happens.
  */
-export function labelBySection(items: Occurrence[], sections: SectionRef[]) {
-  const byId = new Map(sections.map((s) => [s.id, s]))
-  const groupsOf = (parentId: string) => sections.filter((s) => s.parent_id === parentId)
-  const sameItem = (o: Occurrence) =>
-    [
-      o.kind,
-      o.date,
-      o.start,
-      o.end,
-      o.course?.id ?? '',
-      o.title,
-      o.room ?? '',
-      o.change?.kind ?? '',
-    ].join('|')
-
-  // Lab-group items that look identical, keyed by item and section.
-  const twins = new Map<string, Occurrence[]>()
-  for (const o of items) {
-    const parentId = o.sectionId ? byId.get(o.sectionId)?.parent_id : null
-    if (!parentId) continue
-    const key = `${sameItem(o)}|${parentId}`
-    twins.set(key, [...(twins.get(key) ?? []), o])
-  }
-
-  const labelFor = new Map<string, string>()
-  const merged = new Set<string>()
-  for (const [key, copies] of twins) {
-    const parentId = key.slice(key.lastIndexOf('|') + 1)
-    const groups = groupsOf(parentId)
-    const covered = new Set(copies.map((o) => o.sectionId))
-    const first = copies[0]
-    if (first && groups.length > 1 && groups.every((g) => covered.has(g.id))) {
-      labelFor.set(first.key, byId.get(parentId)?.name ?? '')
-      for (const o of copies.slice(1)) merged.add(o.key)
-    }
-  }
-  for (const o of items) {
-    if (labelFor.has(o.key) || !o.sectionId) continue
-    const name = byId.get(o.sectionId)?.name
-    if (name) labelFor.set(o.key, name)
-  }
-  return { items: items.filter((o) => !merged.has(o.key)), labelFor }
+export function dayLine(items: Occurrence[], holiday: 'Holiday' | 'Break' | null) {
+  const names = items
+    .filter((o) => !isStruck(o))
+    .map((o) =>
+      o.kind === 'exam'
+        ? examName(o.title)
+        : o.kind === 'deadline'
+          ? 'Deadline'
+          : o.kind === 'event'
+            ? 'Event'
+            : o.kind === 'class'
+              ? 'Class'
+              : null,
+    )
+  const counts = COUNTED.flatMap(([one, many]) => {
+    const n = names.filter((name) => name === one).length
+    return n > 0 ? `${String(n)} ${n === 1 ? one : many}` : []
+  })
+  return [holiday, ...counts].filter(Boolean).join(', ')
 }
