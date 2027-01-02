@@ -9,6 +9,7 @@ import {
 } from '@/features/calendar/model'
 import { courseColorClasses } from '@/features/routine/model'
 import { daysBetween, formatClock, formatDate, WEEKDAY_SHORT, weekdayOf } from '@/lib/time'
+import { cn } from '@/lib/utils'
 
 /** 'Today', 'Thu', or '7 Jan' from a week away. */
 function dayOf(date: string, today: string) {
@@ -19,13 +20,15 @@ function dayOf(date: string, today: string) {
 }
 
 /**
- * One class, exam or deadline in the dashboard's lists: when, what, and where or which. The rest
+ * One class, exam or deadline in the dashboard's lists and the routine's day: when, what, and where or which. The rest
  * is a tap away. In a day's list it leads with the time; with `today`, with the day.
  */
 export function DashboardRow({
   occurrence: o,
   exam,
   today,
+  phase,
+  marker,
   onClick,
 }: {
   occurrence: Occurrence
@@ -33,6 +36,10 @@ export function DashboardRow({
   exam?: Occurrence
   /** Set when the rows are on different days. */
   today?: string
+  /** Over (faded) or on now (its time in the accent). */
+  phase?: 'past' | 'now'
+  /** Instead of the course's colour: one class, or a stripe per group. */
+  marker?: string | string[]
   onClick: () => void
 }) {
   const start = o.start === null ? null : actualStart(o)
@@ -47,10 +54,18 @@ export function DashboardRow({
     <ListRow
       onClick={onClick}
       state={isStruck(o) ? 'struck' : undefined}
-      marker={o.course ? courseColorClasses[o.course.color].rule : 'bg-border-strong'}
+      className={phase === 'past' ? 'opacity-55' : undefined}
+      marker={marker ?? (o.course ? courseColorClasses[o.course.color].rule : 'bg-border-strong')}
       leading={
         <span className="tabular-nums">
-          <span className="block text-foreground">{read(top)}</span>
+          <span
+            className={cn(
+              'block',
+              phase === 'now' ? 'font-semibold text-accent' : 'text-foreground',
+            )}
+          >
+            {read(top)}
+          </span>
           <span className="block text-faint">{read(bottom)}</span>
         </span>
       }

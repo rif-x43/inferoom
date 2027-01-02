@@ -23,12 +23,10 @@ type OccurrenceRowProps = {
   exam?: Occurrence
   /** Time, name and room only; the rest is a tap away (the dashboard's details dialog). */
   brief?: boolean
-  /** With brief: keep the course code under the name (the routine's day view). */
+  /** With brief: keep the course code under the name. */
   withCode?: boolean
   /** Who it's for, as a badge (the all-sections view); by default only exams and deadlines say. */
   sectionLabel?: string | null
-  /** Overrides the course-coloured rule: one class, or a stripe per group. */
-  markerClass?: string | string[]
   onClick?: () => void
 }
 
@@ -47,7 +45,6 @@ export function OccurrenceRow({
   brief = false,
   withCode = false,
   sectionLabel,
-  markerClass,
   onClick,
 }: OccurrenceRowProps) {
   const struck = isStruck(o)
@@ -57,12 +54,11 @@ export function OccurrenceRow({
   const past = nowMinutes !== null && end <= nowMinutes
 
   const marker =
-    markerClass ??
-    (o.kind === 'exam' || o.kind === 'deadline' || exam
+    o.kind === 'exam' || o.kind === 'deadline' || exam
       ? 'bg-status-exam'
       : o.course
         ? courseColorClasses[o.course.color].rule
-        : 'bg-border-strong')
+        : 'bg-border-strong'
 
   // Exams and deadlines often apply to one section or lab group: say which, up front.
   const sectionBadge =
