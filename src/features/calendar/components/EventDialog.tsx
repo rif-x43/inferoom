@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import type { EventInput } from '@/features/calendar/api/calendar'
+import { KINDS, type Kind, type NewEvent } from '@/features/calendar/eventKinds'
 import { useDeleteEvent, useSaveEvent } from '@/features/calendar/hooks/useCalendarMutations'
 import { useCalendarRange } from '@/features/calendar/hooks/useCalendarRange'
 import { actualStart, isStruck, type Occurrence } from '@/features/calendar/model'
@@ -33,16 +34,9 @@ import { daysBetween, formatTime, toMinutes, toTimeValue, zonedToIso } from '@/l
 import { cn } from '@/lib/utils'
 
 const NONE = 'none'
-const KINDS = [
-  { value: 'exam', label: 'Exam' },
-  { value: 'deadline', label: 'Deadline' },
-  { value: 'event', label: 'Event' },
-  { value: 'holiday', label: 'Holiday' },
-] as const
-type Kind = EventInput['kind']
 
-/** A new event on a date, or an existing one from the calendar. */
-export type EventDraft = { date: string } | { occurrence: Occurrence }
+/** A new event, or an existing one from the calendar. */
+export type EventDraft = NewEvent | { occurrence: Occurrence }
 
 type EventDialogProps = {
   classroomId: string
@@ -70,37 +64,41 @@ export function EventDialog({ draft, open, onOpenChange, ...props }: EventDialog
   )
 }
 
-function EventForm({
+export function EventForm({
   classroomId,
   schedule,
   draft,
   onDone,
+  onPickClass,
 }: Omit<EventDialogProps, 'open' | 'onOpenChange' | 'draft'> & {
   draft: EventDraft
   onDone: () => void
+  /** On the routine the kind can also be a class, which has its own form. */
+  onPickClass?: () => void
 }) {
   const existing = 'occurrence' in draft ? draft.occurrence : undefined
-  const startDate = existing?.date ?? ('date' in draft ? draft.date : '')
+  const fresh = 'occurrence' in draft ? undefined : draft
+  const startDate = existing?.date ?? fresh?.date ?? ''
 
   const [kind, setKind] = useState<Kind>(
-    existing && existing.kind !== 'class' ? existing.kind : 'exam',
+    existing && existing.kind !== 'class' ? existing.kind : (fresh?.kind ?? 'exam'),
   )
   const [title, setTitle] = useState(existing?.title ?? '')
-  const [courseId, setCourseId] = useState(existing?.course?.id ?? NONE)
-  const [sectionId, setSectionId] = useState(existing?.sectionId ?? NONE)
+  const [courseId, setCourseId] = useState(existing?.course?.id ?? (fresh?.courseId || NONE))
+  const [sectionId, setSectionId] = useState(existing?.sectionId ?? fresh?.sectionId ?? NONE)
   const [date, setDate] = useState(startDate)
   const [endDate, setEndDate] = useState(existing?.endDate ?? startDate)
   // New exams and events have times; one saved as all-day before keeps its dates.
   const allDay = existing ? existing.start === null && existing.kind !== 'holiday' : false
-  const [start, setStart] = useState(toTimeValue(existing?.start ?? 8 * 60))
-  const [end, setEnd] = useState(toTimeValue(existing?.end ?? 8 * 60 + 50))
+  const [start, setStart] = useState(fresh?.start ?? toTimeValue(existing?.start ?? 8 * 60))
+  const [end, setEnd] = useState(fresh?.end ?? toTimeValue(existing?.end ?? 8 * 60 + 50))
   // Deadlines fall due at a time on their day; an older all-day one starts at 11:59 PM.
   const [due, setDue] = useState(
     toTimeValue(
       existing?.kind === 'deadline' && existing.start !== null ? existing.start : 23 * 60 + 59,
     ),
   )
-  const [location, setLocation] = useState(existing?.room ?? '')
+  const [location, setLocation] = useState(existing?.room ?? fresh?.room ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
 
   // The chosen course's classes on the chosen date, so an exam or deadline can take a
@@ -194,7 +192,8 @@ function EventForm({
         <Select
           value={kind}
           onValueChange={(next) => {
-            setKind(next as Kind)
+            if (next === 'class') onPickClass?.()
+            else setKind(next as Kind)
           }}
         >
           <SelectTrigger
@@ -207,6 +206,7 @@ function EventForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start">
+            {onPickClass && <SelectItem value="class">Class</SelectItem>}
             {KINDS.map((k) => (
               <SelectItem key={k.value} value={k.value}>
                 {k.label}

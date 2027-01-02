@@ -22,6 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { EventForm } from '@/features/calendar/components/EventDialog'
+import { KINDS, type Kind, type NewEvent } from '@/features/calendar/eventKinds'
 import type { Schedule, ScheduleSlot } from '@/features/routine/api/schedule'
 import { useDeleteSlot, useSaveSlot } from '@/features/routine/hooks/useSchedule'
 import {
@@ -72,7 +74,7 @@ export function SlotDialog({ draft, open, onOpenChange, ...props }: SlotDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         {draft && (
-          <SlotForm
+          <AddOrEdit
             {...props}
             draft={draft}
             onDone={() => {
@@ -82,6 +84,26 @@ export function SlotDialog({ draft, open, onOpenChange, ...props }: SlotDialogPr
         )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+type FormProps = Omit<SlotDialogProps, 'open' | 'onOpenChange' | 'draft'> & {
+  draft: SlotDraft
+  onDone: () => void
+}
+
+/** A class; while adding, its kind can be switched to an exam, a deadline or an event. */
+function AddOrEdit(props: FormProps) {
+  const [event, setEvent] = useState<NewEvent | null>(null)
+  if (!event) return <SlotForm {...props} onPickEvent={setEvent} />
+  return (
+    <EventForm
+      {...props}
+      draft={event}
+      onPickClass={() => {
+        setEvent(null)
+      }}
+    />
   )
 }
 
@@ -108,10 +130,8 @@ function SlotForm({
   schedule,
   draft,
   onDone,
-}: Omit<SlotDialogProps, 'open' | 'onOpenChange' | 'draft'> & {
-  draft: SlotDraft
-  onDone: () => void
-}) {
+  onPickEvent,
+}: FormProps & { onPickEvent: (event: NewEvent) => void }) {
   const existing = 'slot' in draft ? draft.slot : undefined
   const semester = semesterOf(schedule.routine_slots)
   const defaultStart = existing
@@ -207,9 +227,49 @@ function SlotForm({
   return (
     <form onSubmit={submit} className="flex max-h-[calc(90dvh-3rem)] flex-col gap-4">
       <DialogHeader className="gap-1 text-left">
-        <DialogDescription className="pr-8 text-xs">
-          {course ? <span className="text-foreground">{course.code}</span> : 'New class'}
-        </DialogDescription>
+        {'date' in draft ? (
+          <>
+            <DialogDescription className="sr-only">
+              Everyone in the classroom sees it.
+            </DialogDescription>
+            <Select
+              value="class"
+              onValueChange={(next) => {
+                onPickEvent({
+                  kind: next as Kind,
+                  date: repeats ? draft.date : day,
+                  start,
+                  end,
+                  courseId,
+                  sectionId: sectionId === WHOLE_BATCH ? null : sectionId,
+                  room,
+                })
+              }}
+            >
+              <SelectTrigger
+                aria-label="Kind"
+                className={cn(
+                  bareSelect,
+                  'flex-none self-start text-muted-foreground data-[size=default]:h-8',
+                )}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper" align="start">
+                <SelectItem value="class">Class</SelectItem>
+                {KINDS.map((k) => (
+                  <SelectItem key={k.value} value={k.value}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        ) : (
+          <DialogDescription className="pr-8 text-xs text-foreground">
+            {course?.code}
+          </DialogDescription>
+        )}
         <DialogTitle className="sr-only">{existing ? 'Edit class' : 'Add a class'}</DialogTitle>
         {/* As in the details popup: the course, and the room in large across from it. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
