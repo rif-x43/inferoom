@@ -130,6 +130,23 @@ export function isStruck(o: Occurrence) {
   return o.change?.kind === 'cancelled' || o.change?.kind === 'moved'
 }
 
+/** A class that's off because of a holiday, not because someone cancelled it. */
+export const offForHoliday = (o: Occurrence) =>
+  o.change?.kind === 'cancelled' && o.change.holiday !== null
+
+/**
+ * The holiday a date falls on, on any of its days. One for a single section doesn't count
+ * while others still have classes: that day isn't off.
+ */
+export function holidayOn(items: Occurrence[], date: string) {
+  const holiday = items.find(
+    (o) => o.kind === 'holiday' && !isStruck(o) && o.date <= date && date <= o.endDate,
+  )
+  if (!holiday?.sectionId) return holiday
+  const inClass = items.some((o) => o.kind === 'class' && o.date === date && !isStruck(o))
+  return inClass ? undefined : holiday
+}
+
 /** When it actually starts, after a late start. */
 export function actualStart(o: Occurrence) {
   return (o.start ?? 0) + (o.change?.kind === 'late' ? o.change.minutes : 0)

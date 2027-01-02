@@ -5,7 +5,9 @@ import {
   actualStart,
   attachExamsToClasses,
   byTime,
+  holidayOn,
   isStruck,
+  offForHoliday,
   type Occurrence,
 } from '@/features/calendar/model'
 import { DashboardRow } from '@/features/dashboard/components/DashboardRow'
@@ -44,14 +46,14 @@ export function RoutineDay({
 }: RoutineDayProps) {
   const turn = useTurn(date)
   const onDate = occurrences.filter((o) => o.date === date)
-  const holiday = onDate.find((o) => o.kind === 'holiday')
+  const holiday = holidayOn(occurrences, date)
   // Classes and exams in time order, a CT folded into the class it's held in; then what's
   // due that day. Other events live on the calendar.
   const { items: timed, examFor } = attachExamsToClasses(
     onDate
       .filter((o) => o.start !== null && (o.kind === 'class' || o.kind === 'exam'))
       // A holiday cancels the day's classes: it says so once, not on every row.
-      .filter((o) => !(o.change?.kind === 'cancelled' && o.change.holiday !== null))
+      .filter((o) => !(holiday && offForHoliday(o)))
       .sort(byTime),
   )
   const items = [...timed, ...onDate.filter((o) => o.kind === 'deadline').sort(byTime)]

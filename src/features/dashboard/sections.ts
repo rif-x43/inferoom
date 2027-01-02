@@ -2,6 +2,7 @@ import {
   attachExamsToClasses,
   byTime,
   isStruck,
+  offForHoliday,
   summarizeDay,
   type Occurrence,
 } from '@/features/calendar/model'
@@ -37,8 +38,6 @@ export const byDateTime = (a: Occurrence, b: Occurrence) =>
   a.date.localeCompare(b.date) || byTime(a, b)
 
 const happening = (items: Occurrence[]) => items.filter((o) => !isStruck(o)).length
-
-const offForHoliday = (o: Occurrence) => o.change?.kind === 'cancelled' && o.change.holiday !== null
 
 /**
  * Sorts what's ahead into the dashboard's places, each thing once: the class card, the small

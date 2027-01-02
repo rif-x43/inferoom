@@ -3,7 +3,9 @@ import {
   attachDeadlinesToClasses,
   attachExamsToClasses,
   changeLabel,
+  holidayOn,
   isStruck,
+  offForHoliday,
   placeInLanes,
   type Occurrence,
 } from '@/features/calendar/model'
@@ -91,11 +93,10 @@ export function RoutineWeek({
 
   const days = dates.map((date) => {
     const onDate = occurrences.filter((o) => o.date === date)
+    const holiday = holidayOn(occurrences, date)
     // A holiday cancels the day's classes; the label says so, struck blocks would be noise.
     const { items: blocks, examFor } = attachExamsToClasses(
-      timed.filter(
-        (o) => o.date === date && !(o.change?.kind === 'cancelled' && o.change.holiday !== null),
-      ),
+      timed.filter((o) => o.date === date && !(holiday && offForHoliday(o))),
     )
     // A class several shown groups attend shows once per group, side by side, each in
     // its own colour.
@@ -110,7 +111,7 @@ export function RoutineWeek({
       }),
     )
     const dueFor = attachDeadlinesToClasses(onDate)
-    return { date, onDate, placed: placeInLanes(split), copies, examFor, dueFor }
+    return { date, holiday, placed: placeInLanes(split), copies, examFor, dueFor }
   })
 
   const gridlines = {
@@ -209,7 +210,7 @@ type Copy = { o: Occurrence; tone: Tone }
 /** One day's classes. Classes that come, go or make room for each other do it in motion. */
 function DayColumn({
   date,
-  onDate,
+  holiday,
   placed,
   copies,
   examFor,
@@ -224,7 +225,7 @@ function DayColumn({
   onOpen,
 }: {
   date: string
-  onDate: Occurrence[]
+  holiday: Occurrence | undefined
   placed: { item: Occurrence; lane: number; lanes: number }[]
   copies: Map<string, Copy>
   examFor: Map<string, Occurrence>
@@ -240,7 +241,6 @@ function DayColumn({
   onOpen: (o: Occurrence, exam?: Occurrence, due?: Occurrence[]) => void
 }) {
   const y = (minutes: number) => (minutes - first) * MINUTE_PX
-  const holiday = onDate.find((o) => o.kind === 'holiday')
   const past = date < today.date
   const blocks = placed.flatMap(({ item, lane, lanes }) => {
     const copy = copies.get(item.key)
@@ -268,9 +268,10 @@ function DayColumn({
       onClick={onAdd}
     >
       {holiday && (
-        <span className="pointer-events-none absolute inset-x-0 top-0 p-3 text-center text-sm">
-          <span className="block font-semibold">Holiday</span>
-          <span className="text-muted-foreground">{holiday.title}</span>
+        // Runs up the column on a phone, where a day is narrower than most names.
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 text-center text-sm text-muted-foreground max-md:rotate-180 max-md:[writing-mode:vertical-rl]">
+          <span className="sr-only">Holiday: </span>
+          <span className="line-clamp-2 max-h-full max-w-full">{holiday.title}</span>
         </span>
       )}
       {[...leaving, ...blocks].map(({ key, lane, lanes, end, ...block }, i) => (
