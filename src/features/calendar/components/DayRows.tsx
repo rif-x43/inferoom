@@ -19,15 +19,15 @@ export function DayRows({
   items: onDay,
   today,
   toneOf,
-  withCodes = false,
+  withNotes = false,
   onOpen,
 }: {
   items: Occurrence[]
   today: { date: string; minutes: number }
   /** The shown groups each item is for: one colour per group. */
   toneOf: (o: Occurrence) => Tone[]
-  /** Course codes under the names. */
-  withCodes?: boolean
+  /** Notes and syllabuses under the names. */
+  withNotes?: boolean
   /** Opens an item's details (with the CT or quiz held in it). */
   onOpen: (o: Occurrence, exam?: Occurrence) => void
 }) {
@@ -49,7 +49,7 @@ export function DayRows({
             exam={examFor.get(o.key)}
             phase={phaseOf(o, today)}
             marker={marker(o)}
-            withCode={withCodes}
+            withNote={withNotes}
             onClick={() => {
               onOpen(o, examFor.get(o.key))
             }}

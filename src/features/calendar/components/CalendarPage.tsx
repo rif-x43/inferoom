@@ -312,7 +312,7 @@ function CalendarScreen({
                   items={dayItems}
                   today={now}
                   toneOf={toneOf}
-                  withCodes
+                  withNotes
                   onOpen={details.show}
                 />
                 {dayItems.length === 0 && onDay.length > 0 && (

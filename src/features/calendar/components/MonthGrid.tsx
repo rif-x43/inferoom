@@ -43,7 +43,6 @@ export function MonthGrid({
 }: MonthGridProps) {
   const dates = monthGridDates(month, weekStart)
   const turn = useTurn(month)
-  const at = dates.indexOf(selected)
   // Counted here rather than with dblclick, which phones don't all send.
   const lastTap = useRef({ date: '', month: '', time: 0 })
   const tap = (e: MouseEvent, date: string) => {
@@ -71,17 +70,7 @@ export function MonthGrid({
         ))}
       </div>
       <div className="relative">
-        <Lines rows={dates.length / 7} from={dates.indexOf(today)} />
-        {at >= 0 && (
-          <span
-            className="absolute top-0 left-0 w-1/7 bg-selected transition-transform duration-500 ease-morph"
-            style={{
-              height: `${String(700 / dates.length)}%`,
-              transform: `translate(${String((at % 7) * 100)}%, ${String(Math.floor(at / 7) * 100)}%)`,
-            }}
-            aria-hidden="true"
-          />
-        )}
+        <Lines rows={dates.length / 7} around={dates.indexOf(selected)} />
         <div className="grid grid-cols-7" role="radiogroup" aria-label="Day">
           {dates.map((date) => {
             const inMonth = date.slice(0, 7) === month
@@ -103,8 +92,10 @@ export function MonthGrid({
                   tap(e, date)
                 }}
                 className={cn(
-                  'relative flex min-h-15 cursor-pointer touch-manipulation flex-col items-center gap-1 px-1 py-2 transition-colors hover:bg-hover md:min-h-19',
-                  active && 'hover:bg-transparent',
+                  'relative isolate flex min-h-15 cursor-pointer touch-manipulation flex-col items-center gap-1 px-1 py-2 transition-colors hover:bg-hover md:min-h-19',
+                  // The selected day's fill fades out on one day and in on the other.
+                  'before:absolute before:inset-0 before:-z-10 before:bg-selected before:transition-[opacity,scale] before:duration-300',
+                  active ? 'hover:bg-transparent' : 'before:scale-80 before:opacity-0',
                 )}
               >
                 <span
@@ -160,24 +151,24 @@ function dotClass(o: Occurrence) {
   return courseColorClasses[o.course.color].dot
 }
 
-/** The month's faint lines: clearest around today's cell and fading out from it, if it has one. */
-function Lines({ rows, from }: { rows: number; from: number }) {
+/** The month's faint lines: clearest around one cell, fading out from it and following it. */
+function Lines({ rows, around }: { rows: number; around: number }) {
   const line =
     'transparent calc(100% - 1px), color-mix(in oklab, var(--foreground) 6%, transparent) 0'
-  const x = (((from % 7) + 0.5) / 7) * 100
-  const y = ((Math.floor(from / 7) + 0.5) / rows) * 100
+  const x = ((around % 7) + 0.5) / 7
+  const y = (Math.floor(around / 7) + 0.5) / rows
   return (
     <span
-      className="pointer-events-none absolute inset-0 border-t border-foreground/5"
+      className="pointer-events-none absolute inset-0 border-t border-foreground/5 transition-[mask-position] duration-500 ease-morph"
       style={{
         backgroundImage: `linear-gradient(to right, ${line}), linear-gradient(to bottom, ${line})`,
         backgroundSize: `calc(100% / 7) 100%, 100% calc(100% / ${String(rows)})`,
         // No line after the last day of the week.
         clipPath: 'inset(0 1px 0 0)',
-        maskImage:
-          from < 0
-            ? undefined
-            : `radial-gradient(60% 60% at ${String(x)}% ${String(y)}%, black 10%, transparent)`,
+        // Twice the month's size, so its centre can sit on any cell.
+        maskImage: 'radial-gradient(42% 42%, black 10%, transparent)',
+        maskSize: '200% 200%',
+        maskPosition: `${String((1 - x) * 100)}% ${String((1 - y) * 100)}%`,
       }}
       aria-hidden="true"
     />

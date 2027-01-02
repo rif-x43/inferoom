@@ -29,7 +29,7 @@ export function DashboardRow({
   today,
   phase,
   marker,
-  withCode = false,
+  withNote = false,
   onClick,
 }: {
   occurrence: Occurrence
@@ -41,8 +41,8 @@ export function DashboardRow({
   phase?: 'past' | 'now'
   /** Instead of the course's colour: one class, or a stripe per group. */
   marker?: string | string[]
-  /** The course code under the name. */
-  withCode?: boolean
+  /** Its note under the name, cut to one line: a syllabus, what to bring, why it changed. */
+  withNote?: boolean
   onClick: () => void
 }) {
   const start = o.start === null ? null : actualStart(o)
@@ -53,8 +53,8 @@ export function DashboardRow({
     typeof value === 'number' ? formatClock(value) : value
 
   const byCourse = o.course !== null && o.kind === 'exam'
-  const code = withCode ? o.course?.code : undefined
-  const trailing = byCourse ? o.title : o.kind === 'deadline' && !withCode ? o.course?.code : o.room
+  const trailing = byCourse ? o.title : o.kind === 'deadline' ? o.course?.code : o.room
+  const note = withNote ? exam?.notes || o.changeNote || o.notes : null
   return (
     <ListRow
       onClick={onClick}
@@ -75,7 +75,7 @@ export function DashboardRow({
         </span>
       }
       title={byCourse ? o.course?.title : o.title}
-      meta={code}
+      meta={note ? <span className="block truncate">{note}</span> : undefined}
       trailing={trailing ?? undefined}
       trailingMeta={
         o.change ? (
