@@ -76,7 +76,7 @@ export function OccurrenceRow({
     ),
     ...(brief
       ? [withCode && o.course?.code]
-      : [context, o.course?.code, !sectionBadge && o.sectionName, o.teacher]),
+      : [context, o.label, o.course?.code, !sectionBadge && o.sectionName, o.teacher]),
   ].filter(Boolean)
   const changeNote = brief ? null : o.changeNote
   const notes = brief ? null : o.notes

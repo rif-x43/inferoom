@@ -78,7 +78,9 @@ export function DashboardRow({
           </span>
         ) : exam ? (
           <span className="text-status-exam">{exam.title}</span>
-        ) : undefined
+        ) : (
+          (o.label ?? undefined)
+        )
       }
     />
   )
