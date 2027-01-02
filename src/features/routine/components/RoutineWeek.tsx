@@ -326,7 +326,7 @@ function DayColumn({
  * A class in the grid: its course number ('2201'), in its group's colour and its course's
  * shade. Days already over sit back in a dark tint; when three or more groups show, the
  * block names its group too. Room, teacher and any change open in the class dialog; a
- * folded corner says there is an exam, a deadline or a change.
+ * folded corner says there is an exam, a deadline, a change or a label.
  */
 function Block({
   o,
@@ -362,13 +362,14 @@ function Block({
 }) {
   const struck = isStruck(o)
   const isExam = o.kind === 'exam' || exam !== undefined
-  const folded = (isExam || due !== undefined || o.change !== null) && !struck
+  const folded = (isExam || due !== undefined || o.change !== null || o.label !== null) && !struck
   const code = o.course?.code ?? o.title
   // 'CSE 2201' reads as '2201': the department is the same all week.
   const label = o.course ? (code.split(/\s+/).at(-1) ?? code) : code
   // A narrow lane has room for the group's name too only when the class runs long.
   const short = (o.end ?? 0) - (o.start ?? 0) < 100
   const spoken = [
+    o.label,
     o.change ? changeLabel(o.change) : null,
     o.kind === 'exam' ? o.title : exam?.title,
     ...(due ?? []).map((d) => `Due: ${d.title}`),
@@ -391,6 +392,8 @@ function Block({
         'focus-visible:-outline-offset-2 focus-visible:outline-current',
         // Vertical text reads bottom to top: stack the name under the number that way.
         narrow && 'flex-col-reverse',
+        // A name of its own needs the whole width of a phone's column.
+        !o.course && 'px-0 tracking-tight',
         toneClasses(past ? 'past' : 'live', tone, courseShade(o.course?.code)),
         struck && 'line-through opacity-40',
         entering && 'starting:scale-90 starting:opacity-0',
@@ -405,6 +408,11 @@ function Block({
             {word}
           </span>
         ))
+      ) : !narrow && !o.course ? (
+        // A name of its own runs onto a second line.
+        <span className="line-clamp-2 max-w-full leading-tight font-semibold wrap-break-word">
+          {o.title}
+        </span>
       ) : (
         <span
           className={cn(

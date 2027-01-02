@@ -38,6 +38,8 @@ export type Occurrence = {
   endDate: string
   title: string
   notes: string | null
+  /** A class's short label: 'Extra class'. */
+  label: string | null
   course: { id: string; code: string; title: string; color: CourseColor } | null
   room: string | null
   teacher: string | null
@@ -107,7 +109,9 @@ export function toOccurrence(row: CalendarRow): Occurrence {
           : start.minutes,
     endDate: row.all_day && end ? end.date : row.local_date,
     title: row.title,
-    notes: row.notes,
+    // calendar_range returns a class's label as its notes; it has no notes of its own.
+    notes: row.item_type === 'routine' ? null : row.notes,
+    label: row.item_type === 'routine' ? row.notes : null,
     course,
     room: row.room,
     teacher: row.teacher,

@@ -570,18 +570,20 @@ export type Database = {
       routine_slots: {
         Row: {
           classroom_id: string
-          course_id: string
+          course_id: string | null
           created_at: string
           created_by: string | null
           effective_from: string
           effective_to: string
           end_time: string
           id: string
+          label: string | null
           repeat_weeks: number
           room: string | null
           section_id: string | null
           start_time: string
           teacher: string | null
+          title: string | null
           updated_at: string
           week_offset: number
           weekday: number
@@ -589,36 +591,40 @@ export type Database = {
         ComputedFields: never
         Insert: {
           classroom_id: string
-          course_id: string
+          course_id?: string | null
           created_at?: string
           created_by?: string | null
           effective_from: string
           effective_to: string
           end_time: string
           id?: string
+          label?: string | null
           repeat_weeks?: number
           room?: string | null
           section_id?: string | null
           start_time: string
           teacher?: string | null
+          title?: string | null
           updated_at?: string
           week_offset?: number
           weekday: number
         }
         Update: {
           classroom_id?: string
-          course_id?: string
+          course_id?: string | null
           created_at?: string
           created_by?: string | null
           effective_from?: string
           effective_to?: string
           end_time?: string
           id?: string
+          label?: string | null
           repeat_weeks?: number
           room?: string | null
           section_id?: string | null
           start_time?: string
           teacher?: string | null
+          title?: string | null
           updated_at?: string
           week_offset?: number
           weekday?: number

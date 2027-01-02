@@ -81,8 +81,9 @@ function Details({ occurrence: o, exam: examInClass, due = [] }: OccurrenceDetai
   // Classes and exams go by their course. A deadline or event has a name of its own.
   const byCourse = o.course !== null && (o.kind === 'class' || o.kind === 'exam')
   const severalDays = o.endDate > o.date
-  const label = o.kind === 'holiday' && severalDays ? 'Break' : kindLabel[o.kind]
-  const context = byCourse || exam ? null : (o.course?.title ?? label)
+  const kind = o.kind === 'holiday' && severalDays ? 'Break' : kindLabel[o.kind]
+  // A label ('Extra class') says more than what kind it is.
+  const context = o.label ?? (byCourse || exam ? null : (o.course?.title ?? kind))
 
   return (
     <>

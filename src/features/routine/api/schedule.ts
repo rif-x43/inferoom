@@ -13,7 +13,7 @@ export async function fetchSchedule(classroomId: string) {
       `timezone, week_start, routine_period,
       courses (id, code, title, teacher, color),
       sections (id, name, parent_id),
-      routine_slots (id, course_id, section_id, weekday, start_time, end_time, room, teacher, effective_from, effective_to, repeat_weeks, week_offset)`,
+      routine_slots (id, course_id, title, label, section_id, weekday, start_time, end_time, room, teacher, effective_from, effective_to, repeat_weeks, week_offset)`,
     )
     .eq('id', classroomId)
     .single()
@@ -95,7 +95,10 @@ export async function deleteSection(id: string) {
 // Slots -----------------------------------------------------------------------
 
 export type SlotInput = {
-  course_id: string
+  /** null for a class that isn't one of the courses; it has a title of its own. */
+  course_id: string | null
+  title: string | null
+  label: string | null
   section_id: string | null
   weekday: number
   start_time: string

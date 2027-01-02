@@ -1,4 +1,12 @@
-import { Calendar, CalendarRange, Clock, Repeat as RepeatIcon, User, Users } from 'lucide-react'
+import {
+  Calendar,
+  CalendarRange,
+  Clock,
+  Repeat as RepeatIcon,
+  Tag,
+  User,
+  Users,
+} from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteButton } from '@/components/ConfirmDeleteButton'
@@ -50,6 +58,9 @@ import {
 import { cn } from '@/lib/utils'
 
 const WHOLE_BATCH = 'batch'
+/** A class that isn't one of the courses, like a bootcamp: it has a title of its own. */
+const NO_COURSE = 'none'
+const USUAL_LABEL = 'Extra class'
 const REPEATS = [
   { value: 'none', label: 'None' },
   { value: 'weekly', label: 'Every week' },
@@ -141,7 +152,10 @@ function SlotForm({
       : 480
   const today = zonedToday(schedule.timezone).date
 
-  const [courseId, setCourseId] = useState(existing?.course_id ?? '')
+  const [courseId, setCourseId] = useState(existing ? (existing.course_id ?? NO_COURSE) : '')
+  const [title, setTitle] = useState(existing?.title ?? '')
+  const [label, setLabel] = useState(existing?.label ?? '')
+  const ownTitle = courseId === NO_COURSE
   const [sectionId, setSectionId] = useState(existing?.section_id ?? WHOLE_BATCH)
   const [weekday, setWeekday] = useState(
     existing?.weekday ?? weekdayOf('date' in draft ? draft.date : today),
@@ -183,7 +197,7 @@ function SlotForm({
         ? 'That is longer than a semester (over 400 days).'
         : null
   const valid =
-    courseId !== '' &&
+    (ownTitle ? title.trim() !== '' : courseId !== '') &&
     start !== '' &&
     end !== '' &&
     !timeError &&
@@ -196,7 +210,9 @@ function SlotForm({
       {
         id: existing?.id,
         input: {
-          course_id: courseId,
+          course_id: ownTitle ? null : courseId,
+          title: ownTitle ? title.trim() : null,
+          label: label.trim() || null,
           section_id: sectionId === WHOLE_BATCH ? null : sectionId,
           weekday: repeats ? weekday : weekdayOf(day),
           start_time: start,
@@ -240,7 +256,7 @@ function SlotForm({
                   date: repeats ? draft.date : day,
                   start,
                   end,
-                  courseId,
+                  courseId: ownTitle ? undefined : courseId,
                   sectionId: sectionId === WHOLE_BATCH ? null : sectionId,
                   room,
                 })
@@ -267,31 +283,53 @@ function SlotForm({
           </>
         ) : (
           <DialogDescription className="pr-8 text-xs text-foreground">
-            {course?.code}
+            {course?.code ?? 'Class'}
           </DialogDescription>
         )}
         <DialogTitle className="sr-only">{existing ? 'Edit class' : 'Add a class'}</DialogTitle>
         {/* As in the details popup: the course, and the room in large across from it. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
-          <Select value={courseId} onValueChange={setCourseId}>
-            <SelectTrigger
-              aria-label="Course"
-              className={cn(
-                bareSelect,
-                'h-auto min-h-control justify-start text-left text-xl leading-6 font-semibold tracking-tight whitespace-normal data-placeholder:text-faint *:data-[slot=select-value]:line-clamp-2',
-              )}
-            >
-              <SelectValue placeholder="Course">{course?.title}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {schedule.courses.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
-                  {c.code} · {c.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex min-w-0 items-center gap-1">
+            {ownTitle && (
+              <input
+                aria-label="Title"
+                placeholder="Title"
+                value={title}
+                maxLength={120}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                }}
+                required
+                className={cn(
+                  bareInput,
+                  'flex-1 font-semibold tracking-tight [--line-y:1rem]',
+                  title.length > 10 ? 'text-base' : 'text-xl',
+                )}
+              />
+            )}
+            <Select value={courseId} onValueChange={setCourseId}>
+              <SelectTrigger
+                aria-label="Course"
+                className={cn(
+                  bareSelect,
+                  'h-auto min-h-control justify-start text-left text-xl leading-6 font-semibold tracking-tight whitespace-normal data-placeholder:text-faint *:data-[slot=select-value]:line-clamp-2',
+                  // Typing the title instead: just the arrow, to go back to a course.
+                  ownTitle && 'flex-none *:data-[slot=select-value]:sr-only',
+                )}
+              >
+                <SelectValue placeholder="Course">{course?.title ?? 'No course'}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_COURSE}>No course</SelectItem>
+                {schedule.courses.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    <span className={cn('size-3 rounded-full', courseColorClasses[c.color].dot)} />
+                    {c.code} · {c.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <input
             aria-label="Room"
             placeholder="Room"
@@ -438,6 +476,30 @@ function SlotForm({
             }}
             className={bareInput}
           />
+        </FieldRow>
+
+        <FieldRow icon={Tag}>
+          <input
+            aria-label="Label"
+            placeholder="Label"
+            value={label}
+            maxLength={30}
+            onChange={(e) => {
+              setLabel(e.target.value)
+            }}
+            className={cn(bareInput, 'w-auto flex-1')}
+          />
+          {label === '' && (
+            <button
+              type="button"
+              onClick={() => {
+                setLabel(USUAL_LABEL)
+              }}
+              className="rounded-full border px-3 py-1 transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {USUAL_LABEL}
+            </button>
+          )}
         </FieldRow>
       </ScrollFade>
 
